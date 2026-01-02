@@ -396,13 +396,8 @@ private struct TextSizePreferenceKey: PreferenceKey {
 
 // MARK: - Bite Mascot View
 struct BiteMascotView: View {
-    @State private var xOffset: CGFloat = 0
-    @State private var yOffset: CGFloat = 0
-    
     private enum Layout {
         static let iconSize: CGFloat = 180
-        static let squareBoundary: CGFloat = 20 // Square boundary size (movement range)
-        static let animationDuration: Double = 2.2 // Slightly faster movement
     }
     
     var body: some View {
@@ -410,29 +405,7 @@ struct BiteMascotView: View {
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: Layout.iconSize, height: Layout.iconSize)
-            .offset(x: xOffset, y: yOffset)
-            .onAppear {
-                startRandomMovement()
-            }
-    }
-    
-    private func startRandomMovement() {
-        Task {
-            while true {
-                // Generate random position within square boundary
-                let randomX = CGFloat.random(in: -Layout.squareBoundary...Layout.squareBoundary)
-                let randomY = CGFloat.random(in: -Layout.squareBoundary...Layout.squareBoundary)
-                
-                // Animate to random position
-                withAnimation(.easeInOut(duration: Layout.animationDuration)) {
-                    xOffset = randomX
-                    yOffset = randomY
-                }
-                
-                // Wait for animation to complete
-                try? await Task.sleep(nanoseconds: UInt64(Layout.animationDuration * 1_000_000_000))
-            }
-        }
+            .biteIdleAnimation()
     }
 }
 
