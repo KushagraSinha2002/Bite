@@ -1,0 +1,26 @@
+/* 
+  Localizable.strings
+  Bite
+
+  Created by Kushagra Sinha on 02/01/26.
+*/
+
+/* Auth Entry */
+"auth.welcome.title" = "Welcome to Bite";
+"auth.subtitle.line1" = "Track food without guilt.";
+"auth.subtitle.bite" = "Bite";
+"auth.subtitle.line2" = " makes it effortless.";
+
+/* Buttons */
+"auth.button.signup.google" = "Sign up with Google";
+"auth.button.signup.email" = "Sign up with Email";
+
+/* Sign In Link */
+"auth.link.alreadyHaveAccount" = "Already have an account?";
+"auth.link.signIn" = "Sign in";
+
+/* Footer */
+"auth.footer.termsOfService" = "Terms of Service";
+"auth.footer.privacyPolicy" = "Privacy Policy";
+"auth.footer.separator" = "•";
+
