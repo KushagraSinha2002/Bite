@@ -15,7 +15,7 @@ struct MeetBiteView: View {
     // MARK: - Layout Constants
     private enum Layout {
         static let scrollThreshold: CGFloat = 700
-        static let mascotSize: CGFloat = 180
+        static let mascotSize: CGFloat = 200
         static let mascotBottomSpacing: CGFloat = 40
         static let titleBottomSpacing: CGFloat = 12
         static let subtitleBottomSpacing: CGFloat = 16
@@ -40,14 +40,10 @@ struct MeetBiteView: View {
             let bottomSafeArea = geometry.safeAreaInsets.bottom
             let bottomPadding = bottomSafeArea + Layout.buttonBottomPadding
             
-            ZStack {
-                OnboardingBackgroundView()
-                
-                if needsScrolling {
-                    scrollableContent(bottomPadding: bottomPadding)
-                } else {
-                    fullScreenContent()
-                }
+            if needsScrolling {
+                scrollableContent(bottomPadding: bottomPadding)
+            } else {
+                fullScreenContent()
             }
         }
     }
@@ -148,17 +144,5 @@ struct MeetBiteView: View {
 #Preview("Light Mode - iPhone 15 Pro") {
     MeetBiteView(onContinue: {})
         .preferredColorScheme(.light)
-}
-
-#Preview("Dark Mode - iPhone SE") {
-    MeetBiteView(onContinue: {})
-        .preferredColorScheme(.dark)
-        .previewDevice("iPhone SE (3rd generation)")
-}
-
-#Preview("Light Mode - iPhone SE") {
-    MeetBiteView(onContinue: {})
-        .preferredColorScheme(.light)
-        .previewDevice("iPhone SE (3rd generation)")
 }
 

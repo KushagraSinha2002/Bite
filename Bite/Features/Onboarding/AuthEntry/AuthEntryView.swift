@@ -48,14 +48,10 @@ struct AuthEntryView: View {
             let bottomPadding = bottomSafeArea + 10
             let heroTopPadding = heroSectionTopPadding(for: geometry.size.height)
             
-            ZStack {
-                OnboardingBackgroundView()
-                
-                if needsScrolling {
-                    scrollableContent(heroTopPadding: heroTopPadding, bottomPadding: bottomPadding)
-                } else {
-                    fullScreenContent(heroTopPadding: heroTopPadding)
-                }
+            if needsScrolling {
+                scrollableContent(heroTopPadding: heroTopPadding, bottomPadding: bottomPadding)
+            } else {
+                fullScreenContent(heroTopPadding: heroTopPadding)
             }
         }
     }

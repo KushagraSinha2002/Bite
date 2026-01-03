@@ -48,5 +48,12 @@ struct OnboardingBackgroundView: View {
 #Preview {
     OnboardingBackgroundView()
         .frame(width: 400, height: 800)
+        .preferredColorScheme(.dark)
+}
+
+#Preview {
+    OnboardingBackgroundView()
+        .frame(width: 400, height: 800)
+        .preferredColorScheme(.light)
 }
 
