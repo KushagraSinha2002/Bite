@@ -24,3 +24,9 @@
 "auth.footer.privacyPolicy" = "Privacy Policy";
 "auth.footer.separator" = "•";
 
+/* Meet Bite */
+"onboarding.meetBite.title" = "Meet Bite";
+"onboarding.meetBite.subtitle" = "Your calm, judgment-free food buddy.";
+"onboarding.meetBite.body" = "I'm here to help you notice your food habits — without guilt, rules, or pressure.";
+"onboarding.meetBite.continue" = "Continue";
+

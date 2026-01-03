@@ -26,4 +26,10 @@ enum L10n {
     static let termsOfService = String(localized: "auth.footer.termsOfService", defaultValue: "Terms of Service")
     static let privacyPolicy = String(localized: "auth.footer.privacyPolicy", defaultValue: "Privacy Policy")
     static let footerSeparator = String(localized: "auth.footer.separator", defaultValue: "•")
+    
+    // MARK: - Meet Bite
+    static let meetBiteTitle = String(localized: "onboarding.meetBite.title", defaultValue: "Meet Bite")
+    static let meetBiteSubtitle = String(localized: "onboarding.meetBite.subtitle", defaultValue: "Your calm, judgment-free food buddy.")
+    static let meetBiteBody = String(localized: "onboarding.meetBite.body", defaultValue: "I'm here to help you notice your food habits — without guilt, rules, or pressure.")
+    static let meetBiteContinue = String(localized: "onboarding.meetBite.continue", defaultValue: "Continue")
 }

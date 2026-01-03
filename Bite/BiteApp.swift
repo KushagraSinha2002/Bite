@@ -11,7 +11,7 @@ import SwiftUI
 struct BiteApp: App {
     var body: some Scene {
         WindowGroup {
-            AuthEntryView()
+            OnboardingFlowView()
         }
     }
 }

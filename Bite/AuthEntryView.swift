@@ -9,6 +9,11 @@ import SwiftUI
 import AuthenticationServices
 
 struct AuthEntryView: View {
+    // MARK: - Callbacks
+    let onAppleTap: () -> Void
+    let onGoogleTap: () -> Void
+    let onEmailTap: () -> Void
+    
     // MARK: - Constants
     private enum Layout {
         static let scrollThreshold: CGFloat = 700
@@ -44,8 +49,7 @@ struct AuthEntryView: View {
             let heroTopPadding = heroSectionTopPadding(for: geometry.size.height)
             
             ZStack {
-                backgroundView
-                glowView
+                OnboardingBackgroundView()
                 
                 if needsScrolling {
                     scrollableContent(heroTopPadding: heroTopPadding, bottomPadding: bottomPadding)
@@ -54,34 +58,6 @@ struct AuthEntryView: View {
                 }
             }
         }
-    }
-    
-    // MARK: - Background Views
-    private var backgroundView: some View {
-        LinearGradient(
-            gradient: Gradient(colors: [BiteColors.backgroundPrimary, BiteColors.backgroundSecondary]),
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
-    }
-    
-    private var glowView: some View {
-        Circle()
-            .fill(
-                RadialGradient(
-                    gradient: Gradient(colors: [
-                        BiteColors.glowColorStart,
-                        BiteColors.glowColorEnd
-                    ]),
-                    center: .center,
-                    startRadius: 50,
-                    endRadius: 200
-                )
-            )
-            .frame(width: 400, height: 400)
-            .offset(y: -200)
-            .blur(radius: 60)
     }
     
     // MARK: - Layout Helpers
@@ -167,8 +143,8 @@ struct AuthEntryView: View {
         VStack(spacing: 0) {
             VStack(spacing: Layout.buttonSpacing) {
                 appleButton
-                AuthButton(icon: "google_icon", text: L10n.signUpGoogle)
-                AuthButton(icon: "envelope.fill", text: L10n.signUpEmail)
+                AuthButton(icon: "google_icon", text: L10n.signUpGoogle, action: onGoogleTap)
+                AuthButton(icon: "envelope.fill", text: L10n.signUpEmail, action: onEmailTap)
             }
             .padding(.bottom, Layout.buttonsBottomSpacing)
             
@@ -183,7 +159,9 @@ struct AuthEntryView: View {
         SignInWithAppleButton(
             .signUp,
             onRequest: { _ in },
-            onCompletion: { _ in }
+            onCompletion: { _ in
+                onAppleTap()
+            }
         )
         .signInWithAppleButtonStyle(.white)
         .frame(height: Layout.buttonHeight)
@@ -413,6 +391,7 @@ struct BiteMascotView: View {
 struct AuthButton: View {
     let icon: String
     let text: String
+    let action: () -> Void
     
     private enum Layout {
         static let height: CGFloat = 50
@@ -424,7 +403,7 @@ struct AuthButton: View {
     }
     
     var body: some View {
-        Button(action: {}) {
+        Button(action: action) {
             HStack(spacing: Layout.spacing) {
                 Spacer()
                 iconView
@@ -466,11 +445,19 @@ struct AuthButton: View {
 }
 
 #Preview("Dark Mode") {
-    AuthEntryView()
-        .preferredColorScheme(.dark)
+    AuthEntryView(
+        onAppleTap: {},
+        onGoogleTap: {},
+        onEmailTap: {}
+    )
+    .preferredColorScheme(.dark)
 }
 
 #Preview("Light Mode") {
-    AuthEntryView()
-        .preferredColorScheme(.light)
+    AuthEntryView(
+        onAppleTap: {},
+        onGoogleTap: {},
+        onEmailTap: {}
+    )
+    .preferredColorScheme(.light)
 }
