@@ -10,7 +10,16 @@ import SwiftUI
 /// Screen 2 of onboarding: Meet Bite
 /// Emotional bonding screen that establishes non-judgmental tone.
 struct MeetBiteView: View {
-    let onContinue: () -> Void
+    // MARK: - ViewModel
+    @StateObject private var viewModel: MeetBiteViewModel
+    
+    // MARK: - Initialization
+    
+    init(onContinue: @escaping () -> Void) {
+        _viewModel = StateObject(
+            wrappedValue: MeetBiteViewModel(onContinue: onContinue)
+        )
+    }
     
     // MARK: - Layout Constants
     private enum Layout {
@@ -131,7 +140,7 @@ struct MeetBiteView: View {
     }
     
     private var ctaSection: some View {
-        PrimaryPillButton(title: L10n.meetBiteContinue, action: onContinue)
+        PrimaryPillButton(title: L10n.meetBiteContinue, action: viewModel.didTapContinue)
     }
 }
 

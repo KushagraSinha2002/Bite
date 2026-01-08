@@ -9,10 +9,24 @@ import SwiftUI
 import AuthenticationServices
 
 struct AuthEntryView: View {
-    // MARK: - Callbacks
-    let onAppleTap: () -> Void
-    let onGoogleTap: () -> Void
-    let onEmailTap: () -> Void
+    // MARK: - ViewModel
+    @StateObject private var viewModel: AuthEntryViewModel
+    
+    // MARK: - Initialization
+    
+    init(
+        onAppleTap: @escaping () -> Void,
+        onGoogleTap: @escaping () -> Void,
+        onEmailTap: @escaping () -> Void
+    ) {
+        _viewModel = StateObject(
+            wrappedValue: AuthEntryViewModel(
+                onAppleSignIn: onAppleTap,
+                onGoogleSignIn: onGoogleTap,
+                onEmailSignIn: onEmailTap
+            )
+        )
+    }
     
     // MARK: - Constants
     private enum Layout {
@@ -139,8 +153,8 @@ struct AuthEntryView: View {
         VStack(spacing: 0) {
             VStack(spacing: Layout.buttonSpacing) {
                 appleButton
-                AuthButton(icon: "google_icon", text: L10n.signUpGoogle, action: onGoogleTap)
-                AuthButton(icon: "envelope.fill", text: L10n.signUpEmail, action: onEmailTap)
+                AuthButton(icon: "google_icon", text: L10n.signUpGoogle, action: viewModel.didTapGoogle)
+                AuthButton(icon: "envelope.fill", text: L10n.signUpEmail, action: viewModel.didTapEmail)
             }
             .padding(.bottom, Layout.buttonsBottomSpacing)
             
@@ -156,7 +170,7 @@ struct AuthEntryView: View {
             .signUp,
             onRequest: { _ in },
             onCompletion: { _ in
-                onAppleTap()
+                viewModel.didTapApple()
             }
         )
         .signInWithAppleButtonStyle(.white)
