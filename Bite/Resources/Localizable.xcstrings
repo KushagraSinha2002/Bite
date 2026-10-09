@@ -613,26 +613,14 @@
         }
       }
     },
-    "dictationButton" : {
-      "comment" : "Accessibility label of the hold-to-talk button.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Microphone"
-          }
-        }
-      }
-    },
     "dictationButtonHint" : {
-      "comment" : "Accessibility hint of the hold-to-talk button.",
+      "comment" : "Accessibility hint of the Start speaking button.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold to describe your meal out loud. With VoiceOver, double-tap to start and again to stop."
+            "value" : "Speak what you ate; tap Stop when done."
           }
         }
       }
@@ -669,18 +657,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finishing up…"
-          }
-        }
-      }
-    },
-    "dictationHoldToTalk" : {
-      "comment" : "Shown under the microphone button in Describe mode.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold to talk"
           }
         }
       }
@@ -741,6 +717,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Getting ready…"
+          }
+        }
+      }
+    },
+    "dictationStart" : {
+      "comment" : "Button at the bottom of Describe mode that starts dictation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start speaking"
+          }
+        }
+      }
+    },
+    "dictationStop" : {
+      "comment" : "Accessibility label of the button that stops dictation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
           }
         }
       }

@@ -233,6 +233,29 @@ final class CaptureFlowTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testDescribeKeyboardClosesOnTapOutsideAndReturn() throws {
+        let app = XCUIApplication.bite()
+        app.launch()
+
+        app.buttons["home-capture-describe"].tap()
+        let field = app.element("describe-field")
+        XCTAssertTrue(field.waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["describe-microphone"].exists)
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: timeout))
+
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -40)).tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: timeout))
+
+        field.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: timeout))
+        app.typeText("dal\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: timeout))
+        XCTAssertEqual(field.value as? String, "dal")
+        XCTAssertTrue(app.buttons["describe-continue"].isEnabled)
+    }
+
     // MARK: Steps
 
     @MainActor

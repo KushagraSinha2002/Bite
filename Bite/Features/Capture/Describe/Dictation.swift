@@ -3,30 +3,39 @@ import Foundation
 import OSLog
 import Observation
 
-/// Hold-to-talk dictation for Describe (PRD CAP-4): listens while the button is held and
-/// reports the transcript as it grows. Audio never leaves the transcriber.
+/// Start/stop dictation for Describe (PRD CAP-4): listens from Start until Stop and reports
+/// the transcript as it grows. Audio never leaves the transcriber.
 @Observable
 final class Dictation {
+    /// How many recent microphone levels the waveform shows.
+    static let levelHistory = 40
+
     enum State: Equatable {
         case idle
         /// Waiting for access or the microphone, or downloading the on-device model.
         case preparing(downloadProgress: Double?)
         case listening
-        /// Transcribing the last words after the button was released.
+        /// Transcribing the last words after Stop.
         case finishing
     }
 
-    private(set) var state: State = .idle
+    private(set) var state: State = .idle {
+        didSet {
+            if state == .idle { levels = [] }
+        }
+    }
+    /// The latest microphone levels, oldest first, each from 0 to 1.
+    private(set) var levels: [Double] = []
     /// Why the last dictation stopped early, if it did.
     private(set) var problem: DictationProblem?
 
     var isActive: Bool { state != .idle }
 
     @ObservationIgnored private let transcriber: any SpeechTranscribing
-    /// How long the last words may take after release before dictation gives up on them.
+    /// How long the last words may take after Stop before dictation gives up on them.
     @ObservationIgnored private let finishTimeout: Duration
     @ObservationIgnored private var task: Task<Void, Never>?
-    /// False once the button is released, so a session that starts late stops at once.
+    /// False once Stop is tapped, so a session that starts late stops at once.
     @ObservationIgnored private var wantsToListen = false
     @ObservationIgnored private var session: UUID?
 
@@ -39,6 +48,7 @@ final class Dictation {
     func start(locale: Locale, onTranscript: @escaping (String) -> Void) {
         guard task == nil else { return }
         problem = nil
+        levels = []
         wantsToListen = true
         state = .preparing(downloadProgress: nil)
         let transcriber = transcriber
@@ -58,6 +68,11 @@ final class Dictation {
                         } else {
                             beginFinishing()
                             await transcriber.finish()
+                        }
+                    case .level(let level):
+                        levels.append(level)
+                        if levels.count > Self.levelHistory {
+                            levels.removeFirst(levels.count - Self.levelHistory)
                         }
                     case .transcript(let text):
                         onTranscript(text)
