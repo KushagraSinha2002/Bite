@@ -52,8 +52,9 @@ enum NutritionFormat {
         guard let amount = portion.amount else { return label.isEmpty ? nil : label }
         if portion.unit == .serving, !label.isEmpty {
             let count = String(localized: servings(amount, locale: locale))
-            return String(
-                localized: amount == 1 ? .portionServingOneWithSize(count, label) : .portionServingsWithSizeEach(count, label))
+            let text: LocalizedStringResource =
+                amount == 1 ? .portionServingOneWithSize(count, label) : .portionServingsWithSizeEach(count, label)
+            return String(localized: text)
         }
         switch portion.unit {
         case .gram:
