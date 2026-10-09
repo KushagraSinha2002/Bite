@@ -51,6 +51,13 @@
         "identifier" : "BitePersistenceTests",
         "name" : "BitePersistenceTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:BiteKit",
+        "identifier" : "BiteDesignSystemTests",
+        "name" : "BiteDesignSystemTests"
+      }
     }
   ],
   "version" : 1

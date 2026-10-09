@@ -12,6 +12,222 @@
           }
         }
       }
+    },
+    "captureButton" : {
+      "comment" : "Accessibility label and title of the toolbar button that opens meal capture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a Meal"
+          }
+        }
+      }
+    },
+    "capturePlaceholderMessage" : {
+      "comment" : "Message of the capture sheet placeholder before the camera is built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snapping a meal arrives in the next update."
+          }
+        }
+      }
+    },
+    "capturePlaceholderTitle" : {
+      "comment" : "Title of the capture sheet placeholder before the camera is built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera coming soon"
+          }
+        }
+      }
+    },
+    "captureTitle" : {
+      "comment" : "Navigation title of the capture sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a Meal"
+          }
+        }
+      }
+    },
+    "diaryEmptyMessage" : {
+      "comment" : "Message shown in Diary when no meals exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meals you log will appear here, grouped by day."
+          }
+        }
+      }
+    },
+    "diaryEmptyTitle" : {
+      "comment" : "Title shown in Diary when no meals exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No meals yet"
+          }
+        }
+      }
+    },
+    "homeGreeting" : {
+      "comment" : "Bite's greeting in the speech bubble on Home before any meal is logged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi, I'm Bite! Snap a meal and I'll do the counting."
+          }
+        }
+      }
+    },
+    "homeTodayEmptyMessage" : {
+      "comment" : "Message shown on Home when nothing has been logged today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your meals will show up here."
+          }
+        }
+      }
+    },
+    "homeTodayEmptyTitle" : {
+      "comment" : "Title shown on Home when nothing has been logged today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing logged today"
+          }
+        }
+      }
+    },
+    "homeTodayTitle" : {
+      "comment" : "Section title for today's meals on Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "mascotAccessibilityLabel" : {
+      "comment" : "VoiceOver label for the Bite mascot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite, your food buddy"
+          }
+        }
+      }
+    },
+    "mealDetailPlaceholder" : {
+      "comment" : "Placeholder on the meal detail screen before it is built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal details are coming soon."
+          }
+        }
+      }
+    },
+    "mealUnknownName" : {
+      "comment" : "Name shown for a meal Bite could not identify.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown meal"
+          }
+        }
+      }
+    },
+    "storeFailureMessage" : {
+      "comment" : "Message shown when the meal database cannot be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your meals are safe. Try again, and if this keeps happening, restart your iPhone."
+          }
+        }
+      }
+    },
+    "storeFailureRetry" : {
+      "comment" : "Button that retries opening the meal database.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "storeFailureTitle" : {
+      "comment" : "Title shown when the meal database cannot be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite couldn't open your diary"
+          }
+        }
+      }
+    },
+    "tabDiary" : {
+      "comment" : "Tab bar title for the Diary screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diary"
+          }
+        }
+      }
+    },
+    "tabHome" : {
+      "comment" : "Tab bar title for the Home screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		B17E0000000000000000BF01 /* BiteDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009801 /* BiteDomain */; };
 		B17E0000000000000000BF02 /* BitePersistence in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009802 /* BitePersistence */; };
+		B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009803 /* BiteDesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,10 +30,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		B17E00000000000000009701 /* BiteKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BiteKit; sourceTree = "<group>"; };
 		AF7653C22F0825AD00A78091 /* Bite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E000000000000000000B1 /* BiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E000000000000000000B2 /* BiteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B17E00000000000000009701 /* BiteKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BiteKit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -60,6 +61,7 @@
 			files = (
 				B17E0000000000000000BF01 /* BiteDomain in Frameworks */,
 				B17E0000000000000000BF02 /* BitePersistence in Frameworks */,
+				B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -123,6 +125,7 @@
 			packageProductDependencies = (
 				B17E00000000000000009801 /* BiteDomain */,
 				B17E00000000000000009802 /* BitePersistence */,
+				B17E00000000000000009803 /* BiteDesignSystem */,
 			);
 			productName = Bite;
 			productReference = AF7653C22F0825AD00A78091 /* Bite.app */;
@@ -614,6 +617,10 @@
 		B17E00000000000000009802 /* BitePersistence */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BitePersistence;
+		};
+		B17E00000000000000009803 /* BiteDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteDesignSystem;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

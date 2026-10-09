@@ -140,8 +140,9 @@ Bite should feel like a first-party Apple app with a warm identity: generous spa
 | `sage` | `#2C6E63` | `#88C8BC` | Informational states |
 | `divider` | `#E7DDD8` | `#34373A` | Separators |
 | `textOnBrand` | `#FFFFFF` | `#27242B` | Labels on `brandOrangeStrong` |
+| `prominentFill` | `#C84616` | `#C84616` | Tint of `.glassProminent` buttons |
 
-**Contrast rule.** White text on `#E85D24` is about 3.49:1 and fails for body text. Use `brandOrangeStrong` behind labels, with `textOnBrand` on top: white in light mode (4.83:1), dark text in dark mode (8.78:1), because white on `#FFB47A` fails. Color is never the only signal. `BiteDesignSystemTests` checks every text/background pair against WCAG AA (4.5:1) in both modes.
+**Contrast rule.** White text on `#E85D24` is about 3.49:1 and fails for body text. Use `brandOrangeStrong` behind labels, with `textOnBrand` on top: white in light mode (4.83:1), dark text in dark mode (8.78:1), because white on `#FFB47A` fails. System prominent glass buttons always draw white content, so they use `prominentFill`, which stays `#C84616` (4.83:1 with white) in both modes. Color is never the only signal. `BiteDesignSystemTests` checks every text/background pair against WCAG AA (4.5:1) in both modes.
 
 **Macro colors** must stay distinguishable for common color-vision deficiencies, so they use blue, gold, and plum hues rather than red/green. They are labels, not judgments, and always appear next to a text label.
 
