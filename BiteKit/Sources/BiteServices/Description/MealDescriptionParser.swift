@@ -16,7 +16,8 @@ public enum MealDescriptionParser {
     private enum Unit {
         case gram(multiplier: Double)
         case milliliter(multiplier: Double)
-        case natural
+        /// A count of something, labelled by one of it: "two slices" is 2 × "1 slice".
+        case natural(singular: String)
     }
 
     private static let numberWords: [String: Double] = [
@@ -33,13 +34,16 @@ public enum MealDescriptionParser {
             "litre": .milliliter(multiplier: 1000), "litres": .milliliter(multiplier: 1000),
             "liter": .milliliter(multiplier: 1000), "liters": .milliliter(multiplier: 1000),
         ]
-        let natural = [
-            "cup", "cups", "bowl", "bowls", "katori", "katoris", "piece", "pieces", "pc", "pcs", "slice",
-            "slices", "glass", "glasses", "plate", "plates", "spoon", "spoons", "tbsp", "tsp", "serving",
-            "servings", "mug", "mugs", "handful", "handfuls",
+        let natural: [String: [String]] = [
+            "cup": ["cup", "cups"], "bowl": ["bowl", "bowls"], "katori": ["katori", "katoris"],
+            "piece": ["piece", "pieces", "pc", "pcs"], "slice": ["slice", "slices"], "glass": ["glass", "glasses"],
+            "plate": ["plate", "plates"], "spoon": ["spoon", "spoons"], "tbsp": ["tbsp"], "tsp": ["tsp"],
+            "serving": ["serving", "servings"], "mug": ["mug", "mugs"], "handful": ["handful", "handfuls"],
         ]
-        for word in natural {
-            units[word] = .natural
+        for (singular, words) in natural {
+            for word in words {
+                units[word] = .natural(singular: singular)
+            }
         }
         return units
     }()
@@ -89,7 +93,7 @@ public enum MealDescriptionParser {
         let name = words.joined(separator: " ").trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
         guard !name.isEmpty, name.contains(where: \.isLetter) else { return nil }
         return MealItem(
-            name: name.prefix(1).uppercased() + name.dropFirst(), portion: portion(amount, unit, quantityWords))
+            name: name.prefix(1).uppercased() + name.dropFirst(), portion: portion(amount, unit))
     }
 
     /// A leading quantity and how many words it used.
@@ -124,15 +128,14 @@ public enum MealDescriptionParser {
         return numerator / denominator
     }
 
-    private static func portion(_ amount: Double?, _ unit: Unit?, _ quantityWords: [String]) -> Portion {
-        let label = quantityWords.joined(separator: " ")
+    private static func portion(_ amount: Double?, _ unit: Unit?) -> Portion {
         switch unit {
         case .gram(let multiplier):
             return Portion(amount: (amount ?? 1) * multiplier, unit: .gram)
         case .milliliter(let multiplier):
             return Portion(amount: (amount ?? 1) * multiplier, unit: .milliliter)
-        case .natural:
-            return Portion(amount: amount ?? 1, unit: .serving, label: amount == nil ? "1 \(label)" : label)
+        case .natural(let singular):
+            return Portion(amount: amount ?? 1, unit: .serving, label: singular == "serving" ? "" : "1 \(singular)")
         case nil:
             return amount.map { Portion(amount: $0, unit: .serving) } ?? Portion()
         }

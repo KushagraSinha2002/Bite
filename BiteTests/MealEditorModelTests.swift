@@ -128,13 +128,48 @@ struct MealEditorModelTests {
         model.setPackagedPortion(.servings(2), for: biscuits.id)
         var item = try #require(model.draft.meal.items.first)
         #expect(item.nutrition?.calories == 170)
-        #expect(item.portion == Portion(amount: 2, unit: .serving, label: "2 × 4 biscuits (18.8 g)"))
+        #expect(item.portion == Portion(amount: 2, unit: .serving, label: "4 biscuits (18.8 g)"))
         #expect(item.provenance(of: .calories) == .database)
 
         model.setPackagedPortion(.amount(50), for: biscuits.id)
         item = try #require(model.draft.meal.items.first)
         #expect(item.nutrition?.calories == 227)
         #expect(item.portion == Portion(amount: 50, unit: .gram))
+    }
+
+    @Test func settingThePortionOfAPackUsesThePack() throws {
+        let draft = MealDraft.previewPackaged
+        let model = model(draft, stores: Stores())
+        let biscuits = try #require(draft.meal.items.first)
+
+        model.setPortionAmount(2, for: biscuits.id)
+        let item = try #require(model.draft.meal.items.first)
+        #expect(item.nutrition?.calories == 170)
+        #expect(item.portion.amount == 2)
+    }
+
+    @Test func settingThePortionWithoutAPackScalesTheValues() throws {
+        var crax = MealItem(
+            name: "Crax", portion: Portion(amount: 0.5, label: "0.25 × 1.5 × 2 × 20 g"),
+            nutrition: Nutrition(calories: 75, protein: 1, carbohydrates: 9.7, fat: 3.6), provenance: .label)
+        crax.estimatedNutrition = crax.nutrition
+        let model = model(MealDraft(meal: .sample(items: [crax])), stores: Stores())
+
+        model.setPortionAmount(1, for: crax.id)
+        let item = try #require(model.draft.meal.items.first)
+        #expect(item.portion == Portion(amount: 1, unit: .serving, label: "20 g"))
+        #expect(item.nutrition?.calories == 150)
+        #expect(item.provenance(of: .calories) == .label)
+    }
+
+    @Test func settingTheFirstAmountLeavesTheValues() throws {
+        let chai = MealItem(name: "Chai", nutrition: Nutrition(calories: 90))
+        let model = model(MealDraft(meal: .sample(items: [chai])), stores: Stores())
+
+        model.setPortionAmount(2, for: chai.id)
+        let item = try #require(model.draft.meal.items.first)
+        #expect(item.portion.amount == 2)
+        #expect(item.nutrition?.calories == 90)
     }
 
     @Test func editedValuesBecomeTheUsers() throws {

@@ -21,8 +21,8 @@ public struct Portion: Hashable, Sendable, Codable {
     public var amount: Double?
     /// The unit of ``amount``.
     public var unit: Unit
-    /// A human description of the whole portion, for example "about one medium bowl".
-    /// Anything that changes ``amount`` must keep it describing the whole portion.
+    /// What one serving is, for example "20 g" or "1 katori". It never changes with
+    /// ``amount``: 2 servings of "20 g" are 40 g.
     public var label: String
 
     /// Creates a portion.
@@ -32,36 +32,25 @@ public struct Portion: Hashable, Sendable, Codable {
         self.label = label
     }
 
-    /// `count` servings of a pack whose one serving is `servingLabel`, labelled
-    /// "2 × 20 g" when there is more or less than one.
+    /// `count` servings of a pack whose one serving is `servingLabel`.
     public static func servings(_ count: Double, each servingLabel: String) -> Portion {
-        Portion(amount: count, unit: .serving, label: multiplied(servingLabel, by: count))
+        Portion(amount: count, unit: .serving, label: servingLabel)
+    }
+
+    /// ``label`` without the "1.5 × 2 × " prefixes that builds 25 to 27 wrote, so meals
+    /// saved then show what one serving is.
+    public var baseLabel: String {
+        label.trimmingCharacters(in: .whitespacesAndNewlines).replacing(/^(?:\S+ × )+/, with: "")
     }
 
     /// The portion multiplied by `factor`.
     ///
     /// A description-only portion counts as one serving of that description, so
-    /// "one katori" scaled by 1.5 becomes 1.5 servings of "1.5 × one katori".
+    /// "one katori" scaled by 1.5 becomes 1.5 servings of "one katori".
     public func scaled(by factor: Double) -> Portion {
         let factor = factor.isFinite ? max(factor, 0) : 0
         guard factor != 1 else { return self }
-        let label = Self.multiplied(label, by: factor)
         guard let amount else { return Portion(amount: factor, unit: .serving, label: label) }
         return Portion(amount: amount * factor, unit: unit, label: label)
-    }
-
-    /// "2 × 20 g" scaled by 1.5 is "3 × 20 g", never "1.5 × 2 × 20 g".
-    private static func multiplied(_ label: String, by factor: Double) -> String {
-        guard !label.isEmpty, factor != 1 else { return label }
-        var base = label
-        var total = factor
-        if let match = label.wholeMatch(of: /(\S+) × (.+)/),
-            let existing = try? Double(String(match.output.1), format: .number)
-        {
-            base = String(match.output.2)
-            total *= existing
-        }
-        guard total != 1 else { return base }
-        return "\(total.formatted(.number.precision(.fractionLength(0...2)))) × \(base)"
     }
 }

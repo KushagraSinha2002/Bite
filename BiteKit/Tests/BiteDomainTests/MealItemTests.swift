@@ -42,28 +42,23 @@ struct MealItemTests {
 
     @Test func scalingADescriptionOnlyPortionCountsServings() {
         let portion = Portion(label: "one katori")
-        #expect(portion.scaled(by: 1.5) == Portion(amount: 1.5, unit: .serving, label: "1.5 × one katori"))
+        #expect(portion.scaled(by: 1.5) == Portion(amount: 1.5, unit: .serving, label: "one katori"))
         #expect(portion.scaled(by: 1) == portion)
         #expect(Portion(amount: 200, unit: .gram).scaled(by: 0.5) == Portion(amount: 100, unit: .gram))
     }
 
-    @Test func scalingKeepsTheLabelDescribingTheWholePortion() {
-        let portion = Portion(amount: 2, unit: .serving, label: "two slices")
-        #expect(portion.scaled(by: 2) == Portion(amount: 4, unit: .serving, label: "2 × two slices"))
-    }
-
-    @Test func repeatedScalingKeepsOneMultiplier() {
+    @Test func scalingKeepsWhatOneServingIs() {
         let portion = Portion.servings(1, each: "20 g")
         let scaled = portion.scaled(by: 2).scaled(by: 1.5).scaled(by: 1.5)
-        #expect(scaled == Portion(amount: 4.5, unit: .serving, label: "4.5 × 20 g"))
-        #expect(scaled.scaled(by: 0.5).label == "2.25 × 20 g")
-        #expect(portion.scaled(by: 2).scaled(by: 0.5) == portion)
+        #expect(scaled == Portion(amount: 4.5, unit: .serving, label: "20 g"))
+        #expect(Portion.servings(2, each: "20 g") == Portion(amount: 2, unit: .serving, label: "20 g"))
     }
 
-    @Test func packServingsMultiplyTheServingLabel() {
-        #expect(Portion.servings(1, each: "20g") == Portion(amount: 1, unit: .serving, label: "20g"))
-        #expect(Portion.servings(2, each: "20g") == Portion(amount: 2, unit: .serving, label: "2 × 20g"))
-        #expect(Portion.servings(0.5, each: "") == Portion(amount: 0.5, unit: .serving))
+    @Test func baseLabelDropsMultipliersFromEarlierBuilds() {
+        #expect(Portion(amount: 1, label: "0.25 × 1.5 × 2 × 20 g").baseLabel == "20 g")
+        #expect(Portion(amount: 2, label: "2 × 4 biscuits (18.8 g)").baseLabel == "4 biscuits (18.8 g)")
+        #expect(Portion(amount: 1, label: " 1 katori ").baseLabel == "1 katori")
+        #expect(Portion(amount: 1, label: "1 × 2").baseLabel == "2")
     }
 
     @Test func itemsRoundTripThroughCodable() throws {
