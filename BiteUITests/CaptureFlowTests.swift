@@ -33,7 +33,7 @@ final class CaptureFlowTests: XCTestCase {
         app.typeText("240")
         save.tap()
 
-        let row = app.buttons["today-meal-0"]
+        let row = app.newestTodayMeal()
         XCTAssertTrue(row.waitForExistence(timeout: timeout))
         XCTAssertTrue(row.label.contains("Roti dal"))
         row.tap()
@@ -69,7 +69,7 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["You"].exists, "Showing rounded values must not count as an edit")
 
         app.buttons["editor-save"].tap()
-        let row = app.buttons["today-meal-0"]
+        let row = app.newestTodayMeal()
         XCTAssertTrue(row.waitForExistence(timeout: timeout))
         XCTAssertTrue(row.label.contains("Parle-G Biscuit"))
     }
@@ -163,7 +163,7 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertTrue(save.isEnabled)
         save.tap()
 
-        let row = app.buttons["today-meal-0"]
+        let row = app.newestTodayMeal()
         XCTAssertTrue(row.waitForExistence(timeout: timeout))
         XCTAssertTrue(row.label.contains("Unknown meal"))
     }
@@ -208,7 +208,7 @@ final class CaptureFlowTests: XCTestCase {
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: timeout))
         XCTAssertFalse(banner.exists)
-        XCTAssertTrue(app.buttons["today-meal-0"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.newestTodayMeal().waitForExistence(timeout: timeout))
     }
 
     // MARK: Repeat timing (exit gate: under 15 seconds)
@@ -255,7 +255,7 @@ final class CaptureFlowTests: XCTestCase {
         itemName.tap()
         app.typeText(name)
         app.buttons["editor-save"].tap()
-        let row = app.buttons["today-meal-0"]
+        let row = app.newestTodayMeal()
         XCTAssertTrue(row.waitForExistence(timeout: timeout))
         XCTAssertTrue(row.label.contains(name))
     }
@@ -268,6 +268,18 @@ extension XCUIApplication {
         let app = bite()
         app.launchArguments += arguments
         return app
+    }
+
+    /// Home's row for the newest meal today. On small screens such as iPhone SE the row
+    /// starts below the fold, and `List` only creates rows on screen, so this scrolls to it.
+    @MainActor
+    func newestTodayMeal() -> XCUIElement {
+        let row = buttons["today-meal-0"]
+        guard !row.waitForExistence(timeout: 3) else { return row }
+        for _ in 0..<4 where !row.exists {
+            collectionViews.firstMatch.swipeUp()
+        }
+        return row
     }
 
     /// Any element with `identifier`, whatever its type.
