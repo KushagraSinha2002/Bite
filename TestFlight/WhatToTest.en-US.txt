@@ -1,0 +1,26 @@
+Bite 0.2: log your first meals
+
+New in this build
+- Six ways to log: take or choose a photo, type or say what you ate, scan a barcode, read a nutrition label, or repeat a recent or favourite meal.
+- A confirmation sheet where you check every item, portion and value before saving. Each value says where it came from: the label, Open Food Facts, or you.
+- Home shows Bite, quick capture buttons, an "Again?" row, today's totals and today's meals.
+- Tap a meal for its full photo and details, where you can edit, favourite or delete it.
+- The Diary loads your history a month at a time.
+
+Please try
+- Scan a few packaged foods, especially Indian brands. Do the name and values match the pack?
+- Scan something obscure or unlisted, then read its label instead.
+- Photograph a nutrition label flat and in good light. Are the values right?
+- Hold the microphone in Describe and say a meal, like "2 dosa with sambar and chutney".
+- Log a meal, then log it again from Recent or the "Again?" row. It should take a few seconds.
+- Turn on Airplane Mode and scan a barcode, both one you've logged before and a new one.
+- Deny camera or microphone access, and check that Bite still offers another way.
+- Start confirming a meal, leave the app, and swipe it away. Bite should offer to continue it next time.
+- Try the largest text size and VoiceOver.
+
+Good to know
+- There's no food recognition yet. Photos and descriptions give you the items, and you add the numbers. Recognition arrives in a later build.
+- Barcode data comes from Open Food Facts, a volunteer database, so some products may be missing or wrong.
+- Apple Health sync isn't in this build.
+
+Tell us about anything confusing, slow or wrong with TestFlight's feedback screenshot.
