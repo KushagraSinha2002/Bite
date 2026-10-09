@@ -133,7 +133,10 @@ struct MealEditorView: View {
     }
 
     private func save(withoutNewPhotos: Bool = false) async {
-        guard await model.save(withoutNewPhotos: withoutNewPhotos) != nil else {
+        FlowSignpost.begin(.mealSave)
+        let saved = await model.save(withoutNewPhotos: withoutNewPhotos)
+        FlowSignpost.end(.mealSave)
+        guard saved != nil else {
             if model.showsValidation, model.saveFailure == nil {
                 AccessibilityNotification.Announcement(String(localized: .editorFixProblems)).post()
             }
