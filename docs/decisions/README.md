@@ -8,8 +8,10 @@ Each consequential technical decision gets one file: `ADR-NNN-short-title.md`.
 | [002](ADR-002-mascot-rendering.md) | Mascot rendering | Proposed |
 | [003](ADR-003-persistence.md) | Local persistence with SwiftData (amended in Phase 0) | Accepted |
 | [004](ADR-004-healthkit-sync.md) | HealthKit sample ownership and sync | Accepted |
-| [005](ADR-005-modularization.md) | Modularization with a local Swift package | Accepted |
+| [005](ADR-005-modularization.md) | Modularization with a local Swift package (amended in Phase 1) | Accepted |
 | [006](ADR-006-device-eligibility.md) | Device eligibility and deployment target | Accepted (capability pending) |
+| [007](ADR-007-barcode-database.md) | Barcode product data from Open Food Facts | Accepted |
+| [008](ADR-008-capture-stack.md) | Capture stack | Accepted |
 
 ## Template
 
