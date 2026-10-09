@@ -108,6 +108,16 @@ public enum NutritionCompleteness: Sendable, Hashable {
     /// No item has values, or there are no items.
     case none
 
+    /// The completeness of a list of items.
+    public init(items: [MealItem]) {
+        let withValues = items.count(where: \.hasNutrition)
+        if withValues == 0 {
+            self = .none
+        } else {
+            self = withValues == items.count ? .complete : .partial
+        }
+    }
+
     /// The completeness of several meals or days taken together.
     public static func combining(_ parts: some Sequence<NutritionCompleteness>) -> NutritionCompleteness {
         var sawComplete = false

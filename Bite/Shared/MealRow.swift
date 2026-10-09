@@ -8,6 +8,9 @@ import SwiftUI
 /// At accessibility text sizes the parts stack vertically so names never break mid-word.
 struct MealRow: View {
     let meal: Meal
+    /// Shows how long ago the meal was ("Yesterday") instead of the time, for lists that
+    /// span several days.
+    var showsDay = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -37,9 +40,15 @@ struct MealRow: View {
             Text(mealName: meal)
                 .font(.biteHeadline)
                 .foregroundStyle(.biteTextPrimary)
-            Text(meal.loggedAt, format: .dateTime.hour().minute())
-                .font(.biteCaption)
-                .foregroundStyle(.biteTextSecondary)
+            Group {
+                if showsDay {
+                    Text(meal.loggedAt, format: .relative(presentation: .named))
+                } else {
+                    Text(meal.loggedAt, format: .dateTime.hour().minute())
+                }
+            }
+            .font(.biteCaption)
+            .foregroundStyle(.biteTextSecondary)
         }
     }
 
