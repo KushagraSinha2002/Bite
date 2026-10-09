@@ -1,0 +1,52 @@
+{
+  "code": "8901030897542",
+  "errors": [],
+  "product": {
+    "brands": "Kissan",
+    "nutriments": {
+      "carbohydrates": 31,
+      "carbohydrates_100g": 31,
+      "carbohydrates_serving": 4.65,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 31,
+      "energy": 557,
+      "energy-kcal": 133,
+      "energy-kcal_100g": 133,
+      "energy-kcal_serving": 20,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 133,
+      "energy-kj": 557,
+      "energy-kj_100g": 557,
+      "energy-kj_serving": 83.6,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 557,
+      "energy_100g": 557,
+      "energy_serving": 83.6,
+      "energy_unit": "kJ",
+      "energy_value": 557,
+      "fat": 0.4,
+      "fat_100g": 0.4,
+      "fat_serving": 0.06,
+      "fat_unit": "g",
+      "fat_value": 0.4,
+      "proteins": 1.1,
+      "proteins_100g": 1.1,
+      "proteins_serving": 0.165,
+      "proteins_unit": "g",
+      "proteins_value": 1.1
+    },
+    "nutrition_data": "on",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "kissan fresh tomato",
+    "serving_quantity": 15,
+    "serving_quantity_unit": "g",
+    "serving_size": "15 g"
+  },
+  "result": {
+    "id": "product_found",
+    "lc_name": "Product found",
+    "name": "Product found"
+  },
+  "status": "success",
+  "warnings": []
+}

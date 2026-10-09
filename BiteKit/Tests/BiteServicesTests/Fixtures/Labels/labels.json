@@ -1,0 +1,1068 @@
+[
+  {
+    "id": "01-glucose-biscuit-fssai",
+    "rows": [
+      [
+        "NUTRITIONAL INFORMATION"
+      ],
+      [
+        "Nutrients",
+        "Per 100 g",
+        "Per serve (18.8 g)",
+        "%RDA*"
+      ],
+      [
+        "Energy (kcal)",
+        "454",
+        "85",
+        "4.3"
+      ],
+      [
+        "Protein (g)",
+        "6.9",
+        "1.3",
+        ""
+      ],
+      [
+        "Carbohydrate (g)",
+        "77",
+        "14.4",
+        ""
+      ],
+      [
+        "  of which Total Sugars (g)",
+        "25",
+        "4.7",
+        ""
+      ],
+      [
+        "  Added Sugars (g)",
+        "24",
+        "4.5",
+        "9"
+      ],
+      [
+        "Total Fat (g)",
+        "13",
+        "2.4",
+        "3.6"
+      ],
+      [
+        "  Saturated Fat (g)",
+        "6.2",
+        "1.2",
+        "5.3"
+      ],
+      [
+        "  Trans Fat (g)",
+        "0.1",
+        "0",
+        ""
+      ],
+      [
+        "Sodium (mg)",
+        "330",
+        "62",
+        "3.1"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        454,
+        6.9,
+        77,
+        13
+      ],
+      "perServing": [
+        85,
+        1.3,
+        14.4,
+        2.4
+      ],
+      "servingAmount": 18.8,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "02-cream-biscuit-bilingual",
+    "rows": [
+      [
+        "पोषण संबंधी जानकारी / NUTRITION INFORMATION"
+      ],
+      [
+        "",
+        "प्रति 100 ग्राम / Per 100 g"
+      ],
+      [
+        "ऊर्जा / Energy (kcal)",
+        "492"
+      ],
+      [
+        "प्रोटीन / Protein (g)",
+        "4.7"
+      ],
+      [
+        "कार्बोहाइड्रेट / Carbohydrate (g)",
+        "73.4"
+      ],
+      [
+        "कुल शर्करा / Total Sugars (g)",
+        "33"
+      ],
+      [
+        "कुल वसा / Total Fat (g)",
+        "19.9"
+      ],
+      [
+        "संतृप्त वसा / Saturated Fat (g)",
+        "9.6"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        492,
+        4.7,
+        73.4,
+        19.9
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "03-namkeen-kj-kcal",
+    "rows": [
+      [
+        "Nutrition Facts (Approx.)"
+      ],
+      [
+        "",
+        "Per 100 g",
+        "Per 30 g serve"
+      ],
+      [
+        "Energy",
+        "2152 kJ / 514 kcal",
+        "646 kJ / 154 kcal"
+      ],
+      [
+        "Protein",
+        "7.0 g",
+        "2.1 g"
+      ],
+      [
+        "Carbohydrate",
+        "63.3 g",
+        "19.0 g"
+      ],
+      [
+        "Sugar",
+        "2.1 g",
+        "0.6 g"
+      ],
+      [
+        "Fat",
+        "25.0 g",
+        "7.5 g"
+      ],
+      [
+        "Saturated fatty acids",
+        "11.2 g",
+        "3.4 g"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        514,
+        7,
+        63.3,
+        25
+      ],
+      "perServing": [
+        154,
+        2.1,
+        19,
+        7.5
+      ],
+      "servingAmount": 30,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "04-noodles-decimal-commas",
+    "rows": [
+      [
+        "Nutrition declaration",
+        "per 100 g"
+      ],
+      [
+        "Energy",
+        "1611 kJ / 384 kcal"
+      ],
+      [
+        "Fat",
+        "12,5 g"
+      ],
+      [
+        "of which saturates",
+        "5,9 g"
+      ],
+      [
+        "Carbohydrate",
+        "59,4 g"
+      ],
+      [
+        "of which sugars",
+        "2,3 g"
+      ],
+      [
+        "Fibre",
+        "2,9 g"
+      ],
+      [
+        "Protein",
+        "8,2 g"
+      ],
+      [
+        "Salt",
+        "3,1 g"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        384,
+        8.2,
+        59.4,
+        12.5
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "05-us-nutrition-facts",
+    "rows": [
+      [
+        "Nutrition Facts"
+      ],
+      [
+        "8 servings per container"
+      ],
+      [
+        "Serving size",
+        "2/3 cup (55g)"
+      ],
+      [
+        "Amount per serving"
+      ],
+      [
+        "Calories",
+        "230"
+      ],
+      [
+        "",
+        "% Daily Value*"
+      ],
+      [
+        "Total Fat 8g",
+        "10%"
+      ],
+      [
+        "Saturated Fat 1g",
+        "5%"
+      ],
+      [
+        "Trans Fat 0g",
+        ""
+      ],
+      [
+        "Cholesterol 0mg",
+        "0%"
+      ],
+      [
+        "Sodium 160mg",
+        "7%"
+      ],
+      [
+        "Total Carbohydrate 37g",
+        "13%"
+      ],
+      [
+        "Dietary Fiber 4g",
+        "14%"
+      ],
+      [
+        "Total Sugars 12g",
+        ""
+      ],
+      [
+        "Protein 3g",
+        ""
+      ]
+    ],
+    "expected": {
+      "perServing": [
+        230,
+        3,
+        37,
+        8
+      ],
+      "servingAmount": 55,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "06-cola-per-100-ml",
+    "rows": [
+      [
+        "NUTRITION INFORMATION"
+      ],
+      [
+        "",
+        "Per 100 ml",
+        "Per serving (200 ml)"
+      ],
+      [
+        "Energy (kcal)",
+        "39",
+        "78"
+      ],
+      [
+        "Protein (g)",
+        "0",
+        "0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "9.7",
+        "19.4"
+      ],
+      [
+        "Total Sugars (g)",
+        "9.7",
+        "19.4"
+      ],
+      [
+        "Total Fat (g)",
+        "0",
+        "0"
+      ],
+      [
+        "Sodium (mg)",
+        "11",
+        "22"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        39,
+        0,
+        9.7,
+        0
+      ],
+      "perServing": [
+        78,
+        0,
+        19.4,
+        0
+      ],
+      "servingAmount": 200,
+      "unit": "milliliter",
+      "missing": [],
+      "ocrMissing": [
+        "protein",
+        "fat"
+      ]
+    }
+  },
+  {
+    "id": "07-cookies-energy-two-rows",
+    "rows": [
+      [
+        "Typical values",
+        "Per 100 g",
+        "Per serve (15 g)"
+      ],
+      [
+        "Energy (kJ)",
+        "2144",
+        "322"
+      ],
+      [
+        "Energy (kcal)",
+        "512",
+        "77"
+      ],
+      [
+        "Protein (g)",
+        "7.0",
+        "1.1"
+      ],
+      [
+        "Carbohydrate (g)",
+        "67.0",
+        "10.1"
+      ],
+      [
+        "Fat (g)",
+        "24.0",
+        "3.6"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        512,
+        7,
+        67,
+        24
+      ],
+      "perServing": [
+        77,
+        1.1,
+        10.1,
+        3.6
+      ],
+      "servingAmount": 15,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "08-candy-missing-protein",
+    "rows": [
+      [
+        "NUTRITION INFORMATION",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kcal)",
+        "390"
+      ],
+      [
+        "Carbohydrate (g)",
+        "97.5"
+      ],
+      [
+        "Total Sugars (g)",
+        "65"
+      ],
+      [
+        "Total Fat (g)",
+        "0"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        390,
+        0,
+        97.5,
+        0
+      ],
+      "unit": "gram",
+      "missing": [
+        "protein"
+      ],
+      "ocrMissing": [
+        "fat"
+      ]
+    }
+  },
+  {
+    "id": "09-oats-serving-column-first",
+    "rows": [
+      [
+        "Nutrition Information"
+      ],
+      [
+        "",
+        "Per serving (40 g)",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kcal)",
+        "150",
+        "374"
+      ],
+      [
+        "Protein (g)",
+        "4.4",
+        "11.0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "24.0",
+        "60.0"
+      ],
+      [
+        "Dietary Fibre (g)",
+        "3.6",
+        "9.0"
+      ],
+      [
+        "Total Fat (g)",
+        "3.2",
+        "8.0"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        374,
+        11,
+        60,
+        8
+      ],
+      "perServing": [
+        150,
+        4.4,
+        24,
+        3.2
+      ],
+      "servingAmount": 40,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "10-chips-per-gram-header",
+    "rows": [
+      [
+        "Nutrition Facts"
+      ],
+      [
+        "",
+        "Per 20 g",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kcal)",
+        "111",
+        "557"
+      ],
+      [
+        "Protein (g)",
+        "1.2",
+        "6.0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "11.5",
+        "57.7"
+      ],
+      [
+        "Fat (g)",
+        "6.7",
+        "33.7"
+      ],
+      [
+        "Saturated Fat (g)",
+        "3.0",
+        "15.1"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        557,
+        6,
+        57.7,
+        33.7
+      ],
+      "perServing": [
+        111,
+        1.2,
+        11.5,
+        6.7
+      ],
+      "servingAmount": 20,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "11-snack-kj-only",
+    "rows": [
+      [
+        "Nutrition information per 100 g"
+      ],
+      [
+        "Energy (kJ)",
+        "2330"
+      ],
+      [
+        "Protein (g)",
+        "6.0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "57.7"
+      ],
+      [
+        "Fat (g)",
+        "33.7"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        556.9,
+        6,
+        57.7,
+        33.7
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "12-curd-per-100-g",
+    "rows": [
+      [
+        "NUTRITIONAL INFORMATION (Approx.)",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kcal)",
+        "63"
+      ],
+      [
+        "Protein (g)",
+        "3.1"
+      ],
+      [
+        "Carbohydrate (g)",
+        "4.4"
+      ],
+      [
+        "Total Sugars (g)",
+        "4.4"
+      ],
+      [
+        "Total Fat (g)",
+        "3.6"
+      ],
+      [
+        "Saturated Fat (g)",
+        "2.3"
+      ],
+      [
+        "Calcium (mg)",
+        "120"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        63,
+        3.1,
+        4.4,
+        3.6
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "13-chocolate-serving-size-row",
+    "rows": [
+      [
+        "Nutrition Information"
+      ],
+      [
+        "Serving size: 1 bar (40 g)"
+      ],
+      [
+        "",
+        "Per 100 g",
+        "Per serve"
+      ],
+      [
+        "Energy (kcal)",
+        "534",
+        "214"
+      ],
+      [
+        "Protein (g)",
+        "7.6",
+        "3.0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "58.5",
+        "23.4"
+      ],
+      [
+        "Sugars (g)",
+        "56.0",
+        "22.4"
+      ],
+      [
+        "Fat (g)",
+        "29.8",
+        "11.9"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        534,
+        7.6,
+        58.5,
+        29.8
+      ],
+      "perServing": [
+        214,
+        3,
+        23.4,
+        11.9
+      ],
+      "servingAmount": 40,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "14-biscuit-kj-kcal-pair",
+    "rows": [
+      [
+        "NUTRITION INFORMATION",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kJ/kcal)",
+        "1894/448"
+      ],
+      [
+        "Protein (g)",
+        "7.0"
+      ],
+      [
+        "Carbohydrate (g)",
+        "78.4"
+      ],
+      [
+        "Fat (g)",
+        "11.8"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        448,
+        7,
+        78.4,
+        11.8
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "15-buttermilk-bilingual-ml",
+    "rows": [
+      [
+        "पोषण तथ्य / Nutrition Facts"
+      ],
+      [
+        "",
+        "प्रति 100 मि.ली. / Per 100 ml"
+      ],
+      [
+        "ऊर्जा / Energy (kcal)",
+        "28.5"
+      ],
+      [
+        "प्रोटीन / Protein (g)",
+        "1.5"
+      ],
+      [
+        "कार्बोहाइड्रेट / Carbohydrate (g)",
+        "1.8"
+      ],
+      [
+        "वसा / Fat (g)",
+        "1.5"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        28.5,
+        1.5,
+        1.8,
+        1.5
+      ],
+      "unit": "milliliter",
+      "missing": []
+    }
+  },
+  {
+    "id": "16-marie-rotated",
+    "rotation": 3,
+    "rows": [
+      [
+        "NUTRITIONAL INFORMATION"
+      ],
+      [
+        "",
+        "Per 100 g",
+        "Per serve (15 g)"
+      ],
+      [
+        "Energy (kcal)",
+        "445",
+        "67"
+      ],
+      [
+        "Protein (g)",
+        "7.9",
+        "1.2"
+      ],
+      [
+        "Carbohydrate (g)",
+        "79.5",
+        "11.9"
+      ],
+      [
+        "Total Fat (g)",
+        "10.6",
+        "1.6"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        445,
+        7.9,
+        79.5,
+        10.6
+      ],
+      "perServing": [
+        67,
+        1.2,
+        11.9,
+        1.6
+      ],
+      "servingAmount": 15,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "17-ketchup-low-contrast",
+    "style": "lowContrast",
+    "rows": [
+      [
+        "NUTRITION INFORMATION"
+      ],
+      [
+        "",
+        "Per 100 g",
+        "Per 15 g serve"
+      ],
+      [
+        "Energy (kcal)",
+        "133",
+        "20"
+      ],
+      [
+        "Protein (g)",
+        "1.1",
+        "0.2"
+      ],
+      [
+        "Carbohydrate (g)",
+        "31.0",
+        "4.7"
+      ],
+      [
+        "Total Fat (g)",
+        "0.4",
+        "0.1"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        133,
+        1.1,
+        31,
+        0.4
+      ],
+      "perServing": [
+        20,
+        0.2,
+        4.7,
+        0.1
+      ],
+      "servingAmount": 15,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "18-butter",
+    "rows": [
+      [
+        "NUTRITIONAL INFORMATION",
+        "Per 100 g"
+      ],
+      [
+        "Energy (kcal)",
+        "722"
+      ],
+      [
+        "Protein (g)",
+        "0.5"
+      ],
+      [
+        "Carbohydrate (g)",
+        "0"
+      ],
+      [
+        "Total Fat (g)",
+        "80.0"
+      ],
+      [
+        "Saturated Fat (g)",
+        "51.0"
+      ],
+      [
+        "Cholesterol (mg)",
+        "210"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        722,
+        0.5,
+        0,
+        80
+      ],
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "19-ready-meal-per-serve-rda",
+    "rows": [
+      [
+        "NUTRITION INFORMATION"
+      ],
+      [
+        "",
+        "Per serve (300 g)",
+        "%RDA*"
+      ],
+      [
+        "Energy (kcal)",
+        "420",
+        "21%"
+      ],
+      [
+        "Protein (g)",
+        "12.6",
+        "23%"
+      ],
+      [
+        "Carbohydrate (g)",
+        "54.0",
+        ""
+      ],
+      [
+        "Total Fat (g)",
+        "17.1",
+        "25%"
+      ],
+      [
+        "Sodium (mg)",
+        "1140",
+        "57%"
+      ]
+    ],
+    "expected": {
+      "perServing": [
+        420,
+        12.6,
+        54,
+        17.1
+      ],
+      "servingAmount": 300,
+      "unit": "gram",
+      "missing": []
+    }
+  },
+  {
+    "id": "20-masala-noodles-full",
+    "rows": [
+      [
+        "NUTRITIONAL INFORMATION (Approx.)"
+      ],
+      [
+        "Nutrients",
+        "Per 100 g",
+        "Per serve (70 g)",
+        "%RDA*"
+      ],
+      [
+        "Energy (kcal)",
+        "384",
+        "269",
+        "13.5"
+      ],
+      [
+        "Protein (g)",
+        "8.2",
+        "5.7",
+        ""
+      ],
+      [
+        "Carbohydrate (g)",
+        "59.4",
+        "41.6",
+        ""
+      ],
+      [
+        "  Total Sugars (g)",
+        "2.3",
+        "1.6",
+        ""
+      ],
+      [
+        "  Dietary Fibre (g)",
+        "2.9",
+        "2.0",
+        ""
+      ],
+      [
+        "Total Fat (g)",
+        "12.5",
+        "8.8",
+        "13.1"
+      ],
+      [
+        "  Saturated Fat (g)",
+        "5.9",
+        "4.1",
+        "18.6"
+      ],
+      [
+        "Sodium (mg)",
+        "1230",
+        "861",
+        "43"
+      ]
+    ],
+    "expected": {
+      "per100": [
+        384,
+        8.2,
+        59.4,
+        12.5
+      ],
+      "perServing": [
+        269,
+        5.7,
+        41.6,
+        8.8
+      ],
+      "servingAmount": 70,
+      "unit": "gram",
+      "missing": []
+    }
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "code": "7622202225512",
+  "errors": [],
+  "product": {
+    "brands": "Cadbury",
+    "nutriments": {
+      "carbohydrates": 71.9,
+      "carbohydrates_100g": 71.9,
+      "carbohydrates_serving": 12,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 71.9,
+      "energy": 2036,
+      "energy-kcal": 483,
+      "energy-kcal_100g": 483,
+      "energy-kcal_serving": 80.7,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 483,
+      "energy-kj": 2036,
+      "energy-kj_100g": 2036,
+      "energy-kj_serving": 340,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 2036,
+      "energy_100g": 2036,
+      "energy_serving": 340,
+      "energy_unit": "kJ",
+      "energy_value": 2036,
+      "fat": 19.6,
+      "fat_100g": 19.6,
+      "fat_serving": 3.27,
+      "fat_unit": "g",
+      "fat_value": 19.6,
+      "proteins": 5.2,
+      "proteins_100g": 5.2,
+      "proteins_serving": 0.868,
+      "proteins_unit": "g",
+      "proteins_value": 5.2
+    },
+    "nutrition_data": "on",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "Original Oreo",
+    "serving_quantity": 16.7,
+    "serving_quantity_unit": "g",
+    "serving_size": "16.7 g"
+  },
+  "result": {
+    "id": "product_found",
+    "lc_name": "Product found",
+    "name": "Product found"
+  },
+  "status": "success",
+  "warnings": []
+}
