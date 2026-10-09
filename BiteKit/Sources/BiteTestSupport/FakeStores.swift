@@ -11,8 +11,9 @@ public struct FakeError: Error, Equatable {
 /// and every change is pushed to open update streams.
 public actor FakeMealStore: MealStoring {
     private var storedMeals: [Meal.ID: Meal]
-    private var intervalObservers: [UUID: (DateInterval, AsyncStream<[Meal]>.Continuation)] = [:]
+    private var observers: [UUID: @Sendable (isolated FakeMealStore) -> Void] = [:]
     private var saveError: (any Error)?
+    private let photoStore: FakePhotoStore?
 
     /// Every interval passed to ``mealUpdates(in:)``, in call order.
     public private(set) var requestedIntervals: [DateInterval] = []
@@ -20,8 +21,11 @@ public actor FakeMealStore: MealStoring {
     public private(set) var saveCount = 0
 
     /// Creates a store holding `meals`.
-    public init(meals: [Meal] = []) {
+    ///
+    /// - Parameter photoStore: Receives photo deletions on delete and on edits that remove photos.
+    public init(meals: [Meal] = [], photoStore: FakePhotoStore? = nil) {
         storedMeals = Dictionary(meals.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        self.photoStore = photoStore
     }
 
     /// Makes every following ``save(_:)`` throw `error`, or succeed again when `nil`.
@@ -36,22 +40,28 @@ public actor FakeMealStore: MealStoring {
 
     /// Stores `meal` with its revision bumped, or throws the injected error.
     @discardableResult
-    public func save(_ meal: Meal) throws -> Meal {
+    public func save(_ meal: Meal) async throws -> Meal {
         if let saveError {
             throw saveError
         }
+        let previousPhotos = storedMeals[meal.id]?.photos ?? []
         var saved = meal
         saved.revision = (storedMeals[meal.id]?.revision ?? 0) + 1
         storedMeals[meal.id] = saved
         saveCount += 1
         notify()
+        let keptIDs = Set(meal.photos.map(\.id))
+        for photo in previousPhotos where !keptIDs.contains(photo.id) {
+            await photoStore?.deletePhoto(photo)
+        }
         return saved
     }
 
     /// Removes the meal.
-    public func delete(mealID: Meal.ID) {
+    public func delete(mealID: Meal.ID) async {
         storedMeals[mealID] = nil
         notify()
+        await photoStore?.deletePhotos(for: mealID)
     }
 
     /// The meals within `interval`, oldest first.
@@ -61,28 +71,63 @@ public actor FakeMealStore: MealStoring {
 
     /// The meals within `interval`, now and after every change.
     public nonisolated func mealUpdates(in interval: DateInterval) -> AsyncStream<[Meal]> {
-        let (stream, continuation) = AsyncStream.makeStream(of: [Meal].self, bufferingPolicy: .bufferingNewest(1))
+        observe(recording: interval) { store in store.meals(in: interval) }
+    }
+
+    /// One meal.
+    public func meal(id: Meal.ID) -> Meal? {
+        storedMeals[id]
+    }
+
+    /// One meal, now and after every change.
+    public nonisolated func mealUpdates(id: Meal.ID) -> AsyncStream<Meal?> {
+        observe(recording: nil) { store in store.meal(id: id) }
+    }
+
+    /// The item with `barcode` from the most recently logged meal.
+    public func latestItem(withBarcode barcode: Barcode) -> MealItem? {
+        allMeals.reversed().lazy.compactMap { $0.items.first { $0.barcode == barcode } }.first
+    }
+
+    /// When the oldest meal was logged.
+    public func earliestLoggedAt() -> Date? {
+        allMeals.first?.loggedAt
+    }
+
+    private nonisolated func observe<Value: Sendable>(
+        recording interval: DateInterval?,
+        _ read: @escaping @Sendable (isolated FakeMealStore) -> Value
+    ) -> AsyncStream<Value> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Value.self, bufferingPolicy: .bufferingNewest(1))
         let id = UUID()
         continuation.onTermination = { _ in
             Task { await self.removeObserver(id) }
         }
-        Task { await self.addObserver(id, interval: interval, continuation: continuation) }
+        Task {
+            await self.addObserver(id, interval: interval) { store in continuation.yield(read(store)) }
+        }
         return stream
     }
 
-    private func addObserver(_ id: UUID, interval: DateInterval, continuation: AsyncStream<[Meal]>.Continuation) {
-        requestedIntervals.append(interval)
-        intervalObservers[id] = (interval, continuation)
-        continuation.yield(meals(in: interval))
+    private func addObserver(
+        _ id: UUID,
+        interval: DateInterval?,
+        _ refresh: @escaping @Sendable (isolated FakeMealStore) -> Void
+    ) {
+        if let interval {
+            requestedIntervals.append(interval)
+        }
+        observers[id] = refresh
+        refresh(self)
     }
 
     private func removeObserver(_ id: UUID) {
-        intervalObservers[id] = nil
+        observers[id] = nil
     }
 
     private func notify() {
-        for (interval, continuation) in intervalObservers.values {
-            continuation.yield(meals(in: interval))
+        for refresh in observers.values {
+            refresh(self)
         }
     }
 }
@@ -95,6 +140,8 @@ public actor FakePhotoStore: PhotoStoring {
     public private(set) var storedData: [MealPhoto.ID: Data] = [:]
     /// Meals whose photos were deleted, in call order.
     public private(set) var deletedMealIDs: [Meal.ID] = []
+    /// Single photos that were deleted, in call order.
+    public private(set) var deletedPhotos: [MealPhoto] = []
 
     /// Creates an empty store.
     public init() {}
@@ -117,6 +164,17 @@ public actor FakePhotoStore: PhotoStoring {
     /// A file URL that does not exist; views fall back to their placeholder.
     public func thumbnailURL(for photo: MealPhoto) -> URL {
         URL.temporaryDirectory.appending(path: "FakePhotoStore/\(photo.fileName)", directoryHint: .notDirectory)
+    }
+
+    /// A file URL that does not exist; views fall back to their placeholder.
+    public func imageURL(for photo: MealPhoto) -> URL {
+        thumbnailURL(for: photo)
+    }
+
+    /// Records the deletion and forgets the photo's data.
+    public func deletePhoto(_ photo: MealPhoto) {
+        deletedPhotos.append(photo)
+        storedData[photo.id] = nil
     }
 
     /// Records the deletion.

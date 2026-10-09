@@ -10,6 +10,12 @@ public protocol PhotoStoring: Sendable {
     /// A small JPEG for lists, regenerated if the system purged it.
     func thumbnailURL(for photo: MealPhoto) async throws -> URL
 
+    /// The full-size original, for the meal detail screen.
+    func imageURL(for photo: MealPhoto) async throws -> URL
+
+    /// Deletes one photo's original and thumbnail. Deleting missing files is not an error.
+    func deletePhoto(_ photo: MealPhoto) async throws
+
     /// Deletes every photo file of a meal. Deleting missing files is not an error.
     func deletePhotos(for mealID: Meal.ID) async throws
 

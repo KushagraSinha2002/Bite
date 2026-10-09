@@ -8,6 +8,8 @@ import Foundation
 public protocol MealStoring: Sendable {
     /// Inserts or updates a meal by ``Meal/id``, bumping ``Meal/revision``.
     ///
+    /// Photos the meal no longer lists are deleted from disk after the save.
+    ///
     /// - Returns: The meal as saved, with its new revision and update time.
     @discardableResult
     func save(_ meal: Meal) async throws -> Meal
@@ -20,4 +22,16 @@ public protocol MealStoring: Sendable {
 
     /// The meals within `interval`, emitted now and again after every change.
     func mealUpdates(in interval: DateInterval) -> AsyncStream<[Meal]>
+
+    /// One meal, or `nil` if it doesn't exist.
+    func meal(id: Meal.ID) async throws -> Meal?
+
+    /// One meal, emitted now and after every change; `nil` once it is deleted.
+    func mealUpdates(id: Meal.ID) -> AsyncStream<Meal?>
+
+    /// The most recently logged item with `barcode`, so a product logged before works offline.
+    func latestItem(withBarcode barcode: Barcode) async throws -> MealItem?
+
+    /// When the oldest meal was logged, or `nil` when there are no meals.
+    func earliestLoggedAt() async throws -> Date?
 }

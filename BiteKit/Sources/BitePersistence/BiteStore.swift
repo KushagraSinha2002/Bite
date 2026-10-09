@@ -22,7 +22,7 @@ public enum BiteStore {
 
     /// Opens (or creates) the container at `location`, running any pending migrations.
     public static func makeContainer(_ location: Location) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: BiteSchemaV1.self)
+        let schema = Schema(versionedSchema: BiteSchemaV2.self)
         let configuration: ModelConfiguration
         switch location {
         case .onDisk(let url):
