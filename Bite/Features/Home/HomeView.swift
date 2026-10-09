@@ -32,7 +32,7 @@ struct HomeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    router.present(.capture)
+                    router.present(.capture(.photo))
                 } label: {
                     Label {
                         Text(.captureButton)
@@ -48,8 +48,8 @@ struct HomeView: View {
         }
         .sheet(item: $router.sheet) { sheet in
             switch sheet {
-            case .capture:
-                CaptureView()
+            case .capture(let mode):
+                CaptureView(initialMode: mode)
                     .navigationTransition(.zoom(sourceID: Self.captureTransitionID, in: transitionNamespace))
             }
         }

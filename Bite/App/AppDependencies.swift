@@ -15,6 +15,7 @@ struct AppDependencies {
     let draftStore: any DraftStoring
     let mealAnalyzer: any MealAnalyzing
     let speechTranscriber: any SpeechTranscribing
+    let cameraFactory: CameraFactory
     let preferences: AppPreferences
     /// Work to run once after launch, such as the photo orphan sweep.
     let startupMaintenance: @Sendable () async -> Void
@@ -31,6 +32,7 @@ struct AppDependencies {
             draftStore: FileDraftStore(),
             mealAnalyzer: makeAnalyzer(mealStore: mealStore),
             speechTranscriber: OnDeviceSpeechTranscriber(),
+            cameraFactory: liveCamera,
             preferences: AppPreferences(defaults: .standard),
             startupMaintenance: {
                 do {
@@ -61,6 +63,7 @@ struct AppDependencies {
             draftStore: FileDraftStore(folder: folder.appending(path: "Drafts", directoryHint: .isDirectory)),
             mealAnalyzer: makeAnalyzer(mealStore: mealStore),
             speechTranscriber: OnDeviceSpeechTranscriber(),
+            cameraFactory: testCamera(),
             preferences: AppPreferences(defaults: defaults),
             startupMaintenance: {}
         )
@@ -70,9 +73,8 @@ struct AppDependencies {
     static func uiTesting(seedSampleMeals: Bool) throws -> AppDependencies {
         let base = try inMemory(defaultsSuiteName: "com.kushagrasinha.Bite.uiTesting")
         base.preferences.reduceBiteAnimations = true
-        guard seedSampleMeals else { return base }
         let mealStore = base.mealStore
-        let samples = Meal.previewSamples(now: .now)
+        let samples = seedSampleMeals ? Meal.previewSamples(now: .now) : []
         return AppDependencies(
             mealStore: mealStore,
             savedMealStore: base.savedMealStore,
@@ -80,6 +82,10 @@ struct AppDependencies {
             draftStore: base.draftStore,
             mealAnalyzer: base.mealAnalyzer,
             speechTranscriber: base.speechTranscriber,
+            cameraFactory: testCamera(
+                barcode: LaunchArgument.value(after: LaunchArgument.fakeBarcode).flatMap { Barcode($0) },
+                accessDenied: LaunchArgument.isPresent(LaunchArgument.cameraDenied)
+            ),
             preferences: base.preferences,
             startupMaintenance: {
                 for meal in samples {
@@ -87,6 +93,24 @@ struct AppDependencies {
                 }
             }
         )
+    }
+
+    /// The device camera; the fake camera in the simulator, which has none.
+    private static var liveCamera: CameraFactory {
+        #if DEBUG && targetEnvironment(simulator)
+            testCamera()
+        #else
+            CameraFactory { CameraController() }
+        #endif
+    }
+
+    /// The fake camera in Debug builds; the device camera otherwise.
+    private static func testCamera(barcode: Barcode? = nil, accessDenied: Bool = false) -> CameraFactory {
+        #if DEBUG
+            CameraFactory { FakeCamera(access: accessDenied ? .denied : .authorized, barcode: barcode) }
+        #else
+            CameraFactory { CameraController() }
+        #endif
     }
 
     /// The contact Open Food Facts asks every app to send in its User-Agent (ADR-007).

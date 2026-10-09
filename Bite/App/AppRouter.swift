@@ -13,10 +13,15 @@ enum Route: Hashable {
 }
 
 /// A modal sheet.
-enum AppSheet: String, Identifiable {
-    case capture
+enum AppSheet: Hashable, Identifiable {
+    /// The capture sheet, opening in the given mode.
+    case capture(CaptureMode)
 
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .capture: "capture"
+        }
+    }
 }
 
 /// Navigation state for the whole app: selected tab, one path per tab, presented sheet.

@@ -36,8 +36,8 @@ struct AppRouterTests {
 
     @Test func presentAndDismissSheet() {
         let router = AppRouter()
-        router.present(.capture)
-        #expect(router.sheet == .capture)
+        router.present(.capture(.barcode))
+        #expect(router.sheet == .capture(.barcode))
         router.dismissSheet()
         #expect(router.sheet == nil)
     }

@@ -46,7 +46,8 @@ struct LiveMealAnalyzerTests {
 
         #expect(draft.meal.items.isEmpty)
         #expect(draft.meal.name == nil)
-        #expect(draft.newPhotos == [photo])
+        #expect(draft.newPhotos.map(\.id) == [photo.id])
+        #expect(draft.newPhotos.first?.capturedAt == photo.capturedAt)
         #expect(draft.meal.loggedAt == now)
         #expect(!draft.isTimeFromPhoto)
     }
@@ -58,6 +59,19 @@ struct LiveMealAnalyzerTests {
 
         #expect(draft.meal.loggedAt == taken)
         #expect(draft.isTimeFromPhoto)
+    }
+
+    @Test func libraryPhotoTimeComesFromExifAndIsDownsampled() async throws {
+        let data = try TestImages.jpeg(
+            width: 4000, height: 3000, dateTimeOriginal: "2026:10:09 13:00:00", offset: "+05:30")
+        let draft = try await analyzer().analyze(.photo(DraftPhoto(data: data), source: .library))
+
+        #expect(draft.isTimeFromPhoto)
+        #expect(draft.meal.loggedAt == TestCalendar.date(2026, 10, 9, 13))
+        let photo = try #require(draft.newPhotos.first)
+        let source = try #require(CGImageSourceCreateWithData(photo.data as CFData, nil))
+        let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == ImageDownsampler.maxPixelSize)
     }
 
     @Test func libraryPhotoOlderThanAWeekUsesNow() async throws {

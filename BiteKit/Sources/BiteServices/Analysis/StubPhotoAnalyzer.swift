@@ -1,6 +1,5 @@
 import BiteDomain
 import Foundation
-import ImageIO
 
 /// Phase 1's photo stage: keeps the photo and invents nothing.
 ///
@@ -10,17 +9,17 @@ public struct StubPhotoAnalyzer: Sendable {
     /// Creates the analyzer.
     public init() {}
 
-    /// A draft holding `photo`.
+    /// A draft holding `photo`, downsampled and stripped of metadata by ``ImageDownsampler``.
     ///
-    /// A library photo taken within the last 7 days sets the meal time to its capture time.
+    /// The capture time is the photo's own `capturedAt`, or else its EXIF time. A library
+    /// photo taken within the last 7 days sets the meal time to its capture time.
     /// Throws ``AnalysisError/imageUnreadable`` when the photo can't be decoded.
     public func draft(for photo: DraftPhoto, source: MealSource, now: Date) throws(AnalysisError) -> MealDraft {
-        guard let image = CGImageSourceCreateWithData(photo.data as CFData, nil), CGImageSourceGetCount(image) > 0
-        else {
-            throw .imageUnreadable
-        }
-        let photoTime = source == .library ? MealDraft.mealTime(forPhotoTakenAt: photo.capturedAt, now: now) : nil
+        let prepared = try ImageDownsampler.draftPhoto(from: photo.data, role: photo.role)
+        let ready = DraftPhoto(
+            id: photo.id, data: prepared.data, capturedAt: photo.capturedAt ?? prepared.capturedAt, role: photo.role)
+        let photoTime = source == .library ? MealDraft.mealTime(forPhotoTakenAt: ready.capturedAt, now: now) : nil
         let meal = Meal(loggedAt: photoTime ?? now, source: source, createdAt: now, updatedAt: now)
-        return MealDraft(meal: meal, newPhotos: [photo], isTimeFromPhoto: photoTime != nil)
+        return MealDraft(meal: meal, newPhotos: [ready], isTimeFromPhoto: photoTime != nil)
     }
 }

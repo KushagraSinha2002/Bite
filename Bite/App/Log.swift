@@ -10,4 +10,6 @@ nonisolated enum Log {
     static let persistence = Logger(subsystem: subsystem, category: "persistence")
     /// Screens and view models.
     static let ui = Logger(subsystem: subsystem, category: "ui")
+    /// Camera, photo library and analysis.
+    static let capture = Logger(subsystem: subsystem, category: "capture")
 }
