@@ -128,7 +128,7 @@ struct MealEditorModelTests {
         model.setPackagedPortion(.servings(2), for: biscuits.id)
         var item = try #require(model.draft.meal.items.first)
         #expect(item.nutrition?.calories == 170)
-        #expect(item.portion == Portion(amount: 2, unit: .serving, label: "4 biscuits (18.8 g)"))
+        #expect(item.portion == Portion(amount: 2, unit: .serving, label: "2 × 4 biscuits (18.8 g)"))
         #expect(item.provenance(of: .calories) == .database)
 
         model.setPackagedPortion(.amount(50), for: biscuits.id)

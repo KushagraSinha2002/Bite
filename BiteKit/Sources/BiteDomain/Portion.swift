@@ -21,7 +21,8 @@ public struct Portion: Hashable, Sendable, Codable {
     public var amount: Double?
     /// The unit of ``amount``.
     public var unit: Unit
-    /// A human description, for example "about one medium bowl".
+    /// A human description of the whole portion, for example "about one medium bowl".
+    /// Anything that changes ``amount`` must keep it describing the whole portion.
     public var label: String
 
     /// Creates a portion.
@@ -31,15 +32,26 @@ public struct Portion: Hashable, Sendable, Codable {
         self.label = label
     }
 
+    /// `count` servings of a pack whose one serving is `servingLabel`, labelled
+    /// "2 × 20 g" when there is more or less than one.
+    public static func servings(_ count: Double, each servingLabel: String) -> Portion {
+        Portion(amount: count, unit: .serving, label: multiplied(servingLabel, by: count))
+    }
+
     /// The portion multiplied by `factor`.
     ///
     /// A description-only portion counts as one serving of that description, so
-    /// "one katori" scaled by 1.5 becomes 1.5 servings of "one katori".
+    /// "one katori" scaled by 1.5 becomes 1.5 servings of "1.5 × one katori".
     public func scaled(by factor: Double) -> Portion {
         let factor = factor.isFinite ? max(factor, 0) : 0
-        guard let amount else {
-            return factor == 1 ? self : Portion(amount: factor, unit: .serving, label: label)
-        }
+        guard factor != 1 else { return self }
+        let label = Self.multiplied(label, by: factor)
+        guard let amount else { return Portion(amount: factor, unit: .serving, label: label) }
         return Portion(amount: amount * factor, unit: unit, label: label)
+    }
+
+    private static func multiplied(_ label: String, by factor: Double) -> String {
+        guard !label.isEmpty, factor != 1 else { return label }
+        return "\(factor.formatted(.number.precision(.fractionLength(0...2)))) × \(label)"
     }
 }

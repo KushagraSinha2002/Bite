@@ -31,6 +31,14 @@ struct NutritionTextTests {
         #expect(NutritionFormat.portion(Portion(), locale: locale) == nil)
     }
 
+    @Test func packLabelsGetASpaceBeforeTheUnit() {
+        #expect(NutritionFormat.portionLabel("20g") == "20 g")
+        #expect(NutritionFormat.portionLabel("2 × 18.8G") == "2 × 18.8 G")
+        #expect(NutritionFormat.portionLabel("200ml bottle") == "200 ml bottle")
+        #expect(NutritionFormat.portionLabel("1 piece (70 g)") == "1 piece (70 g)")
+        #expect(NutritionFormat.portionLabel("5gms") == "5gms")
+    }
+
     @Test func hiddenCaloriesShowNothing() {
         for completeness in [NutritionCompleteness.complete, .partial, .none] {
             let content = CaloriesText.Content(calories: 450, completeness: completeness, hideCalories: true)

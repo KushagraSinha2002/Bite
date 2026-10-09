@@ -131,7 +131,7 @@ final class MealEditorModel {
         switch portion {
         case .servings(let servings):
             nutrition = facts.nutrition(servings: servings)
-            item.portion = Portion(amount: servings, unit: .serving, label: facts.servingLabel)
+            item.portion = .servings(servings, each: facts.servingLabel)
         case .amount(let amount):
             nutrition = facts.nutrition(amount: amount)
             item.portion = Portion(amount: amount, unit: facts.per100Unit)
