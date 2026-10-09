@@ -1,0 +1,43 @@
+{
+  "configurations" : [
+    {
+      "id" : "4F2B6C1E-9A3D-4E8B-B7C2-1D5E6F7A8B90",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "environmentVariableEntries" : [
+      {
+        "key" : "SWIFT_TESTING_XCTEST_INTEROP_MODE",
+        "value" : "strict"
+      }
+    ],
+    "language" : "en",
+    "region" : "US",
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Bite.xcodeproj",
+      "identifier" : "AF7653C12F0825AD00A78091",
+      "name" : "Bite"
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Bite.xcodeproj",
+        "identifier" : "B17E000000000000000000E1",
+        "name" : "BiteTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Bite.xcodeproj",
+        "identifier" : "B17E000000000000000000E2",
+        "name" : "BiteUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
