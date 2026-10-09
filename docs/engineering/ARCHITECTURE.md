@@ -187,7 +187,8 @@ Implemented in Phase 0 (`BiteDomain`):
 
 ```swift
 public protocol MealStoring: Sendable {
-    func save(_ meal: Meal) async throws          // upsert by id, bumps revision
+    @discardableResult
+    func save(_ meal: Meal) async throws -> Meal  // upsert by id, bumps revision, returns saved value
     func delete(mealID: Meal.ID) async throws      // removes entity, then photo files
     func meals(in interval: DateInterval) async throws -> [Meal]
     func mealUpdates(in interval: DateInterval) -> AsyncStream<[Meal]>
@@ -226,11 +227,11 @@ SwiftData, local only ([ADR-003](../decisions/ADR-003-persistence.md)).
   - `#Index` on `loggedAt`.
 - **Store:** `Application Support/Bite/Bite.store`, CloudKit off. Previews, tests, and UI tests use an in-memory container.
 - **Photos** (`FilePhotoStore`):
-  - originals: `Application Support/Photos/<mealID>/<photoID>.heic`, longest edge at most 2048 px, metadata (including GPS) stripped;
+  - originals: `Application Support/Photos/<mealID>/<photoID>.heic`, longest edge at most 2048 px, metadata (including GPS) stripped; JPEG is the fallback where the HEIC encoder is unavailable;
   - thumbnails: `Caches/Thumbnails/<photoID>.jpg`, regenerated if the system purges them;
   - written atomically with `completeFileProtectionUntilFirstUserAuthentication`;
   - the database stores only file names, never absolute paths (container paths change on reinstall and restore).
-- **Deletion order:** delete the entity and save, then delete the photo files. An orphan sweep at launch removes files whose meal no longer exists, covering a crash between the two steps.
+- **Deletion order:** delete the entity and save, then delete the photo files. An orphan sweep at launch (`SwiftDataMealStore.removeOrphanedPhotos()`) removes files whose meal no longer exists, covering a crash between the two steps.
 
 ```mermaid
 sequenceDiagram

@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B17E0000000000000000BF01 /* BiteDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009801 /* BiteDomain */; };
+		B17E0000000000000000BF02 /* BitePersistence in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009802 /* BitePersistence */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B17E000000000000000000A1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -24,6 +29,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B17E00000000000000009701 /* BiteKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BiteKit; sourceTree = "<group>"; };
 		AF7653C22F0825AD00A78091 /* Bite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E000000000000000000B1 /* BiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E000000000000000000B2 /* BiteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -52,6 +58,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B17E0000000000000000BF01 /* BiteDomain in Frameworks */,
+				B17E0000000000000000BF02 /* BitePersistence in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +83,7 @@
 		AF7653B92F0825AD00A78091 = {
 			isa = PBXGroup;
 			children = (
+				B17E00000000000000009701 /* BiteKit */,
 				AF7653C42F0825AD00A78091 /* Bite */,
 				B17E000000000000000000C1 /* BiteTests */,
 				B17E000000000000000000C2 /* BiteUITests */,
@@ -112,6 +121,8 @@
 			);
 			name = Bite;
 			packageProductDependencies = (
+				B17E00000000000000009801 /* BiteDomain */,
+				B17E00000000000000009802 /* BitePersistence */,
 			);
 			productName = Bite;
 			productReference = AF7653C22F0825AD00A78091 /* Bite.app */;
@@ -195,6 +206,9 @@
 			);
 			mainGroup = AF7653B92F0825AD00A78091;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B17E00000000000000009901 /* XCLocalSwiftPackageReference "BiteKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AF7653C32F0825AD00A78091 /* Products */;
 			projectDirPath = "";
@@ -584,6 +598,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B17E00000000000000009901 /* XCLocalSwiftPackageReference "BiteKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BiteKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B17E00000000000000009801 /* BiteDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteDomain;
+		};
+		B17E00000000000000009802 /* BitePersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BitePersistence;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AF7653BA2F0825AD00A78091 /* Project object */;
 }
