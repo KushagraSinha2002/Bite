@@ -9,6 +9,7 @@ let sharedSwiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "BiteKit",
+    defaultLocalization: "en",
     platforms: [.iOS(.v27)],
     products: [
         .library(name: "BiteDomain", targets: ["BiteDomain"]),
@@ -39,6 +40,7 @@ let package = Package(
         ),
         .target(
             name: "BiteDesignSystem",
+            resources: [.process("Resources")],
             swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
