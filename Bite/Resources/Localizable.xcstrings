@@ -1273,6 +1273,18 @@
         }
       }
     },
+    "failureProductHasNoValues" : {
+      "comment" : "Bite's message when the product database knows the barcode but has no nutrition values for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I know this product, but not its nutrition values. Scan its label and I'll remember them next time."
+          }
+        }
+      }
+    },
     "failureProductNotFound" : {
       "comment" : "Bite's message when the barcode isn't in the product database.",
       "extractionState" : "manual",

@@ -84,6 +84,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
             return MealDraft(meal: meal)
         }
         let product = try await productLookup.product(for: barcode)
+        guard product.facts.hasValues else { throw .productHasNoValues }
         return factsDraft(
             name: product.displayName, facts: product.facts, provenance: .database, source: .barcode, barcode: barcode)
     }

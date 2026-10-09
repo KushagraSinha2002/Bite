@@ -59,6 +59,10 @@ struct FailureContent: Hashable {
             expression = .curious
             message = .failureProductNotFound
             actions = [.scanLabel, .enterValues]
+        case .productHasNoValues:
+            expression = .curious
+            message = .failureProductHasNoValues
+            actions = [.scanLabel, .enterValues]
         case .offline:
             expression = .empathy
             message = .failureOffline

@@ -140,6 +140,8 @@ public enum AnalysisError: Error, Hashable, Sendable, CaseIterable {
     case labelUnreadable
     /// The product database has no record for the barcode.
     case productNotFound
+    /// The product database knows the barcode but has no nutrition values for it.
+    case productHasNoValues
     /// There is no network connection.
     case offline
     /// The database timed out, rate-limited the request or is down.
