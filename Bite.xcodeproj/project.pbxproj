@@ -6,8 +6,34 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B17E0000000000000000BF01 /* BiteDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009801 /* BiteDomain */; };
+		B17E0000000000000000BF02 /* BitePersistence in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009802 /* BitePersistence */; };
+		B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009803 /* BiteDesignSystem */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B17E000000000000000000A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF7653BA2F0825AD00A78091 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AF7653C12F0825AD00A78091;
+			remoteInfo = Bite;
+		};
+		B17E000000000000000000A2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AF7653BA2F0825AD00A78091 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AF7653C12F0825AD00A78091;
+			remoteInfo = Bite;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		AF7653C22F0825AD00A78091 /* Bite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bite.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B17E000000000000000000B1 /* BiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B17E000000000000000000B2 /* BiteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B17E00000000000000009701 /* BiteKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BiteKit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +42,37 @@
 			path = Bite;
 			sourceTree = "<group>";
 		};
+		B17E000000000000000000C1 /* BiteTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BiteTests;
+			sourceTree = "<group>";
+		};
+		B17E000000000000000000C2 /* BiteUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BiteUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AF7653BF2F0825AD00A78091 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B17E0000000000000000BF01 /* BiteDomain in Frameworks */,
+				B17E0000000000000000BF02 /* BitePersistence in Frameworks */,
+				B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17E000000000000000000D1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17E000000000000000000D2 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -32,7 +85,10 @@
 		AF7653B92F0825AD00A78091 = {
 			isa = PBXGroup;
 			children = (
+				B17E00000000000000009701 /* BiteKit */,
 				AF7653C42F0825AD00A78091 /* Bite */,
+				B17E000000000000000000C1 /* BiteTests */,
+				B17E000000000000000000C2 /* BiteUITests */,
 				AF7653C32F0825AD00A78091 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +97,8 @@
 			isa = PBXGroup;
 			children = (
 				AF7653C22F0825AD00A78091 /* Bite.app */,
+				B17E000000000000000000B1 /* BiteTests.xctest */,
+				B17E000000000000000000B2 /* BiteUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -65,10 +123,59 @@
 			);
 			name = Bite;
 			packageProductDependencies = (
+				B17E00000000000000009801 /* BiteDomain */,
+				B17E00000000000000009802 /* BitePersistence */,
+				B17E00000000000000009803 /* BiteDesignSystem */,
 			);
 			productName = Bite;
 			productReference = AF7653C22F0825AD00A78091 /* Bite.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B17E000000000000000000E1 /* BiteTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B17E000000000000000000F1 /* Build configuration list for PBXNativeTarget "BiteTests" */;
+			buildPhases = (
+				B17E000000000000000000E3 /* Sources */,
+				B17E000000000000000000D1 /* Frameworks */,
+				B17E000000000000000000E5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B17E000000000000000000A3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B17E000000000000000000C1 /* BiteTests */,
+			);
+			name = BiteTests;
+			packageProductDependencies = (
+			);
+			productName = BiteTests;
+			productReference = B17E000000000000000000B1 /* BiteTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B17E000000000000000000E2 /* BiteUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B17E000000000000000000F2 /* Build configuration list for PBXNativeTarget "BiteUITests" */;
+			buildPhases = (
+				B17E000000000000000000E4 /* Sources */,
+				B17E000000000000000000D2 /* Frameworks */,
+				B17E000000000000000000E6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B17E000000000000000000A4 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B17E000000000000000000C2 /* BiteUITests */,
+			);
+			name = BiteUITests;
+			packageProductDependencies = (
+			);
+			productName = BiteUITests;
+			productReference = B17E000000000000000000B2 /* BiteUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -77,11 +184,19 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2620;
-				LastUpgradeCheck = 2620;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					AF7653C12F0825AD00A78091 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					B17E000000000000000000E1 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = AF7653C12F0825AD00A78091;
+					};
+					B17E000000000000000000E2 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = AF7653C12F0825AD00A78091;
 					};
 				};
 			};
@@ -94,18 +209,37 @@
 			);
 			mainGroup = AF7653B92F0825AD00A78091;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B17E00000000000000009901 /* XCLocalSwiftPackageReference "BiteKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AF7653C32F0825AD00A78091 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				AF7653C12F0825AD00A78091 /* Bite */,
+				B17E000000000000000000E1 /* BiteTests */,
+				B17E000000000000000000E2 /* BiteUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		AF7653C02F0825AD00A78091 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17E000000000000000000E5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17E000000000000000000E6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +256,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B17E000000000000000000E3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17E000000000000000000E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B17E000000000000000000A3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AF7653C12F0825AD00A78091 /* Bite */;
+			targetProxy = B17E000000000000000000A1 /* PBXContainerItemProxy */;
+		};
+		B17E000000000000000000A4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AF7653C12F0825AD00A78091 /* Bite */;
+			targetProxy = B17E000000000000000000A2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AF7653CB2F0825AE00A78091 /* Debug */ = {
@@ -172,20 +333,26 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -230,18 +397,24 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -256,26 +429,28 @@
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Bite;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.Bite;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -289,26 +464,100 @@
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Bite;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.Bite;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B17E000000000000000000F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZJPNRY558X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bite.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bite";
+			};
+			name = Debug;
+		};
+		B17E000000000000000000F4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZJPNRY558X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bite.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bite";
+			};
+			name = Release;
+		};
+		B17E000000000000000000F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZJPNRY558X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Bite;
+			};
+			name = Debug;
+		};
+		B17E000000000000000000F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZJPNRY558X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Bite;
 			};
 			name = Release;
 		};
@@ -333,7 +582,47 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		B17E000000000000000000F1 /* Build configuration list for PBXNativeTarget "BiteTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B17E000000000000000000F3 /* Debug */,
+				B17E000000000000000000F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B17E000000000000000000F2 /* Build configuration list for PBXNativeTarget "BiteUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B17E000000000000000000F5 /* Debug */,
+				B17E000000000000000000F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B17E00000000000000009901 /* XCLocalSwiftPackageReference "BiteKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BiteKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B17E00000000000000009801 /* BiteDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteDomain;
+		};
+		B17E00000000000000009802 /* BitePersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BitePersistence;
+		};
+		B17E00000000000000009803 /* BiteDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteDesignSystem;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AF7653BA2F0825AD00A78091 /* Project object */;
 }
