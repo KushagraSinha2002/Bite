@@ -204,17 +204,3 @@ struct ValidationMessage: View {
         .foregroundStyle(.biteBrandOrangeStrong)
     }
 }
-
-/// The attribution Open Food Facts' ODbL licence asks for wherever its values appear.
-private struct OpenFoodFactsCredit: View {
-    var body: some View {
-        if let url = URL(string: "https://world.openfoodfacts.org") {
-            Link(destination: url) {
-                Text(.openFoodFactsCredit)
-                    .font(.biteCaption)
-                    .foregroundStyle(.biteTextSecondary)
-                    .multilineTextAlignment(.leading)
-            }
-        }
-    }
-}

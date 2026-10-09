@@ -12,6 +12,7 @@ struct MealEditorView: View {
     let onFinish: () -> Void
 
     @Environment(AppPreferences.self) private var preferences
+    @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     @State private var isConfirmingDiscard = false
     @State private var saves = 0
@@ -21,7 +22,7 @@ struct MealEditorView: View {
             VStack(alignment: .leading, spacing: BiteSpacing.medium) {
                 MealHeaderSection(model: model)
                 ItemsSection(model: model)
-                TotalsSection(meal: model.draft.meal)
+                MealTotalsCard(meal: model.draft.meal)
                 NotesAndTagsSection(meal: $model.draft.meal)
             }
             .padding(BiteSpacing.medium)
@@ -140,6 +141,7 @@ struct MealEditorView: View {
         }
         if model.mode == .create {
             preferences.firstScanCompleted = true
+            router.mealLogged()
         }
         saves += 1
         onFinish()
@@ -248,29 +250,6 @@ private struct ItemsSection: View {
             .buttonStyle(.glass)
             .accessibilityIdentifier("editor-add-item")
         }
-    }
-}
-
-/// The meal's totals, honest about items without values.
-private struct TotalsSection: View {
-    let meal: Meal
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: BiteSpacing.xSmall) {
-            Text(.editorTotalTitle)
-                .font(.biteHeadline)
-                .foregroundStyle(.biteTextPrimary)
-                .accessibilityAddTraits(.isHeader)
-            CaloriesText(meal: meal)
-                .font(.biteTitle)
-            if meal.nutritionCompleteness != .none {
-                let total = meal.totalNutrition
-                MacroBreakdown(protein: total.protein, carbohydrates: total.carbohydrates, fat: total.fat)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .biteCard()
-        .accessibilityElement(children: .combine)
     }
 }
 

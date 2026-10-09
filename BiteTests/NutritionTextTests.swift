@@ -21,6 +21,16 @@ struct NutritionTextTests {
         #expect(NutritionFormat.grams(12.5, locale: Locale(identifier: "de_DE")) == "12,5 g")
     }
 
+    @Test func describesPortionsInTheirOwnWordsFirst() {
+        #expect(
+            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: " one katori "), locale: locale)
+                == "one katori")
+        #expect(NutritionFormat.portion(Portion(amount: 150, unit: .gram), locale: locale) == "150 g")
+        #expect(NutritionFormat.portion(Portion(amount: 200, unit: .milliliter), locale: locale) == "200 mL")
+        #expect(NutritionFormat.portion(Portion(amount: 1.5, unit: .serving), locale: locale) == "1.5 servings")
+        #expect(NutritionFormat.portion(Portion(), locale: locale) == nil)
+    }
+
     @Test func hiddenCaloriesShowNothing() {
         for completeness in [NutritionCompleteness.complete, .partial, .none] {
             let content = CaloriesText.Content(calories: 450, completeness: completeness, hideCalories: true)

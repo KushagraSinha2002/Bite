@@ -47,4 +47,37 @@ struct DiaryViewModelTests {
         #expect(interval.end == today.end)
         #expect(calendar.dateComponents([.day], from: interval.start, to: interval.end).day == 30)
     }
+
+    @Test func loadsAnotherThirtyDaysWhileOlderMealsExist() async throws {
+        let old = Meal.sample(name: "Pongal", loggedAt: TestCalendar.date(2026, 8, 20, 9, in: calendar))
+        let store = FakeMealStore(meals: [old, .sample(name: "Thali", loggedAt: now)])
+        let model = DiaryViewModel(store: store, calendar: calendar, now: { [now] in now })
+
+        var observation = Task { await model.observe() }
+        try await waitUntil { model.hasLoaded }
+        #expect(model.days.flatMap(\.meals).map(\.name) == ["Thali"])
+        #expect(model.hasMore)
+
+        model.loadMore()
+        observation.cancel()
+        observation = Task { await model.observe() }
+        defer { observation.cancel() }
+        try await waitUntil { model.days.count == 2 }
+
+        #expect(model.pageCount == 2)
+        #expect(model.days.flatMap(\.meals).map(\.name) == ["Thali", "Pongal"])
+        #expect(!model.hasMore)
+        model.loadMore()
+        #expect(model.pageCount == 2)
+    }
+
+    @Test func hasNothingMoreWhenEveryMealIsShown() async throws {
+        let store = FakeMealStore(meals: [.sample(loggedAt: now)])
+        let model = DiaryViewModel(store: store, calendar: calendar, now: { [now] in now })
+        let observation = Task { await model.observe() }
+        defer { observation.cancel() }
+
+        try await waitUntil { model.hasLoaded }
+        #expect(!model.hasMore)
+    }
 }

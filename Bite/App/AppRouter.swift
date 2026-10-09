@@ -16,10 +16,16 @@ enum Route: Hashable {
 enum AppSheet: Hashable, Identifiable {
     /// The capture sheet, opening in the given mode.
     case capture(CaptureMode)
+    /// The editor confirming a meal that needs no capture: a repeat or a recovered draft.
+    case confirm(MealDraft)
+    /// The editor changing a saved meal.
+    case edit(Meal.ID)
 
     var id: String {
         switch self {
         case .capture: "capture"
+        case .confirm(let draft): "confirm-\(draft.meal.id)"
+        case .edit(let mealID): "edit-\(mealID)"
         }
     }
 }
@@ -31,6 +37,8 @@ final class AppRouter {
     var homePath: [Route] = []
     var diaryPath: [Route] = []
     var sheet: AppSheet?
+    /// Counts meals logged this session, so Home can celebrate each one.
+    private(set) var loggedMeals = 0
 
     /// Selects `tab` and pushes `route` onto its stack.
     func show(_ route: Route, in tab: AppTab) {
@@ -57,5 +65,10 @@ final class AppRouter {
     /// Dismisses the presented sheet, if any.
     func dismissSheet() {
         sheet = nil
+    }
+
+    /// Records that a new meal was saved.
+    func mealLogged() {
+        loggedMeals += 1
     }
 }

@@ -21,6 +21,17 @@ enum CaptureMode: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// The SF Symbol for the mode's entry points.
+    var symbolName: String {
+        switch self {
+        case .photo: "camera.fill"
+        case .barcode: "barcode.viewfinder"
+        case .label: "doc.text.viewfinder"
+        case .describe: "text.bubble.fill"
+        case .recent: "arrow.counterclockwise"
+        }
+    }
+
     /// Whether the mode shows the camera.
     var usesCamera: Bool {
         switch self {
