@@ -80,9 +80,10 @@ public struct NumberField: View {
         .onTapGesture { isFocused = true }
         .onAppear { text = formatted(value) }
         .onChange(of: text) { _, newText in
-            let parsed = NumberFieldParsing.value(from: newText, locale: locale, range: range)
-            if parsed != value {
-                value = parsed
+            let edited = NumberFieldParsing.value(
+                afterEditing: newText, current: value, locale: locale, range: range, fractionDigits: fractionDigits)
+            if edited != value {
+                value = edited
             }
         }
         .onChange(of: value) { _, newValue in
@@ -98,12 +99,32 @@ public struct NumberField: View {
     }
 
     private func formatted(_ value: Double?) -> String {
-        value.map { $0.formatted(.number.precision(.fractionLength(0...fractionDigits)).locale(locale)) } ?? ""
+        NumberFieldParsing.text(for: value, locale: locale, fractionDigits: fractionDigits)
     }
 }
 
 /// Text-to-number rules for ``NumberField``, separate so they can be tested.
 enum NumberFieldParsing {
+    /// `value` as the field shows it, rounded to `fractionDigits`; empty for no value.
+    static func text(for value: Double?, locale: Locale, fractionDigits: Int) -> String {
+        value.map { $0.formatted(.number.precision(.fractionLength(0...fractionDigits)).locale(locale)) } ?? ""
+    }
+
+    /// The value after the field's text became `text`.
+    ///
+    /// Text that is just `current` as displayed keeps `current`, so showing a rounded value
+    /// never changes the stored one or turns a label value into the user's.
+    static func value(
+        afterEditing text: String,
+        current: Double?,
+        locale: Locale,
+        range: ClosedRange<Double>,
+        fractionDigits: Int
+    ) -> Double? {
+        guard text != self.text(for: current, locale: locale, fractionDigits: fractionDigits) else { return current }
+        return value(from: text, locale: locale, range: range)
+    }
+
     /// The number in `text` for `locale`, clamped to `range`; `nil` when empty or unreadable.
     static func value(from text: String, locale: Locale, range: ClosedRange<Double>) -> Double? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)

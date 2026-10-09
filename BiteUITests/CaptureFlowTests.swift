@@ -66,6 +66,7 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
         XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Parle-G Biscuit")
         XCTAssertTrue(app.staticTexts["Open Food Facts"].firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["You"].exists, "Showing rounded values must not count as an edit")
 
         app.buttons["editor-save"].tap()
         let row = app.buttons["today-meal-0"]
