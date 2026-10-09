@@ -69,7 +69,19 @@ struct DictationTests {
         #expect(dictation.problem == nil)
     }
 
-    @Test func releasingBeforeTheMicrophoneStartsStopsAtOnce() async throws {
+    @Test func keepsTheLatestMicrophoneLevelsWhileListening() async throws {
+        let levels = (1...45).map { Double($0) / 100 }
+        let dictation = Dictation(transcriber: FakeSpeechTranscriber(events: [.listening] + levels.map { .level($0) }))
+        dictation.start(locale: .current) { _ in }
+        try await waitUntil { dictation.levels.last == 0.45 }
+        #expect(dictation.levels == Array(levels.suffix(Dictation.levelHistory)))
+
+        dictation.finish()
+        try await waitUntil { dictation.state == .idle }
+        #expect(dictation.levels.isEmpty)
+    }
+
+    @Test func stoppingBeforeTheMicrophoneStartsStopsAtOnce() async throws {
         let dictation = Dictation(transcriber: FakeSpeechTranscriber(events: [.listening]))
         dictation.start(locale: .current) { _ in }
         dictation.finish()
@@ -91,7 +103,7 @@ struct DictationTests {
         #expect(dictation.problem == nil)
     }
 
-    @Test func releasingBeforeAHangingMicrophoneStartsStillStops() async throws {
+    @Test func stoppingBeforeAHangingMicrophoneStartsStillStops() async throws {
         let dictation = Dictation(
             transcriber: FakeSpeechTranscriber(events: [.listening], ignoresFinish: true),
             finishTimeout: .milliseconds(100))

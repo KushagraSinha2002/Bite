@@ -100,11 +100,13 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
         let (inputs, inputBuilder) = AsyncStream.makeStream(of: AnalyzerInput.self)
         try await analyzer.start(inputSequence: inputs)
 
-        let engine = try startAudio { buffer, time in
-            for input in converter.convert(buffer, at: time) {
-                inputBuilder.yield(input)
-            }
-        }
+        let engine = try startAudio(
+            onLevel: { continuation.yield(.level($0)) },
+            onBuffer: { buffer, time in
+                for input in converter.convert(buffer, at: time) {
+                    inputBuilder.yield(input)
+                }
+            })
         let log = log
         stop = {
             engine.stop()
@@ -176,7 +178,9 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
         }
 
         let request = RecognitionRequestBox()
-        let engine = try startAudio { buffer, _ in request.append(buffer) }
+        let engine = try startAudio(
+            onLevel: { continuation.yield(.level($0)) },
+            onBuffer: { buffer, _ in request.append(buffer) })
         stop = {
             engine.stop()
             request.endAudio()
@@ -205,9 +209,11 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
 
     // MARK: Audio
 
-    /// Starts the microphone and calls `onBuffer` on the audio thread for every buffer.
+    /// Starts the microphone and calls `onLevel` and `onBuffer` on the audio thread for every
+    /// buffer.
     private func startAudio(
-        _ onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
+        onLevel: @escaping @Sendable (Double) -> Void,
+        onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
     ) throws -> AudioEngineBox {
         do {
             let session = AVAudioSession.sharedInstance()
@@ -215,9 +221,11 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
             try session.setActive(true, options: .notifyOthersOnDeactivation)
             let engine = AVAudioEngine()
             let input = engine.inputNode
-            try input.installAudioTap(onBus: 0, bufferSize: 4096, format: input.outputFormat(forBus: 0)) {
+            try input.installAudioTap(onBus: 0, bufferSize: 2048, format: input.outputFormat(forBus: 0)) {
                 buffer, time in
-                onBuffer(AVAudioPCMBuffer(copying: buffer), time)
+                let copy = AVAudioPCMBuffer(copying: buffer)
+                onLevel(Self.level(rms: Self.rms(of: copy)))
+                onBuffer(copy, time)
             }
             engine.prepare()
             try engine.start()
@@ -226,6 +234,24 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
             log.error("Microphone failed to start: \(error)")
             throw SpeechError.audioUnavailable
         }
+    }
+
+    /// The root mean square of the first channel, 0 when the buffer has no float samples.
+    private static func rms(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        let count = Int(buffer.frameLength)
+        var sum: Float = 0
+        for index in 0..<count {
+            sum += samples[index] * samples[index]
+        }
+        return (sum / Float(count)).squareRoot()
+    }
+
+    /// Maps a root mean square amplitude onto 0...1: -50 dB and quieter is 0, 0 dB is 1.
+    static func level(rms: Float) -> Double {
+        guard rms > 0 else { return 0 }
+        let decibels = 20 * log10(Double(rms))
+        return min(max((decibels + 50) / 50, 0), 1)
     }
 
     private func stopAudio() {
