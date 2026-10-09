@@ -2,7 +2,7 @@ import Foundation
 
 /// Something Bite learned from the user's corrections, such as a usual portion.
 ///
-/// Preferences outlive meals and never reference a meal or photo (PRD PRV-6).
+/// Preferences outlive meals and never reference a meal or photo (PRD STO-4).
 public struct LearnedPreference: Identifiable, Hashable, Sendable {
     /// What kind of habit a preference describes.
     ///

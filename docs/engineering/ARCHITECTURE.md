@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | v1. Phase 0 implements modules, domain, persistence, design system, and the app shell |
+| Status | v2. Phase 0 built modules, domain, persistence, design system and the app shell; Phase 1 adds services, capture, confirmation and schema V2 |
 | Last updated | 2026-10-09 |
 | Related | [Engineering Standards](ENGINEERING_STANDARDS.md), [MVP PRD](../product/MVP_PRD.md), [ADRs](../decisions/) |
 
@@ -16,20 +16,25 @@ Shared layers live in the local package `BiteKit` ([ADR-005](../decisions/ADR-00
 
 ```mermaid
 flowchart TD
-    AppTarget["Bite app target: App, Features, Mascot"] --> DesignSystem[BiteDesignSystem]
+    AppTarget["Bite app target: App, Features, Shared, Mascot"] --> DesignSystem[BiteDesignSystem]
     AppTarget --> Domain[BiteDomain]
     CompositionRoot["App/AppDependencies only"] --> Persistence[BitePersistence]
+    CompositionRoot --> Services[BiteServices]
     Persistence --> Domain
+    Services --> Domain
+    Services --> OFF["Open Food Facts API v3"]
 ```
 
 | Module | Default isolation | May import | Contains |
 |---|---|---|---|
-| `Bite` (app) | `MainActor` | everything below | composition root, router, features, mascot views |
+| `Bite` (app) | `MainActor` | everything below except `BiteTestSupport` | composition root, router, features, shared views, mascot views, camera |
 | `BiteDesignSystem` | `MainActor` | SwiftUI | color, type, spacing, radius tokens, components |
-| `BiteDomain` | `nonisolated` | Foundation | value types, rules, storage protocols |
-| `BitePersistence` | `nonisolated` | `BiteDomain`, SwiftData, ImageIO | schema, meal store actor, photo store actor |
+| `BiteDomain` | `nonisolated` | Foundation | value types, rules, service and storage protocols |
+| `BitePersistence` | `nonisolated` | `BiteDomain`, SwiftData, ImageIO | schema, meal store actor, photo store actor, draft store |
+| `BiteServices` | `nonisolated` | `BiteDomain`, Vision, Speech, AVFoundation, ImageIO | Open Food Facts client, label reader and parser, description parser, analyzers, speech, downsampler |
+| `BiteTestSupport` | `nonisolated` | `BiteDomain` | builders and in-memory fakes for tests |
 
-Only `Bite/App/` imports `BitePersistence`; features depend on `BiteDomain` protocols. `scripts/lint.sh` enforces this.
+Only `Bite/App/` imports `BitePersistence` or `BiteServices`; features depend on `BiteDomain` protocols. `scripts/lint.sh` enforces this.
 
 ### Concurrency model
 
@@ -72,7 +77,7 @@ flowchart TD
     ServiceProtocols --> Implementations
     subgraph Implementations [Service implementations]
         Recognition[FoodRecognition_CoreML_Vision]
-        Scanner[Barcode_and_Label_VisionKit]
+        Scanner[Barcode_AVFoundation_and_Label_Vision]
         Speech[Speech_on_device]
         Nutrition[NutritionLookup]
         Health[HealthKitSync]
@@ -108,11 +113,26 @@ classDiagram
         position
         name
         portion
-        nutrition
+        nutrition optional
         estimatedNutrition optional
         identityConfidence
         portionConfidence
         provenance
+        barcode optional
+    }
+    class SavedMeal {
+        id
+        name
+        category
+        items
+        tags
+        createdAt
+    }
+    class MealDraft {
+        meal
+        photos
+        timeFromPhoto
+        nutritionWarning
     }
     class Nutrition {
         calories
@@ -156,6 +176,14 @@ classDiagram
 - `Meal.revision` increments on every saved edit and becomes `HKMetadataKeySyncVersion` ([ADR-004](../decisions/ADR-004-healthkit-sync.md)).
 - `MealItem.estimatedNutrition` keeps the original estimate next to user edits (correction history, CON-3).
 - `MealDay` groups meals by calendar day with a midnight reset (HOM-3).
+- **Phase 1:**
+  - `MealItem.nutrition == nil` means "no values yet". Totals sum only items with values, and `Meal.nutritionCompleteness` reports complete, partial or none, so an Unknown meal never shows "0 kcal".
+  - Provenance is derived per value (CON-7): `MealItem.provenance(of:)` returns the item's source while a value equals its original (`estimatedNutrition`), and `.user` once it differs.
+  - `Barcode` normalises UPC-E, UPC-A and EAN-8 to GTIN-13 and validates the check digit.
+  - `NutritionFacts` holds per-100 g/ml and per-serving values; `NutritionCheck` is the Atwater plausibility test.
+  - `MealDraft` is a meal being confirmed: the meal value, photo data not yet written, and flags such as "time from photo".
+  - `SavedMeal` is a favourite: a named template of items, independent of the meal it came from.
+  - `MealValidation` decides whether a draft can be saved; `RecentMeals` builds the deduplicated Recent list.
 
 ## 5. Analysis pipeline
 
@@ -181,9 +209,39 @@ flowchart LR
 - Every stage returns confidence; the draft meal carries per-item and overall confidence.
 - The pipeline sits behind a `MealAnalyzing` protocol so a cloud implementation can be added post-MVP without changing features.
 
+### Phase 1: manual first
+
+Phase 1 ships the real interface with honest, non-AI stages. `LiveMealAnalyzer` (in `BiteServices`) routes each input:
+
+| Input | Phase 1 stage | Result |
+|---|---|---|
+| Photo (camera or library) | `StubPhotoAnalyzer` | the photo with no items and no numbers; Bite says it's still learning |
+| Text or voice | `MealDescriptionParser` | items with quantities, no values |
+| Barcode | local history, then `OpenFoodFactsClient` | one item with database values and its barcode |
+| Label | `VisionNutritionLabelReader` and `NutritionLabelParser` | one item with label values; missing fields reported |
+| Recent or saved meal | handled in the feature, no analyzer | a copy with a new ID, the current time and a portion multiplier |
+
+```mermaid
+sequenceDiagram
+    participant Capture as CaptureViewModel
+    participant Analyzer as LiveMealAnalyzer
+    participant Store as MealStoring
+    participant OFF as OpenFoodFactsClient
+    Capture->>Analyzer: analyze(.barcode(code))
+    Analyzer->>Store: latestItem(withBarcode:)
+    alt logged before
+        Store-->>Analyzer: MealItem
+    else new product
+        Analyzer->>OFF: product(for: code)
+        OFF-->>Analyzer: NutritionFacts or AnalysisError
+    end
+    Analyzer-->>Capture: MealDraft
+    Capture->>Capture: state = confirming(draft)
+```
+
 ## 6. Key service protocols
 
-Implemented in Phase 0 (`BiteDomain`):
+All live in `BiteDomain`. Storage (Phase 0, extended in Phase 1):
 
 ```swift
 public protocol MealStoring: Sendable {
@@ -192,23 +250,53 @@ public protocol MealStoring: Sendable {
     func delete(mealID: Meal.ID) async throws      // removes entity, then photo files
     func meals(in interval: DateInterval) async throws -> [Meal]
     func mealUpdates(in interval: DateInterval) -> AsyncStream<[Meal]>
+    func meal(id: Meal.ID) async throws -> Meal?                       // Phase 1
+    func mealUpdates(id: Meal.ID) -> AsyncStream<Meal?>                // Phase 1; nil after delete
+    func latestItem(withBarcode barcode: Barcode) async throws -> MealItem?  // Phase 1
+    func earliestLoggedAt() async throws -> Date?                      // Phase 1; Diary paging
 }
 
 public protocol PhotoStoring: Sendable {
     func save(_ imageData: Data, mealID: Meal.ID, role: PhotoRole) async throws -> MealPhoto
     func thumbnailURL(for photo: MealPhoto) async throws -> URL
+    func imageURL(for photo: MealPhoto) async throws -> URL           // Phase 1; full-size original
+    func deletePhoto(_ photo: MealPhoto) async throws                 // Phase 1
     func deletePhotos(for mealID: Meal.ID) async throws
     func removeOrphans(keeping mealIDs: Set<Meal.ID>) async throws
 }
+
+public protocol SavedMealStoring: Sendable { /* save, delete, savedMeals(), savedMealUpdates() */ }
+public protocol DraftStoring: Sendable { /* saveDraft, loadDraft, clearDraft: one recovery draft */ }
 ```
 
-Drafts for later phases. Typed throws are kept only where the UI switches over a closed error set:
+Analysis (Phase 1). Typed throws are kept only where the UI switches over a closed error set:
 
 ```swift
-protocol MealAnalyzing: Sendable {
+public protocol MealAnalyzing: Sendable {
     func analyze(_ input: MealInput) async throws(AnalysisError) -> MealDraft
 }
 
+public protocol ProductLookup: Sendable {
+    func product(for barcode: Barcode) async throws(AnalysisError) -> ProductRecord
+}
+
+public protocol NutritionLabelReading: Sendable {
+    func readLabel(_ imageData: Data) async throws(AnalysisError) -> LabelReading
+}
+
+public protocol SpeechTranscribing: Sendable {
+    func transcribe(locale: Locale) -> AsyncThrowingStream<TranscriptionEvent, any Error>
+}
+
+public enum AnalysisError: Error {
+    case noFoodDetected, imageUnreadable, labelUnreadable, productNotFound
+    case offline, serviceUnavailable, cancelled
+}
+```
+
+Drafts for later phases:
+
+```swift
 protocol HealthSyncing: Sendable {
     func sync(_ meal: Meal) async throws(HealthSyncError) -> HealthSyncRecord
     func remove(_ record: HealthSyncRecord) async throws(HealthSyncError)
@@ -219,7 +307,12 @@ protocol HealthSyncing: Sendable {
 
 SwiftData, local only ([ADR-003](../decisions/ADR-003-persistence.md)).
 
-- **Schema:** `BiteSchemaV1: VersionedSchema` with nested entities `MealEntity`, `MealItemEntity`, `MealPhotoEntity`, `HealthSyncEntity`, `LearnedPreferenceEntity`. `BiteMigrationPlan` lists every schema version; V1 has no stages.
+- **Schema:** `BiteSchemaV1: VersionedSchema` with nested entities `MealEntity`, `MealItemEntity`, `MealPhotoEntity`, `HealthSyncEntity`, `LearnedPreferenceEntity`. `BiteMigrationPlan` lists every schema version.
+- **Schema V2 (Phase 1)** is the first migration, a lightweight stage. V1 stays frozen in its own file.
+  - `MealItemEntity.hasNutrition` (default `true`, so existing rows keep their values) and `MealItemEntity.barcode`;
+  - new `SavedMealEntity` and `SavedMealItemEntity` for favourites.
+  - A test writes an on-disk V1 store, reopens it as V2 and checks every field.
+- **Recovery draft (Phase 1):** `FileDraftStore` keeps one unsaved meal as JSON plus photo data under `Application Support/Drafts/`, a folder the photo orphan sweep never touches, with complete file protection. The save time is stored inside the JSON.
 - **CloudKit-ready rules** (so sync can be added by migration later):
   - every attribute has a default; enums are stored as raw strings;
   - relationships are optional, delete rules are `.cascade` or `.nullify`;
@@ -244,6 +337,42 @@ sequenceDiagram
     Store->>Photos: deletePhotos(for: mealID)
     Photos-->>Store: files removed
     Store-->>VM: listeners receive fresh [Meal]
+```
+
+**Saving a draft (Phase 1).** Photos are written first so a saved meal never points at a missing file. If the meal save fails, the photos just written are deleted and the user's entries stay on screen. A crash between the two steps leaves orphaned files, which the launch sweep removes. Editing a meal and removing its photo deletes that file after the context saves.
+
+```mermaid
+sequenceDiagram
+    participant Editor as MealEditorModel
+    participant Photos as PhotoStoring
+    participant Store as MealStoring
+    participant Drafts as DraftStoring
+    Editor->>Photos: save(imageData, mealID, role)
+    Photos-->>Editor: MealPhoto
+    Editor->>Store: save(meal with photos)
+    alt save fails
+        Store-->>Editor: error
+        Editor->>Photos: deletePhoto(each new photo)
+        Editor->>Editor: alert with Try again or Save without photo
+    else saved
+        Store-->>Editor: saved Meal
+        Editor->>Drafts: clearDraft()
+        Editor->>Editor: success haptic, dismiss
+    end
+```
+
+**Failures (REC-8).** Every `AnalysisError` maps once to a `FailureContent` (message, mascot expression, actions) shown by one `CaptureFailureView`. Raw error text is never shown.
+
+```mermaid
+flowchart LR
+    Error[AnalysisError] --> Map["FailureContent mapping"]
+    Map --> View[CaptureFailureView]
+    View --> Retake
+    View --> ChooseAnother["Choose another photo"]
+    View --> Describe["Describe meal"]
+    View --> Unknown["Save as unknown"]
+    View --> EnterValues["Enter values"]
+    View --> ScanLabel["Scan the label"]
 ```
 
 ## 8. HealthKit

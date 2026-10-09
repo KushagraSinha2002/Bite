@@ -61,9 +61,10 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
 
 **Deliverables**
 
-- Capture screen: camera, photo library (system picker), text, voice (on-device Speech, text only), barcode (VisionKit + public database lookup), nutrition label OCR, recent/saved meals.
-- `MealAnalyzing` protocol with a stub analyzer (returns editable drafts) so the UI is built against the real interface.
-- Confirmation sheet with every field from CON-1, manual macro editing, provenance badges, Save, Discard.
+- Capture screen: camera, photo library (system picker), text, voice (on-device Speech, text only), barcode (one `AVCaptureSession` with a metadata output plus Open Food Facts lookup, [ADR-007](../decisions/ADR-007-barcode-database.md) and [ADR-008](../decisions/ADR-008-capture-stack.md)), nutrition label OCR (Vision, offline), recent/saved meals.
+- `MealAnalyzing` protocol with a stub analyzer (returns editable drafts) so the UI is built against the real interface. Text entry uses a deterministic parser; structured parsing with Foundation Models arrives in Phase 2 (CAP-3).
+- Confirmation sheet with every field from CON-1 except the HealthKit toggle (Phase 3, with sync), manual macro editing, derived per-value provenance badges, Save, Discard.
+- Extras: saved meals (favourites), unsaved-meal recovery, removing a photo while editing, and a library photo's capture time as the meal time.
 - Unknown meal saving.
 - Friendly failure states with Retake, Choose another photo, Describe meal, Save as unknown.
 - Home: scrolling feed with today's meals; Diary grouped by day (midnight reset); edit and delete.

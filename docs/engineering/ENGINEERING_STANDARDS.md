@@ -28,12 +28,15 @@ Feature-first app target plus one local Swift package for shared layers ([ADR-00
 Bite/                     app target (buildable folder)
   App/                    entry point, composition root, router, root view, preferences, logging
   Features/               one folder per feature (View, ViewModel, feature-local types)
+  Shared/                 meal-aware views and formatting used by two or more features
   Mascot/                 mascot views and expression mapping (2D now, RealityKit in Phase 4)
   Resources/              assets, String Catalog, privacy manifest
 BiteKit/                  local Swift package
-  Sources/BiteDomain/       value types, rules, storage protocols (Foundation only)
-  Sources/BitePersistence/  SwiftData schema, meal store, photo store
+  Sources/BiteDomain/       value types, rules, service and storage protocols (Foundation only)
+  Sources/BitePersistence/  SwiftData schema, meal store, photo store, draft store
+  Sources/BiteServices/     service implementations: product lookup, label reading, parsing, speech
   Sources/BiteDesignSystem/ tokens, typography, components
+  Sources/BiteTestSupport/  builders and fakes, linked only by test targets
   Tests/                    package tests (Swift Testing)
 BiteTests/                app unit tests (Swift Testing)
 BiteUITests/              critical-flow UI tests (XCUITest)
@@ -46,8 +49,9 @@ Import rules:
 - `BiteDomain` imports only Foundation.
 - `BitePersistence` imports `BiteDomain`, SwiftData, and ImageIO.
 - `BiteDesignSystem` imports only SwiftUI.
-- Only `Bite/App/` may import `BitePersistence`. `scripts/lint.sh` fails otherwise.
-- A `Services` target (recognition, HealthKit, speech) joins the package in Phase 1.
+- `BiteServices` imports `BiteDomain` and Apple frameworks only.
+- Only `Bite/App/` may import `BitePersistence` or `BiteServices`. `scripts/lint.sh` fails otherwise.
+- `BiteTestSupport` is imported only by test targets. `scripts/lint.sh` fails if the app imports it.
 
 ## 3. Swift conventions
 
@@ -77,6 +81,21 @@ Import rules:
 - Colors, spacing, radii, and typography come from `DesignSystem` tokens. No inline hex or magic numbers in feature code.
 - SF Symbols first; custom icons in the asset catalog.
 - Every new component supports Dynamic Type, dark mode, and VoiceOver before merge.
+- Common actions (Save, Discard, Delete, Edit, Try again) use shared String Catalog keys. Sentences specific to one screen get their own keys, so translators have context.
+
+### Shared vs dedicated components
+
+Reuse removes drift; forced reuse creates components nobody can change. These rules decide which one applies.
+
+- **Share by meaning, not by looks.** Two pieces of UI share a component only when they show the same thing for the same reason. Look-alikes with different jobs stay separate.
+- **Share logic first.** Calculations, formatting and rules exist once, in `BiteDomain` or a shared formatter, so even dedicated views can't drift apart. Views stay thin.
+- **Two real uses.** A component becomes shared only when it has at least two call sites now, never for a guessed future one.
+- **Compose, don't configure.** Prefer small pieces combined per screen over one component with many mode flags. If a shared component needs more than two style or mode parameters, or its call sites keep adding special cases, split it.
+- **Where things live:**
+  - `BiteDesignSystem`: building blocks that know nothing about meals (the lint blocks domain imports there).
+  - `Bite/Shared/`: views that understand meals and are used by two or more features.
+  - `Bite/Features/<Feature>/`: anything used by one feature only.
+- **In review:** every PR either reuses an existing component or says why a new one is dedicated (PR template checklist).
 
 ## 6. Testing
 
@@ -92,7 +111,8 @@ Rules:
 
 - Bug fixes include a test that fails before the fix.
 - Domain coverage target: 80%. UI coverage is measured by critical flows, not percentage.
-- Tests never touch real HealthKit or network; use protocol fakes.
+- Tests never touch real HealthKit or network; use protocol fakes from `BiteTestSupport` rather than per-file copies.
+- Network clients take an injected transport; tests replay recorded responses.
 
 ## 7. Accessibility checklist (every PR touching UI)
 

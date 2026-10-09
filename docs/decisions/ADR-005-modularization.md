@@ -22,11 +22,14 @@ Option 2. `BiteKit/` sits next to the app project and contains:
 | `BiteDomain` | `nonisolated` | Foundation |
 | `BitePersistence` | `nonisolated` | `BiteDomain`, SwiftData, ImageIO |
 | `BiteDesignSystem` | `MainActor` | SwiftUI |
+| `BiteServices` (Phase 1) | `nonisolated` | `BiteDomain`, Foundation, Vision, Speech, AVFoundation, ImageIO |
+| `BiteTestSupport` (Phase 1) | `nonisolated` | `BiteDomain`; linked only by test targets |
 
 - The app target keeps the entry point, composition root, features, mascot views, assets, String Catalog, and privacy manifest.
-- Only `Bite/App/` imports `BitePersistence`. `scripts/lint.sh` fails the build otherwise.
+- Only `Bite/App/` imports `BitePersistence` or `BiteServices`. `scripts/lint.sh` fails the build otherwise.
 - User-facing strings stay in the app's String Catalog; package targets take text from callers, so no package needs its own localization bundle yet.
-- A `BiteServices` target (recognition, HealthKit, speech) is added in Phase 1.
+- **Amended in Phase 1:** `BiteServices` holds service implementations (Open Food Facts client, label reader and parser, description parser, analyzers, speech transcriber, image downsampler). Its protocols (`MealAnalyzing`, `ProductLookup`, `NutritionLabelReading`, `SpeechTranscribing`) live in `BiteDomain`, so features never see an implementation. HealthKit joins it in Phase 3.
+- **Amended in Phase 1:** `BiteTestSupport` holds meal builders and in-memory fakes of every domain protocol, shared by package and app tests. It is never linked into the app.
 - Shared settings: Swift 6 language mode, Approachable Concurrency, `MemberImportVisibility`, warnings as errors.
 
 ## Consequences
