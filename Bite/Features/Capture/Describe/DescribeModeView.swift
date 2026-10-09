@@ -54,16 +54,14 @@ struct DescribeModeView: View {
                 .disabled(!model.canSubmitDescription || dictation?.isActive == true)
                 .accessibilityIdentifier("describe-continue")
             }
+            ToolbarSpacer(.flexible, placement: .keyboard)
             ToolbarItem(placement: .keyboard) {
-                HStack {
-                    Spacer()
-                    Button {
-                        isFieldFocused = false
-                    } label: {
-                        Text(.commonDone)
-                    }
-                    .accessibilityIdentifier("describe-done")
+                Button {
+                    isFieldFocused = false
+                } label: {
+                    Text(.commonDone)
                 }
+                .accessibilityIdentifier("describe-done")
             }
         }
         .interactiveDismissDisabled(!model.descriptionText.isEmpty)

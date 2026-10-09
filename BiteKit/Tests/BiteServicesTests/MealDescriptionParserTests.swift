@@ -32,16 +32,18 @@ struct MealDescriptionParserTests {
         #expect(items[3] == ("Rice", Portion(amount: 500, unit: .gram)))
     }
 
-    @Test func naturalUnitsKeepTheirWords() {
+    @Test func naturalUnitsCountServingsOfOne() {
         let items = parse("a cup of chai with two slices of toast and half a bowl of dal")
-        #expect(items[0] == ("Chai", Portion(amount: 1, unit: .serving, label: "a cup")))
-        #expect(items[1] == ("Toast", Portion(amount: 2, unit: .serving, label: "two slices")))
-        #expect(items[2] == ("Dal", Portion(amount: 0.5, unit: .serving, label: "half a bowl")))
+        #expect(items[0] == ("Chai", Portion(amount: 1, unit: .serving, label: "1 cup")))
+        #expect(items[1] == ("Toast", Portion(amount: 2, unit: .serving, label: "1 slice")))
+        #expect(items[2] == ("Dal", Portion(amount: 0.5, unit: .serving, label: "1 bowl")))
+        #expect(parse("3 pcs samosa").first?.1 == Portion(amount: 3, unit: .serving, label: "1 piece"))
+        #expect(parse("2 servings khichdi").first?.1 == Portion(amount: 2, unit: .serving))
     }
 
     @Test func fractionsAndMixedNumbers() {
         let items = parse("1/2 cup oats, 1 1/2 roti")
-        #expect(items[0] == ("Oats", Portion(amount: 0.5, unit: .serving, label: "1/2 cup")))
+        #expect(items[0] == ("Oats", Portion(amount: 0.5, unit: .serving, label: "1 cup")))
         #expect(items[1] == ("Roti", Portion(amount: 1.5, unit: .serving)))
     }
 

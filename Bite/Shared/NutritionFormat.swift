@@ -44,14 +44,17 @@ enum NutritionFormat {
         return servings == 1 ? .servingCountOne(number) : .servingCountOther(number)
     }
 
-    /// The portion in its own words, such as "1 bowl", or else "150 g", "200 mL" or
-    /// "1.5 servings"; `nil` when nothing is known.
+    /// The portion: "150 g", "200 mL", "1.5 servings", "1 serving (20 g)" or
+    /// "2.25 servings (20 g each)"; just the description when there is no amount, and
+    /// `nil` when nothing is known.
     static func portion(_ portion: Portion, locale: Locale = .autoupdatingCurrent) -> String? {
-        let label = portionLabel(portion.label)
-        if !label.isEmpty {
-            return label
+        let label = portionLabel(portion.baseLabel)
+        guard let amount = portion.amount else { return label.isEmpty ? nil : label }
+        if portion.unit == .serving, !label.isEmpty {
+            let count = String(localized: servings(amount, locale: locale))
+            return String(
+                localized: amount == 1 ? .portionServingOneWithSize(count, label) : .portionServingsWithSizeEach(count, label))
         }
-        guard let amount = portion.amount else { return nil }
         switch portion.unit {
         case .gram:
             return grams(amount, locale: locale)

@@ -32,11 +32,7 @@ struct ItemCard: View {
                 }
             }
 
-            if let facts {
-                ServingsEditor(item: item, facts: facts) { model.setPackagedPortion($0, for: item.id) }
-            } else {
-                PortionEditor(portion: $item.portion)
-            }
+            PortionRow(item: item, facts: facts, model: model, position: position)
 
             Divider()
             NutritionFields(item: $item)

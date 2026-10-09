@@ -119,6 +119,26 @@ final class MealEditorModel {
         draft.meal.items[index] = draft.meal.items[index].scaled(by: factor)
     }
 
+    /// Sets how much of an item was eaten, in its current unit, and keeps its values in step.
+    ///
+    /// A pack's values are recomputed from its facts. Otherwise the values scale with the
+    /// amount, as they do for "twice as much"; an item that had no amount just gets one.
+    func setPortionAmount(_ amount: Double, for itemID: MealItem.ID) {
+        guard amount > 0, let index = draft.meal.items.firstIndex(where: { $0.id == itemID }) else { return }
+        let item = draft.meal.items[index]
+        if draft.facts[itemID] != nil {
+            setPackagedPortion(item.portion.unit == .serving ? .servings(amount) : .amount(amount), for: itemID)
+            return
+        }
+        var updated = item
+        if let current = item.portion.amount, current > 0 {
+            updated = item.scaled(by: amount / current)
+        }
+        updated.portion.amount = amount
+        updated.portion.label = item.portion.baseLabel
+        draft.meal.items[index] = updated
+    }
+
     /// Sets a packaged item to `portion`, recomputing its values from the pack facts.
     ///
     /// Values come fresh from the pack, so a manual edit to the numbers is replaced.

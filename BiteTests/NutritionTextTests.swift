@@ -21,10 +21,17 @@ struct NutritionTextTests {
         #expect(NutritionFormat.grams(12.5, locale: Locale(identifier: "de_DE")) == "12,5 g")
     }
 
-    @Test func describesPortionsInTheirOwnWordsFirst() {
+    @Test func describesPortions() {
         #expect(
-            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: " one katori "), locale: locale)
-                == "one katori")
+            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: " 1 katori "), locale: locale)
+                == "1 serving (1 katori)")
+        #expect(
+            NutritionFormat.portion(Portion(amount: 2.25, unit: .serving, label: "20g"), locale: locale)
+                == "2.25 servings (20 g each)")
+        #expect(
+            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: "0.25 × 1.5 × 2 × 20 g"), locale: locale)
+                == "1 serving (20 g)")
+        #expect(NutritionFormat.portion(Portion(label: "about a bowl"), locale: locale) == "about a bowl")
         #expect(NutritionFormat.portion(Portion(amount: 150, unit: .gram), locale: locale) == "150 g")
         #expect(NutritionFormat.portion(Portion(amount: 200, unit: .milliliter), locale: locale) == "200 mL")
         #expect(NutritionFormat.portion(Portion(amount: 1.5, unit: .serving), locale: locale) == "1.5 servings")
@@ -37,6 +44,17 @@ struct NutritionTextTests {
         #expect(NutritionFormat.portionLabel("200ml bottle") == "200 ml bottle")
         #expect(NutritionFormat.portionLabel("1 piece (70 g)") == "1 piece (70 g)")
         #expect(NutritionFormat.portionLabel("5gms") == "5gms")
+    }
+
+    @Test func portionWheelOffersStepsAndKeepsAnOddAmount() {
+        let servings = PortionChoices.amounts(for: .serving, including: 1)
+        #expect(servings.first == 0.25)
+        #expect(servings.last == 20)
+        #expect(servings.count == 80)
+        let grams = PortionChoices.amounts(for: .gram, including: 18.8)
+        #expect(Array(grams.prefix(5)) == [5, 10, 15, 18.8, 20])
+        #expect(grams.last == 2_000)
+        #expect(PortionChoices.amounts(for: .serving, including: nil).count == 80)
     }
 
     @Test func hiddenCaloriesShowNothing() {
