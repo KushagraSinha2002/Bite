@@ -76,6 +76,30 @@ struct DictationTests {
         try await waitUntil { dictation.state == .idle }
     }
 
+    @Test func aRecogniserThatNeverFinishesStillStopsAndKeepsTheWords() async throws {
+        let dictation = Dictation(
+            transcriber: FakeSpeechTranscriber(events: [.listening, .transcript("two dosa")], ignoresFinish: true),
+            finishTimeout: .milliseconds(100))
+        let transcripts = TranscriptLog()
+        dictation.start(locale: .current) { transcripts.texts.append($0) }
+        try await waitUntil { dictation.state == .listening && transcripts.texts == ["two dosa"] }
+
+        dictation.finish()
+        #expect(dictation.state == .finishing)
+        try await waitUntil { dictation.state == .idle }
+        #expect(transcripts.texts == ["two dosa"])
+        #expect(dictation.problem == nil)
+    }
+
+    @Test func releasingBeforeAHangingMicrophoneStartsStillStops() async throws {
+        let dictation = Dictation(
+            transcriber: FakeSpeechTranscriber(events: [.listening], ignoresFinish: true),
+            finishTimeout: .milliseconds(100))
+        dictation.start(locale: .current) { _ in }
+        dictation.finish()
+        try await waitUntil { dictation.state == .idle }
+    }
+
     @Test func deniedAccessExplainsItself() async throws {
         let dictation = Dictation(transcriber: FakeSpeechTranscriber(failure: .denied))
         dictation.start(locale: .current) { _ in }

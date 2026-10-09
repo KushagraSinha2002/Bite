@@ -23,13 +23,16 @@ final class Dictation {
     var isActive: Bool { state != .idle }
 
     @ObservationIgnored private let transcriber: any SpeechTranscribing
+    /// How long the last words may take after release before dictation gives up on them.
+    @ObservationIgnored private let finishTimeout: Duration
     @ObservationIgnored private var task: Task<Void, Never>?
     /// False once the button is released, so a session that starts late stops at once.
     @ObservationIgnored private var wantsToListen = false
     @ObservationIgnored private var session: UUID?
 
-    init(transcriber: any SpeechTranscribing) {
+    init(transcriber: any SpeechTranscribing, finishTimeout: Duration = .seconds(4)) {
         self.transcriber = transcriber
+        self.finishTimeout = finishTimeout
     }
 
     /// Starts listening. `onTranscript` receives the whole transcript so far, each time it changes.
@@ -50,8 +53,10 @@ final class Dictation {
                     case .downloadProgress(let progress):
                         state = .preparing(downloadProgress: progress)
                     case .listening:
-                        state = .listening
-                        if !wantsToListen {
+                        if wantsToListen {
+                            state = .listening
+                        } else {
+                            beginFinishing()
                             await transcriber.finish()
                         }
                     case .transcript(let text):
@@ -74,15 +79,28 @@ final class Dictation {
         }
     }
 
-    /// Stops listening; the last words are still transcribed.
+    /// Stops listening; the last words are still transcribed, unless the recogniser takes
+    /// longer than `finishTimeout`. The transcript so far stays in the field either way.
     func finish() {
         wantsToListen = false
         guard task != nil else { return }
         if state == .listening {
-            state = .finishing
+            beginFinishing()
         }
         let transcriber = transcriber
         Task { await transcriber.finish() }
+    }
+
+    private func beginFinishing() {
+        state = .finishing
+        let session = session
+        let timeout = finishTimeout
+        Task { [weak self] in
+            try? await Task.sleep(for: timeout)
+            guard let self, self.session == session, self.state == .finishing else { return }
+            Log.capture.error("Dictation didn't finish within \(timeout); keeping the transcript so far")
+            self.cancel()
+        }
     }
 
     /// Stops at once, dropping words not yet transcribed.
