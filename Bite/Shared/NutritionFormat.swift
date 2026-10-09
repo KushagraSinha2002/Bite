@@ -47,7 +47,7 @@ enum NutritionFormat {
     /// The portion in its own words, such as "1 bowl", or else "150 g", "200 mL" or
     /// "1.5 servings"; `nil` when nothing is known.
     static func portion(_ portion: Portion, locale: Locale = .autoupdatingCurrent) -> String? {
-        let label = portion.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        let label = portionLabel(portion.label)
         if !label.isEmpty {
             return label
         }
@@ -65,6 +65,14 @@ enum NutritionFormat {
         case .serving:
             return String(localized: servings(amount, locale: locale))
         }
+    }
+
+    /// A portion description as printed on a pack, with a space between a number and its
+    /// metric unit: "20g" reads "20 g".
+    static func portionLabel(_ label: String) -> String {
+        label
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacing(/(\d)((?i:kg|mg|g|ml|l))\b/) { "\($0.output.1) \($0.output.2)" }
     }
 
     /// The ``NumberField`` unit for a portion unit.

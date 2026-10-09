@@ -42,9 +42,20 @@ struct MealItemTests {
 
     @Test func scalingADescriptionOnlyPortionCountsServings() {
         let portion = Portion(label: "one katori")
-        #expect(portion.scaled(by: 1.5) == Portion(amount: 1.5, unit: .serving, label: "one katori"))
+        #expect(portion.scaled(by: 1.5) == Portion(amount: 1.5, unit: .serving, label: "1.5 × one katori"))
         #expect(portion.scaled(by: 1) == portion)
-        #expect(Portion(amount: 200, unit: .gram).scaled(by: 0.5).amount == 100)
+        #expect(Portion(amount: 200, unit: .gram).scaled(by: 0.5) == Portion(amount: 100, unit: .gram))
+    }
+
+    @Test func scalingKeepsTheLabelDescribingTheWholePortion() {
+        let portion = Portion(amount: 2, unit: .serving, label: "two slices")
+        #expect(portion.scaled(by: 2) == Portion(amount: 4, unit: .serving, label: "2 × two slices"))
+    }
+
+    @Test func packServingsMultiplyTheServingLabel() {
+        #expect(Portion.servings(1, each: "20g") == Portion(amount: 1, unit: .serving, label: "20g"))
+        #expect(Portion.servings(2, each: "20g") == Portion(amount: 2, unit: .serving, label: "2 × 20g"))
+        #expect(Portion.servings(0.5, each: "") == Portion(amount: 0.5, unit: .serving))
     }
 
     @Test func itemsRoundTripThroughCodable() throws {

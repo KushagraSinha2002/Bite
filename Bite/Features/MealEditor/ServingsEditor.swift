@@ -60,7 +60,7 @@ struct ServingsEditor: View {
             .frame(minHeight: 44)
             .accessibilityIdentifier("item-servings")
             if !facts.servingLabel.isEmpty {
-                Text(.servingsServingIs(facts.servingLabel))
+                Text(.servingsServingIs(NutritionFormat.portionLabel(facts.servingLabel)))
                     .font(.biteCaption)
                     .foregroundStyle(.biteTextSecondary)
             }
