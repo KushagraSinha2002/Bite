@@ -20,22 +20,10 @@ struct CaptureView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let model, let camera {
-                    CaptureContent(model: model, camera: camera)
-                } else {
-                    Color.clear
-                }
-            }
-            .navigationTitle(Text(.captureTitle))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        dismiss()
-                    }
-                    .accessibilityIdentifier("capture-close")
-                }
+            if let model, let camera {
+                CaptureContent(model: model, camera: camera) { dismiss() }
+            } else {
+                Color.clear
             }
         }
         .task {
@@ -50,6 +38,8 @@ struct CaptureView: View {
 private struct CaptureContent: View {
     @Bindable var model: CaptureViewModel
     let camera: any CameraControlling
+    /// Closes the sheet.
+    let onFinish: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var pickedItem: PhotosPickerItem?
@@ -68,19 +58,11 @@ private struct CaptureContent: View {
     }
 
     var body: some View {
-        ZStack {
-            if showsCamera {
-                CameraPreview(camera: camera)
+        Group {
+            if case .confirming(let draft) = model.phase {
+                MealEditorHost(mode: .create, draft: draft, onFinish: onFinish)
             } else {
-                Rectangle().fill(.biteBackground).ignoresSafeArea()
-            }
-            content
-        }
-        .safeAreaInset(edge: .bottom) {
-            if model.phase == .capturing, loader.progress == nil, !model.isTypingDescription {
-                CaptureModeBar(selection: model.mode) { mode in
-                    withAnimation(.snappy(duration: 0.2)) { model.select(mode) }
-                }
+                capture
             }
         }
         .task(id: wantsCameraRunning) {
@@ -112,6 +94,32 @@ private struct CaptureContent: View {
         .sensoryFeedback(.success, trigger: model.barcodeConfirmations)
     }
 
+    private var capture: some View {
+        ZStack {
+            if showsCamera {
+                CameraPreview(camera: camera)
+            } else {
+                Rectangle().fill(.biteBackground).ignoresSafeArea()
+            }
+            content
+        }
+        .safeAreaInset(edge: .bottom) {
+            if model.phase == .capturing, loader.progress == nil, !model.isTypingDescription {
+                CaptureModeBar(selection: model.mode) { mode in
+                    withAnimation(.snappy(duration: 0.2)) { model.select(mode) }
+                }
+            }
+        }
+        .navigationTitle(Text(.captureTitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close, action: onFinish)
+                    .accessibilityIdentifier("capture-close")
+            }
+        }
+    }
+
     @ViewBuilder private var content: some View {
         if let progress = loader.progress {
             AnalyzingView(message: .captureLoadingLibraryPhoto, progress: progress) { loader.cancel() }
@@ -121,8 +129,8 @@ private struct CaptureContent: View {
                 capturing
             case .analyzing(let input):
                 AnalyzingView(message: input.progressMessage) { model.cancelAnalysis() }
-            case .confirming(let draft):
-                DraftPendingView(draft: draft)
+            case .confirming:
+                EmptyView()
             case .failed(let failure):
                 CaptureFailureView(content: failure) { action in
                     withAnimation(.snappy(duration: 0.2)) { model.perform(action) }
@@ -163,19 +171,6 @@ private struct CaptureContent: View {
         } else {
             model.analyze(.photo(DraftPhoto(data: data), source: .library))
         }
-    }
-}
-
-/// The draft, until the confirmation sheet is built.
-private struct DraftPendingView: View {
-    let draft: MealDraft
-
-    var body: some View {
-        ScrollView {
-            MascotMessage(expression: .happy, title: Text(mealName: draft.meal), message: Text(.captureConfirmPending))
-                .padding(.top, BiteSpacing.xLarge)
-        }
-        .accessibilityIdentifier("capture-draft")
     }
 }
 

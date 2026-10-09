@@ -241,18 +241,6 @@
         }
       }
     },
-    "captureConfirmPending" : {
-      "comment" : "Placeholder after analysis, before the confirmation sheet is built.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirming meals arrives in the next update."
-          }
-        }
-      }
-    },
     "captureLabelHint" : {
       "comment" : "Instruction over the camera in Label mode.",
       "extractionState" : "manual",
@@ -745,6 +733,402 @@
         }
       }
     },
+    "editorAddItem" : {
+      "comment" : "Button that adds an item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Item"
+          }
+        }
+      }
+    },
+    "editorAddTagLabel" : {
+      "comment" : "Accessibility label of the new tag field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tag"
+          }
+        }
+      }
+    },
+    "editorAddTagPrompt" : {
+      "comment" : "Placeholder of the new tag field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a tag"
+          }
+        }
+      }
+    },
+    "editorConfirmTitle" : {
+      "comment" : "Title of the meal editor for a new meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm Meal"
+          }
+        }
+      }
+    },
+    "editorDiscard" : {
+      "comment" : "Button that leaves a new meal without saving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "editorDiscardChanges" : {
+      "comment" : "Destructive button that discards edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        }
+      }
+    },
+    "editorDiscardChangesTitle" : {
+      "comment" : "Confirmation before discarding edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        }
+      }
+    },
+    "editorDiscardMeal" : {
+      "comment" : "Destructive button that discards a new meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Meal"
+          }
+        }
+      }
+    },
+    "editorDiscardTitle" : {
+      "comment" : "Confirmation before discarding a new meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this meal?"
+          }
+        }
+      }
+    },
+    "editorEditTitle" : {
+      "comment" : "Title of the meal editor for a saved meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Meal"
+          }
+        }
+      }
+    },
+    "editorFavourite" : {
+      "comment" : "Star button that makes the meal a favourite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Favourites"
+          }
+        }
+      }
+    },
+    "editorFavouriteOff" : {
+      "comment" : "Accessibility value of the favourite star when not set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "editorFavouriteOn" : {
+      "comment" : "Accessibility value of the favourite star when set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
+    "editorFixProblems" : {
+      "comment" : "VoiceOver announcement when saving fails validation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some items need a name before saving."
+          }
+        }
+      }
+    },
+    "editorItemsTitle" : {
+      "comment" : "Heading of the items section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items"
+          }
+        }
+      }
+    },
+    "editorKeepEditing" : {
+      "comment" : "Button that returns to the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Editing"
+          }
+        }
+      }
+    },
+    "editorNameLabel" : {
+      "comment" : "Accessibility label of the meal name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dish name"
+          }
+        }
+      }
+    },
+    "editorNotesLabel" : {
+      "comment" : "Accessibility label of the notes field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "editorNotesPrompt" : {
+      "comment" : "Placeholder of the notes field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "editorNotesRemaining" : {
+      "comment" : "Under the notes field near the limit. %lld is how many characters are left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld character left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld characters left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "editorPhotoSaveFailedMessage" : {
+      "comment" : "Alert message when a meal photo can't be written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone may be low on storage. You can try again, or save the meal without its photo."
+          }
+        }
+      }
+    },
+    "editorPhotoSaveFailedTitle" : {
+      "comment" : "Alert title when a meal photo can't be written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save the Photo"
+          }
+        }
+      }
+    },
+    "editorRemovePhoto" : {
+      "comment" : "Button that removes the photo from a saved meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Photo"
+          }
+        }
+      }
+    },
+    "editorRemoveTag" : {
+      "comment" : "Accessibility label of a tag's remove button. %@ is the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "editorSaveChanges" : {
+      "comment" : "Button that saves edits to a meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "editorSaveFailedMessage" : {
+      "comment" : "Alert message when a meal can't be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing you entered is lost. Please try again."
+          }
+        }
+      }
+    },
+    "editorSaveFailedTitle" : {
+      "comment" : "Alert title when a meal can't be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save the Meal"
+          }
+        }
+      }
+    },
+    "editorSaveWithoutPhoto" : {
+      "comment" : "Button that saves the meal without its photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Without Photo"
+          }
+        }
+      }
+    },
+    "editorTimeFromPhoto" : {
+      "comment" : "Shown when the meal time came from the photo's metadata.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time taken from the photo."
+          }
+        }
+      }
+    },
+    "editorTimeLabel" : {
+      "comment" : "Label of the meal time picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        }
+      }
+    },
+    "editorTotalTitle" : {
+      "comment" : "Heading of the totals section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
+          }
+        }
+      }
+    },
+    "editorUnknownHint" : {
+      "comment" : "Hint under an empty meal name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the name empty to save it as an Unknown meal."
+          }
+        }
+      }
+    },
     "failureActionChooseAnotherPhoto" : {
       "comment" : "Failure action: pick a different library photo.",
       "extractionState" : "manual",
@@ -937,6 +1321,126 @@
         }
       }
     },
+    "itemActions" : {
+      "comment" : "Accessibility label of an item's actions menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item actions"
+          }
+        }
+      }
+    },
+    "itemDelete" : {
+      "comment" : "Item action that removes it from the meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Item"
+          }
+        }
+      }
+    },
+    "itemMoveDown" : {
+      "comment" : "Item action that moves it down the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        }
+      }
+    },
+    "itemMoveUp" : {
+      "comment" : "Item action that moves it up the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
+          }
+        }
+      }
+    },
+    "itemNameLabel" : {
+      "comment" : "Accessibility label of an item's name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item name"
+          }
+        }
+      }
+    },
+    "itemNameMissing" : {
+      "comment" : "Shown under an item without a name when saving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give this item a name."
+          }
+        }
+      }
+    },
+    "itemNamePrompt" : {
+      "comment" : "Placeholder of an item's name field in the meal editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item name"
+          }
+        }
+      }
+    },
+    "itemScaleDouble" : {
+      "comment" : "Item action that doubles the portion and values.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twice as Much"
+          }
+        }
+      }
+    },
+    "itemScaleHalf" : {
+      "comment" : "Item action that halves the portion and values.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half as Much"
+          }
+        }
+      }
+    },
+    "itemScaleOneAndHalf" : {
+      "comment" : "Item action that multiplies the portion and values by 1.5.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One and a Half Times"
+          }
+        }
+      }
+    },
     "mascotAccessibilityLabel" : {
       "comment" : "VoiceOver label for the Bite mascot.",
       "extractionState" : "manual",
@@ -973,6 +1477,138 @@
         }
       }
     },
+    "nutritionCalories" : {
+      "comment" : "Label of the calories field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories"
+          }
+        }
+      }
+    },
+    "nutritionCarbohydrates" : {
+      "comment" : "Label of the carbohydrates field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbohydrates"
+          }
+        }
+      }
+    },
+    "nutritionCheckGeneral" : {
+      "comment" : "Warning when an item's calories don't match its macros.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These numbers don't quite add up. Worth a second look."
+          }
+        }
+      }
+    },
+    "nutritionCheckPack" : {
+      "comment" : "Warning when a packaged item's calories don't match its macros.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These numbers don't add up. Check them against the pack."
+          }
+        }
+      }
+    },
+    "nutritionFat" : {
+      "comment" : "Label of the fat field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fat"
+          }
+        }
+      }
+    },
+    "nutritionProtein" : {
+      "comment" : "Label of the protein field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein"
+          }
+        }
+      }
+    },
+    "openFoodFactsCredit" : {
+      "comment" : "Attribution under values from Open Food Facts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Values from Open Food Facts contributors, under the Open Database License."
+          }
+        }
+      }
+    },
+    "portionAmountLabel" : {
+      "comment" : "Label of the portion amount field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        }
+      }
+    },
+    "portionDescriptionLabel" : {
+      "comment" : "Accessibility label of the natural portion description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion description"
+          }
+        }
+      }
+    },
+    "portionDescriptionPrompt" : {
+      "comment" : "Placeholder of the natural portion description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description, for example 1 katori"
+          }
+        }
+      }
+    },
+    "portionLabel" : {
+      "comment" : "Label of an item's portion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion"
+          }
+        }
+      }
+    },
     "portionMultiplier" : {
       "comment" : "A portion multiplier segment. %@ is the multiplier, for example \"1.5\".",
       "extractionState" : "manual",
@@ -1005,6 +1641,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Portion"
+          }
+        }
+      }
+    },
+    "portionUnitGrams" : {
+      "comment" : "Portion unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grams"
+          }
+        }
+      }
+    },
+    "portionUnitLabel" : {
+      "comment" : "Label of the portion unit picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        }
+      }
+    },
+    "portionUnitMilliliters" : {
+      "comment" : "Portion unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Millilitres"
+          }
+        }
+      }
+    },
+    "portionUnitServings" : {
+      "comment" : "Portion unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servings"
           }
         }
       }
@@ -1201,6 +1885,54 @@
         }
       }
     },
+    "servingCountOne" : {
+      "comment" : "Exactly one serving. %@ is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ serving"
+          }
+        }
+      }
+    },
+    "servingCountOther" : {
+      "comment" : "Servings other than one. %@ is the number, for example \"1.5\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ servings"
+          }
+        }
+      }
+    },
+    "servingsMeasureServings" : {
+      "comment" : "Segment that measures a packaged food in servings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servings"
+          }
+        }
+      }
+    },
+    "servingsServingIs" : {
+      "comment" : "Under the servings stepper. %@ is the pack's serving, for example \"4 biscuits (18.8 g)\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 serving is %@"
+          }
+        }
+      }
+    },
     "storeFailureMessage" : {
       "comment" : "Message shown when the meal database cannot be opened.",
       "extractionState" : "manual",
@@ -1281,6 +2013,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ml"
+          }
+        }
+      }
+    },
+    "unitServing" : {
+      "comment" : "Unit after the number 1 in a portion field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serving"
+          }
+        }
+      }
+    },
+    "unitServings" : {
+      "comment" : "Unit after any number other than 1 in a portion field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "servings"
           }
         }
       }

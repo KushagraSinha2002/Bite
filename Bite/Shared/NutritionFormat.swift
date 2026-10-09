@@ -1,4 +1,5 @@
 import BiteDesignSystem
+import BiteDomain
 import Foundation
 import SwiftUI
 
@@ -28,6 +29,28 @@ enum NutritionFormat {
     /// Grams in a ``NumberField``, read as "12.5 grams".
     static let gramUnit = NumberUnit(symbol: Text(.unitGrams)) { value in
         Text(Measurement(value: value, unit: UnitMass.grams), format: .biteGramsSpoken)
+    }
+
+    /// Servings in a ``NumberField``: "serving" for exactly one, "servings" otherwise.
+    static func servingUnit(for amount: Double?) -> NumberUnit {
+        NumberUnit(symbol: Text(amount == 1 ? .unitServing : .unitServings)) { value in
+            Text(servings(value))
+        }
+    }
+
+    /// "1.5 servings".
+    static func servings(_ servings: Double, locale: Locale = .autoupdatingCurrent) -> LocalizedStringResource {
+        let number = servings.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        return servings == 1 ? .servingCountOne(number) : .servingCountOther(number)
+    }
+
+    /// The ``NumberField`` unit for a portion unit.
+    static func unit(for portionUnit: Portion.Unit, amount: Double?) -> NumberUnit {
+        switch portionUnit {
+        case .gram: gramUnit
+        case .milliliter: milliliterUnit
+        case .serving: servingUnit(for: amount)
+        }
     }
 
     /// Millilitres in a ``NumberField``, read as "200 millilitres".
