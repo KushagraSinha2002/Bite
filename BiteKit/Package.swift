@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "BiteDomain", targets: ["BiteDomain"]),
         .library(name: "BitePersistence", targets: ["BitePersistence"]),
+        .library(name: "BiteDesignSystem", targets: ["BiteDesignSystem"]),
     ],
     targets: [
         .target(
@@ -24,6 +25,10 @@ let package = Package(
             dependencies: ["BiteDomain"],
             swiftSettings: sharedSwiftSettings
         ),
+        .target(
+            name: "BiteDesignSystem",
+            swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
         .testTarget(
             name: "BiteDomainTests",
             dependencies: ["BiteDomain"],
@@ -33,6 +38,11 @@ let package = Package(
             name: "BitePersistenceTests",
             dependencies: ["BitePersistence", "BiteDomain"],
             swiftSettings: sharedSwiftSettings
+        ),
+        .testTarget(
+            name: "BiteDesignSystemTests",
+            dependencies: ["BiteDesignSystem"],
+            swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]
         ),
     ]
 )

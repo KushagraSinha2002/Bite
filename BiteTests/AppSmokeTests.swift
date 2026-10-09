@@ -7,4 +7,16 @@ struct AppSmokeTests {
     @Test func appModuleLoads() {
         #expect(Bundle.main.bundleIdentifier != nil)
     }
+
+    @Test func uiTestingArgumentSelectsInMemoryLaunch() {
+        guard case .ready = AppLaunch.start(arguments: [LaunchArgument.uiTesting], environment: [:]) else {
+            Issue.record("UI-testing launch did not produce dependencies")
+            return
+        }
+    }
+
+    @Test func launchArgumentDetection() {
+        #expect(LaunchArgument.isPresent("-ui-testing", in: ["Bite", "-ui-testing"]))
+        #expect(!LaunchArgument.isPresent("-ui-testing", in: ["Bite"]))
+    }
 }
