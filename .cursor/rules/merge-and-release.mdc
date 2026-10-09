@@ -1,0 +1,40 @@
+---
+description: How to merge PRs into main so the Xcode Cloud Release workflow starts, and what to do when it doesn't
+alwaysApply: true
+---
+
+# Merging into main and the Release build
+
+Every push to `main` should start the Xcode Cloud **Release** workflow (archive, then TestFlight internal testing). Xcode Cloud has skipped one of two builds when a PR was opened and merged within about 30 seconds: PR #29 ran Release but no PR check; PR #30 ran the PR check but no Release.
+
+Follow these steps every time. Only skip or change them when the user explicitly asks to, or when you ask and the user says yes.
+
+## 1. Before merging
+
+- Run `scripts/lint.sh` (the same `swift-format lint --strict` Xcode Cloud runs) and `scripts/test.sh`.
+- Open the PR, then wait until its **Pull Requests** check has finished before merging:
+
+```bash
+gh pr view <n> --json statusCheckRollup --jq '.statusCheckRollup[] | "\(.name): \(.status) \(.conclusion)"'
+```
+
+  Merge only when `Bite | Pull Requests | Bite - iOS` is `COMPLETED SUCCESS`. If it fails, fix that first.
+
+## 2. After merging
+
+Within about 10 minutes, check that a Release run appears on the merge commit:
+
+```bash
+gh api repos/KushagraSinha2002/Bite/commits/<merge-sha>/check-runs \
+  --jq '.check_runs[] | "\(.name): \(.status) \(.conclusion)"'
+```
+
+Expect `Bite | Release | Archive - iOS`. Build numbers are shared across workflows, so a new build number in App Store Connect may be the PR check, not Release.
+
+## 3. If no Release run appears
+
+Tell the user straight away. Don't wait for them to notice. Include:
+
+- A comparison of recent `main` commits and their Xcode Cloud runs, showing when each PR was opened and merged, whether its Pull Requests check ran, and whether Release ran. Build it with the `check-runs` call above for each of the last ~15 commits on `main`.
+- The likely cause, judged from that comparison (for example, merged before the PR check started, or superseded by a newer merge a minute later, which is normal).
+- A request to start it by hand: App Store Connect, then Xcode Cloud, then Bite, then **Start Build**, choosing workflow **Release** and branch **main**. In Xcode, right-click Release in the Cloud tab and choose **Start Build**.
