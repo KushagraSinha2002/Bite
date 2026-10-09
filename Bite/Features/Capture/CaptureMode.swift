@@ -48,3 +48,29 @@ enum CaptureInput: Hashable {
         }
     }
 }
+
+/// The two lists in Recent mode.
+enum RepeatList: Hashable, CaseIterable, Identifiable {
+    case recent
+    case saved
+
+    var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .recent: .repeatListRecent
+        case .saved: .repeatListSaved
+        }
+    }
+}
+
+/// How much of a recent or saved meal to log again (PRD CAP-7).
+enum PortionMultiplier: Double, Hashable, CaseIterable, Identifiable {
+    case half = 0.5
+    case one = 1
+    case oneAndHalf = 1.5
+    case double = 2
+
+    var id: Self { self }
+    var value: Double { rawValue }
+}

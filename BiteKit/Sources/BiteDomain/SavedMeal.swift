@@ -60,6 +60,11 @@ public struct SavedMeal: Identifiable, Hashable, Sendable, Codable {
     public var totalNutrition: Nutrition {
         items.compactMap(\.nutrition).sum()
     }
+
+    /// How many items have values.
+    public var nutritionCompleteness: NutritionCompleteness {
+        NutritionCompleteness(items: items)
+    }
 }
 
 /// Builds the Recent list: distinct meals, newest first.

@@ -79,11 +79,7 @@ public struct Meal: Identifiable, Hashable, Sendable, Codable {
 
     /// Whether ``totalNutrition`` covers every item, some of them, or none.
     public var nutritionCompleteness: NutritionCompleteness {
-        let withValues = items.count(where: \.hasNutrition)
-        if items.isEmpty || withValues == 0 {
-            return .none
-        }
-        return withValues == items.count ? .complete : .partial
+        NutritionCompleteness(items: items)
     }
 
     /// The photo that represents the meal: the primary photo, or the first one.

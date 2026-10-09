@@ -77,7 +77,7 @@ private struct CaptureContent: View {
             content
         }
         .safeAreaInset(edge: .bottom) {
-            if model.phase == .capturing, loader.progress == nil {
+            if model.phase == .capturing, loader.progress == nil, !model.isTypingDescription {
                 CaptureModeBar(selection: model.mode) { mode in
                     withAnimation(.snappy(duration: 0.2)) { model.select(mode) }
                 }
@@ -143,7 +143,8 @@ private struct CaptureContent: View {
             case .photo: PhotoModeView(camera: camera, model: model)
             case .barcode: BarcodeModeView(camera: camera, model: model)
             case .label: LabelModeView(camera: camera, model: model)
-            case .describe, .recent: ModePendingView()
+            case .describe: DescribeModeView(model: model)
+            case .recent: RecentModeView(model: model)
             }
         }
     }
@@ -161,16 +162,6 @@ private struct CaptureContent: View {
             model.analyze(.label(imageData: data, barcode: model.pendingBarcode))
         } else {
             model.analyze(.photo(DraftPhoto(data: data), source: .library))
-        }
-    }
-}
-
-/// Describe and Recent, until their screens are built.
-private struct ModePendingView: View {
-    var body: some View {
-        ScrollView {
-            MascotMessage(expression: .curious, message: Text(.captureModePending))
-                .padding(.top, BiteSpacing.xLarge)
         }
     }
 }

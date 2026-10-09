@@ -337,18 +337,6 @@
         }
       }
     },
-    "captureModePending" : {
-      "comment" : "Placeholder in a capture mode that isn't built yet.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This arrives in the next update."
-          }
-        }
-      }
-    },
     "captureModePhoto" : {
       "comment" : "Capture mode in the bottom bar: take or pick a meal photo.",
       "extractionState" : "manual",
@@ -445,6 +433,18 @@
         }
       }
     },
+    "commonContinue" : {
+      "comment" : "Button that moves on to the next step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
     "commonDelete" : {
       "comment" : "Common action: deletes something. Used in confirmations and swipe actions.",
       "extractionState" : "manual",
@@ -453,6 +453,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        }
+      }
+    },
+    "commonDone" : {
+      "comment" : "Button that finishes editing, for example to hide the keyboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "commonOK" : {
+      "comment" : "Button that dismisses an alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "commonSave" : {
+      "comment" : "Button that saves changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
           }
         }
       }
@@ -505,6 +541,42 @@
         }
       }
     },
+    "describeFieldLabel" : {
+      "comment" : "Accessibility label of the Describe text field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal description"
+          }
+        }
+      }
+    },
+    "describePrompt" : {
+      "comment" : "Placeholder in the Describe text field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: 2 rotis, dal and a bowl of rice"
+          }
+        }
+      }
+    },
+    "describeTitle" : {
+      "comment" : "Heading of Describe mode in the capture sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you eat?"
+          }
+        }
+      }
+    },
     "diaryEmptyMessage" : {
       "comment" : "Message shown in Diary when no meals exist.",
       "extractionState" : "manual",
@@ -525,6 +597,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No meals yet"
+          }
+        }
+      }
+    },
+    "dictationButton" : {
+      "comment" : "Accessibility label of the hold-to-talk button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        }
+      }
+    },
+    "dictationButtonHint" : {
+      "comment" : "Accessibility hint of the hold-to-talk button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to describe your meal out loud. With VoiceOver, double-tap to start and again to stop."
+          }
+        }
+      }
+    },
+    "dictationDeniedMessage" : {
+      "comment" : "Shown when microphone or speech access is denied.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite needs the microphone to hear your meal. Turn it on in Settings, or type instead."
+          }
+        }
+      }
+    },
+    "dictationDownloading" : {
+      "comment" : "Shown while the on-device speech model downloads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading voice recognition for your language…"
+          }
+        }
+      }
+    },
+    "dictationFinishing" : {
+      "comment" : "Shown while the last words are transcribed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finishing up…"
+          }
+        }
+      }
+    },
+    "dictationHoldToTalk" : {
+      "comment" : "Shown under the microphone button in Describe mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to talk"
+          }
+        }
+      }
+    },
+    "dictationListening" : {
+      "comment" : "Shown while the microphone is listening.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening…"
+          }
+        }
+      }
+    },
+    "dictationMicrophoneUnavailableMessage" : {
+      "comment" : "Shown when the microphone can't start.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone isn't available right now, maybe because of a call. Try again in a moment, or type instead."
+          }
+        }
+      }
+    },
+    "dictationModelUnavailableMessage" : {
+      "comment" : "Shown when the on-device speech model can't be downloaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice recognition couldn't download. Connect to the internet once and try again, or type instead."
+          }
+        }
+      }
+    },
+    "dictationRestrictedMessage" : {
+      "comment" : "Shown when the microphone is blocked by parental controls or management.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone is restricted on this iPhone. You can still type your meal."
+          }
+        }
+      }
+    },
+    "dictationStarting" : {
+      "comment" : "Shown while the microphone starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting ready…"
+          }
+        }
+      }
+    },
+    "dictationUnsupportedMessage" : {
+      "comment" : "Shown when on-device speech recognition doesn't support the language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice isn't available in your language yet. You can still type your meal."
           }
         }
       }
@@ -757,6 +973,42 @@
         }
       }
     },
+    "portionMultiplier" : {
+      "comment" : "A portion multiplier segment. %@ is the multiplier, for example \"1.5\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%@"
+          }
+        }
+      }
+    },
+    "portionMultiplierSpoken" : {
+      "comment" : "VoiceOver label of a portion multiplier. %@ is the multiplier, for example \"1.5\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ times the portion"
+          }
+        }
+      }
+    },
+    "portionPickerLabel" : {
+      "comment" : "Accessibility label of the portion multiplier picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portion"
+          }
+        }
+      }
+    },
     "provenanceDatabase" : {
       "comment" : "Badge on a nutrition value from the Open Food Facts database. Product name; do not translate.",
       "extractionState" : "manual",
@@ -801,6 +1053,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You"
+          }
+        }
+      }
+    },
+    "recentEmptyMessage" : {
+      "comment" : "Message when there are no recent meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meals you log show up here, so you can log them again in one tap."
+          }
+        }
+      }
+    },
+    "recentEmptyTitle" : {
+      "comment" : "Title when there are no recent meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing recent yet"
+          }
+        }
+      }
+    },
+    "repeatListPicker" : {
+      "comment" : "Accessibility label of the Recent/Saved picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "repeatListRecent" : {
+      "comment" : "Segment showing recently logged meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
+    "repeatListSaved" : {
+      "comment" : "Segment showing favourite meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        }
+      }
+    },
+    "repeatMealHint" : {
+      "comment" : "Accessibility hint on a recent or saved meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logs this meal again, for you to confirm."
+          }
+        }
+      }
+    },
+    "savedEmptyMessage" : {
+      "comment" : "Message when there are no saved meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the star when you confirm a meal to keep it here."
+          }
+        }
+      }
+    },
+    "savedEmptyTitle" : {
+      "comment" : "Title when there are no saved meals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favourites yet"
+          }
+        }
+      }
+    },
+    "savedMealActionFailed" : {
+      "comment" : "Alert when renaming or deleting a favourite fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite couldn't update your favourites. Please try again."
+          }
+        }
+      }
+    },
+    "savedMealNameLabel" : {
+      "comment" : "Label of the favourite name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "savedMealRename" : {
+      "comment" : "Action that renames a favourite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "savedMealRenameTitle" : {
+      "comment" : "Title of the alert that renames a favourite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Favourite"
           }
         }
       }

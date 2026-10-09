@@ -17,9 +17,23 @@ final class CaptureViewModel {
     }
 
     var mode: CaptureMode
+    /// The mode the sheet opened in.
+    let initialMode: CaptureMode
     private(set) var phase: Phase = .capturing
     /// The Describe text, kept while switching modes.
-    var descriptionText = ""
+    var descriptionText = "" {
+        didSet {
+            if descriptionText.isEmpty { isDescriptionSpoken = false }
+        }
+    }
+    /// Whether any of the description was dictated, so the meal's source is voice.
+    private(set) var isDescriptionSpoken = false
+    /// Whether the keyboard is up for the description; the mode bar hides to make room.
+    var isTypingDescription = false
+    /// Whether Recent mode shows recent meals or favourites.
+    var repeatList: RepeatList = .recent
+    /// How much of a recent or saved meal to log again.
+    var portionMultiplier: PortionMultiplier = .one
     /// A barcode the database didn't know, carried into Label mode and onto the item.
     private(set) var pendingBarcode: Barcode?
     /// Set by "Choose another photo"; the sheet shows the photo picker.
@@ -35,6 +49,7 @@ final class CaptureViewModel {
 
     init(mode: CaptureMode, analyzer: any MealAnalyzing, now: @escaping () -> Date = { .now }) {
         self.mode = mode
+        initialMode = mode
         self.analyzer = analyzer
         self.now = now
     }
@@ -61,6 +76,45 @@ final class CaptureViewModel {
             }
         }
     }
+
+    // MARK: Describe
+
+    /// Whether there is a description to continue with.
+    var canSubmitDescription: Bool {
+        !descriptionText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Puts dictated words into the description, after any text typed before dictation began.
+    func dictate(_ transcript: String, after typedText: String) {
+        let typed = typedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        descriptionText = typed.isEmpty ? transcript : "\(typed) \(transcript)"
+        if !transcript.isEmpty {
+            isDescriptionSpoken = true
+        }
+    }
+
+    /// Analyses the description, as voice when any of it was dictated.
+    func submitDescription() {
+        let text = descriptionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        analyze(isDescriptionSpoken ? .voice(text) : .text(text))
+    }
+
+    // MARK: Recent and saved
+
+    /// Confirms a fresh copy of `meal` at the chosen portion (PRD CAP-7).
+    func repeatMeal(_ meal: Meal) {
+        guard phase == .capturing else { return }
+        phase = .confirming(MealDraft.repeating(meal, multiplier: portionMultiplier.value, now: now()))
+    }
+
+    /// Confirms a fresh meal from a favourite at the chosen portion.
+    func repeatSavedMeal(_ savedMeal: SavedMeal) {
+        guard phase == .capturing else { return }
+        phase = .confirming(MealDraft.repeating(savedMeal, multiplier: portionMultiplier.value, now: now()))
+    }
+
+    // MARK: Failures
 
     /// Shows the failure state for `error`, for failures found before analysis, such as a
     /// library photo that couldn't be downloaded.
