@@ -105,23 +105,34 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
                 inputBuilder.yield(input)
             }
         }
+        let log = log
         stop = {
             engine.stop()
             inputBuilder.finish()
-            try? await analyzer.finalizeAndFinishThroughEndOfInput()
+            do {
+                try await analyzer.finalizeAndFinishThroughEndOfInput()
+            } catch {
+                // An analyzer that fails to finalize never ends its results.
+                log.error("Speech analyzer failed to finalize: \(error)")
+                await analyzer.cancelAndFinishNow()
+            }
         }
         continuation.yield(.listening)
 
         var finalized = AttributedString()
         do {
-            for try await result in transcriber.results {
-                try Task.checkCancellation()
-                if result.isFinal {
-                    finalized += result.text
-                    continuation.yield(.transcript(String(finalized.characters)))
-                } else {
-                    continuation.yield(.transcript(String((finalized + result.text).characters)))
+            try await withTaskCancellationHandler {
+                for try await result in transcriber.results {
+                    try Task.checkCancellation()
+                    if result.isFinal {
+                        finalized += result.text
+                        continuation.yield(.transcript(String(finalized.characters)))
+                    } else {
+                        continuation.yield(.transcript(String((finalized + result.text).characters)))
+                    }
                 }
+            } onCancel: {
+                Task { await analyzer.cancelAndFinishNow() }
             }
         } catch {
             await analyzer.cancelAndFinishNow()

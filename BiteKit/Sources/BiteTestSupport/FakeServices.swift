@@ -70,17 +70,21 @@ public actor FakeSpeechTranscriber: SpeechTranscribing {
     private let availabilityResult: SpeechAvailability
     private let events: [TranscriptionEvent]
     private let failure: SpeechError?
+    private let ignoresFinish: Bool
     private var continuation: AsyncThrowingStream<TranscriptionEvent, any Error>.Continuation?
 
-    /// Creates a transcriber that emits `events`, then waits for ``finish()``.
+    /// Creates a transcriber that emits `events`, then waits for ``finish()``, or never
+    /// ends when `ignoresFinish` is set, like a recogniser that hangs.
     public init(
         availability: SpeechAvailability = .available,
         events: [TranscriptionEvent] = [],
-        failure: SpeechError? = nil
+        failure: SpeechError? = nil,
+        ignoresFinish: Bool = false
     ) {
         availabilityResult = availability
         self.events = events
         self.failure = failure
+        self.ignoresFinish = ignoresFinish
     }
 
     /// The configured availability.
@@ -102,6 +106,7 @@ public actor FakeSpeechTranscriber: SpeechTranscribing {
 
     /// Ends the stream.
     public func finish() {
+        guard !ignoresFinish else { return }
         continuation?.finish()
         continuation = nil
     }
