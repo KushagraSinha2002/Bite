@@ -33,6 +33,8 @@ enum MascotExpression: CaseIterable {
 struct MascotView: View {
     var expression: MascotExpression = .idle
     var size: CGFloat = 168
+    /// Changing it plays a short hop, such as after a meal is logged.
+    var hopTrigger = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppPreferences.self) private var preferences
@@ -47,6 +49,7 @@ struct MascotView: View {
             .scaledToFit()
             .frame(width: size, height: size)
             .modifier(FloatEffect(isActive: animates))
+            .modifier(HopEffect(isActive: animates, trigger: hopTrigger))
             .accessibilityElement()
             .accessibilityLabel(Text(.mascotAccessibilityLabel))
             .accessibilityAddTraits(.isImage)
@@ -63,6 +66,24 @@ private struct FloatEffect: ViewModifier {
                 view.offset(y: offset)
             } animation: { _ in
                 .easeInOut(duration: 2.4)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+private struct HopEffect: ViewModifier {
+    let isActive: Bool
+    let trigger: Int
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content.keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { view, height in
+                view.offset(y: -height)
+            } keyframes: { _ in
+                SpringKeyframe(BiteSpacing.large, duration: 0.25, spring: .snappy)
+                SpringKeyframe(0, duration: 0.45, spring: .bouncy)
             }
         } else {
             content

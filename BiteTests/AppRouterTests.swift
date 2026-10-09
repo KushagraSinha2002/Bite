@@ -1,3 +1,4 @@
+import BiteDomain
 import Foundation
 import Testing
 
@@ -40,5 +41,22 @@ struct AppRouterTests {
         #expect(router.sheet == .capture(.barcode))
         router.dismissSheet()
         #expect(router.sheet == nil)
+    }
+
+    @Test func sheetsForDifferentMealsHaveDifferentIdentities() {
+        let first = MealDraft(meal: Meal(source: .text))
+        let second = MealDraft(meal: Meal(source: .text))
+        let mealID = UUID()
+
+        #expect(AppSheet.confirm(first).id != AppSheet.confirm(second).id)
+        #expect(AppSheet.edit(mealID).id == AppSheet.edit(mealID).id)
+        #expect(AppSheet.edit(mealID).id != AppSheet.capture(.photo).id)
+    }
+
+    @Test func countsLoggedMeals() {
+        let router = AppRouter()
+        router.mealLogged()
+        router.mealLogged()
+        #expect(router.loggedMeals == 2)
     }
 }

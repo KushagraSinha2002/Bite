@@ -229,18 +229,6 @@
         }
       }
     },
-    "captureButton" : {
-      "comment" : "Accessibility label and title of the toolbar button that opens meal capture.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log a Meal"
-          }
-        }
-      }
-    },
     "captureLabelHint" : {
       "comment" : "Instruction over the camera in Label mode.",
       "extractionState" : "manual",
@@ -457,6 +445,18 @@
         }
       }
     },
+    "commonEdit" : {
+      "comment" : "Button that opens a meal in the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
     "commonOK" : {
       "comment" : "Button that dismisses an alert.",
       "extractionState" : "manual",
@@ -489,6 +489,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "deleteMealFailedMessage" : {
+      "comment" : "Alert message when deleting a meal failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again."
+          }
+        }
+      }
+    },
+    "deleteMealFailedTitle" : {
+      "comment" : "Alert title when deleting a meal failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Delete the Meal"
           }
         }
       }
@@ -1273,14 +1297,110 @@
         }
       }
     },
-    "homeGreeting" : {
-      "comment" : "Bite's greeting in the speech bubble on Home before any meal is logged.",
+    "homeAgainTitle" : {
+      "comment" : "Home section title above recent meals that can be logged again with one tap.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi, I'm Bite! Snap a meal and I'll do the counting."
+            "value" : "Again?"
+          }
+        }
+      }
+    },
+    "homeGreetingAfternoon" : {
+      "comment" : "Bite's speech bubble on Home from noon to 5 pm.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good afternoon! Time for lunch?"
+          }
+        }
+      }
+    },
+    "homeGreetingEvening" : {
+      "comment" : "Bite's speech bubble on Home from 5 pm to 10 pm.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening! What's cooking?"
+          }
+        }
+      }
+    },
+    "homeGreetingMorning" : {
+      "comment" : "Bite's speech bubble on Home from 5 am to noon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning! What's for breakfast?"
+          }
+        }
+      }
+    },
+    "homeGreetingNight" : {
+      "comment" : "Bite's speech bubble on Home from 10 pm to 5 am.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up late? I'm here if you snack."
+          }
+        }
+      }
+    },
+    "homeJoy" : {
+      "comment" : "Bite's speech bubble on Home right after a meal is saved; also announced by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged! Nice one."
+          }
+        }
+      }
+    },
+    "homeMealCount" : {
+      "comment" : "Under today's calories on Home. %lld is how many meals were logged today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meals"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "homeRecoveryTitle" : {
+      "comment" : "Home banner offering a meal the app was closed before saving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue your unsaved meal?"
           }
         }
       }
@@ -1305,6 +1425,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing logged today"
+          }
+        }
+      }
+    },
+    "homeTodayMealsTitle" : {
+      "comment" : "Home section title above the list of meals logged today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Meals"
           }
         }
       }
@@ -1453,14 +1585,110 @@
         }
       }
     },
-    "mealDetailPlaceholder" : {
-      "comment" : "Placeholder on the meal detail screen before it is built.",
+    "mealDeletedMessage" : {
+      "comment" : "Explains why a meal is gone.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meal details are coming soon."
+            "value" : "It may have been deleted on another screen."
+          }
+        }
+      }
+    },
+    "mealDeletedTitle" : {
+      "comment" : "Shown when a meal being viewed or edited no longer exists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This meal was deleted"
+          }
+        }
+      }
+    },
+    "mealDetailAddFavourite" : {
+      "comment" : "Meal detail toolbar button that saves the meal as a favourite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Favourites"
+          }
+        }
+      }
+    },
+    "mealDetailFavouriteFailed" : {
+      "comment" : "Alert title when adding or removing a favourite failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Update Favourites"
+          }
+        }
+      }
+    },
+    "mealDetailPhoto" : {
+      "comment" : "VoiceOver label for the photo at the top of meal detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal photo"
+          }
+        }
+      }
+    },
+    "mealDetailRemoveFavourite" : {
+      "comment" : "Meal detail toolbar button that removes the meal from favourites.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Favourites"
+          }
+        }
+      }
+    },
+    "mealDetailSourceLabel" : {
+      "comment" : "Meal detail label before how the meal was logged, such as Barcode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged from"
+          }
+        }
+      }
+    },
+    "mealDetailTagsTitle" : {
+      "comment" : "Meal detail heading above the meal's tags.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
+    "mealDetailTitle" : {
+      "comment" : "Navigation title of the meal detail screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal"
           }
         }
       }
@@ -1929,6 +2157,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 serving is %@"
+          }
+        }
+      }
+    },
+    "sourceBarcode" : {
+      "comment" : "How a meal was logged: a packaged food barcode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barcode"
+          }
+        }
+      }
+    },
+    "sourceCamera" : {
+      "comment" : "How a meal was logged: a photo taken with the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        }
+      }
+    },
+    "sourceLabel" : {
+      "comment" : "How a meal was logged: a scanned nutrition label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutrition label"
+          }
+        }
+      }
+    },
+    "sourceLibrary" : {
+      "comment" : "How a meal was logged: a photo picked from the library.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo library"
+          }
+        }
+      }
+    },
+    "sourceRepeat" : {
+      "comment" : "How a meal was logged: a repeat of a recent or saved meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged again"
+          }
+        }
+      }
+    },
+    "sourceText" : {
+      "comment" : "How a meal was logged: a typed description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typed description"
+          }
+        }
+      }
+    },
+    "sourceVoice" : {
+      "comment" : "How a meal was logged: a spoken description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoken description"
           }
         }
       }
