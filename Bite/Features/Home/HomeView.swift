@@ -75,8 +75,8 @@ private struct TodaySection: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(BiteSpacing.large)
-            .background(.biteSurface, in: BiteRadius.shape(BiteRadius.medium))
+            .padding(.vertical, BiteSpacing.xSmall)
+            .biteCard()
             .accessibilityElement(children: .combine)
         }
     }

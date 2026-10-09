@@ -13,6 +13,30 @@
         }
       }
     },
+    "caloriesAtLeast" : {
+      "comment" : "Calories when only some items have values. %@ is the calories, for example \"450 kcal\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %@"
+          }
+        }
+      }
+    },
+    "caloriesNoValues" : {
+      "comment" : "Shown instead of calories for a meal or day where no item has nutrition values yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No values yet"
+          }
+        }
+      }
+    },
     "captureButton" : {
       "comment" : "Accessibility label and title of the toolbar button that opens meal capture.",
       "extractionState" : "manual",
@@ -57,6 +81,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log a Meal"
+          }
+        }
+      }
+    },
+    "commonDelete" : {
+      "comment" : "Common action: deletes something. Used in confirmations and swipe actions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "deleteMealMessage" : {
+      "comment" : "Message of the confirmation before deleting a meal without photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can't be undone."
+          }
+        }
+      }
+    },
+    "deleteMealTitle" : {
+      "comment" : "Title of the confirmation before deleting a meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this meal?"
+          }
+        }
+      }
+    },
+    "deleteMealWithPhotoMessage" : {
+      "comment" : "Message of the confirmation before deleting a meal that has a photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its photo will be deleted too. This can't be undone."
           }
         }
       }
@@ -169,6 +241,54 @@
         }
       }
     },
+    "provenanceDatabase" : {
+      "comment" : "Badge on a nutrition value from the Open Food Facts database. Product name; do not translate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Food Facts"
+          }
+        }
+      }
+    },
+    "provenanceEstimate" : {
+      "comment" : "Badge on a nutrition value Bite estimated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated"
+          }
+        }
+      }
+    },
+    "provenanceLabel" : {
+      "comment" : "Badge on a nutrition value read from the package's nutrition label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From label"
+          }
+        }
+      }
+    },
+    "provenanceUser" : {
+      "comment" : "Badge on a nutrition value the user entered or changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        }
+      }
+    },
     "storeFailureMessage" : {
       "comment" : "Message shown when the meal database cannot be opened.",
       "extractionState" : "manual",
@@ -225,6 +345,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home"
+          }
+        }
+      }
+    },
+    "unitGrams" : {
+      "comment" : "Unit shown after a gram entry field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g"
+          }
+        }
+      }
+    },
+    "unitKilocalories" : {
+      "comment" : "Unit shown after a calorie entry field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        }
+      }
+    },
+    "unitMilliliters" : {
+      "comment" : "Unit shown after a millilitre entry field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml"
           }
         }
       }
