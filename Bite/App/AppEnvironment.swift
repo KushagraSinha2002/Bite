@@ -15,6 +15,13 @@ extension EnvironmentValues {
     @Entry var mealAnalyzer: any MealAnalyzing = UnconfiguredService()
     /// Transcribes spoken descriptions. Set by `dependencies(_:)`.
     @Entry var speechTranscriber: any SpeechTranscribing = UnconfiguredService()
+    /// Makes the capture sheet's camera. Set by `dependencies(_:)`.
+    @Entry var cameraFactory = CameraFactory { CameraController() }
+}
+
+/// Makes a camera for each capture sheet, so previews and UI tests can use a fake.
+nonisolated struct CameraFactory: Sendable {
+    let make: @MainActor @Sendable () -> any CameraControlling
 }
 
 extension View {
@@ -26,6 +33,7 @@ extension View {
             .environment(\.draftStore, dependencies.draftStore)
             .environment(\.mealAnalyzer, dependencies.mealAnalyzer)
             .environment(\.speechTranscriber, dependencies.speechTranscriber)
+            .environment(\.cameraFactory, dependencies.cameraFactory)
             .environment(dependencies.preferences)
     }
 }

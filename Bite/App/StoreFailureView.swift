@@ -20,7 +20,7 @@ struct StoreFailureView: View {
             Text(.storeFailureMessage)
         } actions: {
             Button(action: retry) {
-                Text(.storeFailureRetry)
+                Text(.commonTryAgain)
             }
             .buttonStyle(.glassProminent)
             .tint(BiteColor.prominentFill)

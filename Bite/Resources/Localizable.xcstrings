@@ -37,6 +37,198 @@
         }
       }
     },
+    "cameraDeniedMessage" : {
+      "comment" : "Shown in camera modes when camera access was denied.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite needs the camera to photograph meals and scan barcodes. Turn it on in Settings, or choose a photo or describe your meal instead."
+          }
+        }
+      }
+    },
+    "cameraDescribeInstead" : {
+      "comment" : "Button that switches to typing or saying what you ate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe Instead"
+          }
+        }
+      }
+    },
+    "cameraFailedMessage" : {
+      "comment" : "Shown when the camera fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera stopped working. Close this screen and open it again to retry."
+          }
+        }
+      }
+    },
+    "cameraInUseMessage" : {
+      "comment" : "Shown when another app is using the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app is using the camera. I'll pick up as soon as it's free."
+          }
+        }
+      }
+    },
+    "cameraMultitaskingMessage" : {
+      "comment" : "Shown when the camera pauses during multitasking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera pauses while another app is open beside Bite."
+          }
+        }
+      }
+    },
+    "cameraOpenSettings" : {
+      "comment" : "Button that opens Bite's page in Settings to allow camera access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "cameraPausedMessage" : {
+      "comment" : "Shown when the system pauses the camera for another reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is paused. It'll be back in a moment."
+          }
+        }
+      }
+    },
+    "cameraRestrictedMessage" : {
+      "comment" : "Shown in camera modes when parental controls or device management block the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is restricted on this iPhone. You can still choose a photo or describe your meal."
+          }
+        }
+      }
+    },
+    "cameraTooWarmMessage" : {
+      "comment" : "Shown when the system pauses the camera because the device is hot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone is too warm to use the camera right now. Let it cool down for a moment."
+          }
+        }
+      }
+    },
+    "cameraUnavailableMessage" : {
+      "comment" : "Shown when the device has no usable back camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no camera Bite can use here. You can still choose a photo or describe your meal."
+          }
+        }
+      }
+    },
+    "captureAnalyzingBarcode" : {
+      "comment" : "Progress message while a barcode is looked up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking up this product…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingDescription" : {
+      "comment" : "Progress message while a typed or spoken meal is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading your description…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingLabel" : {
+      "comment" : "Progress message while a nutrition label is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the label…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingPhoto" : {
+      "comment" : "Progress message while a meal photo is prepared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking at your photo…"
+          }
+        }
+      }
+    },
+    "captureBarcodeFound" : {
+      "comment" : "VoiceOver announcement when a barcode is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barcode found"
+          }
+        }
+      }
+    },
+    "captureBarcodeHint" : {
+      "comment" : "Instruction over the camera in Barcode mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point at the barcode"
+          }
+        }
+      }
+    },
     "captureButton" : {
       "comment" : "Accessibility label and title of the toolbar button that opens meal capture.",
       "extractionState" : "manual",
@@ -49,26 +241,146 @@
         }
       }
     },
-    "capturePlaceholderMessage" : {
-      "comment" : "Message of the capture sheet placeholder before the camera is built.",
+    "captureConfirmPending" : {
+      "comment" : "Placeholder after analysis, before the confirmation sheet is built.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snapping a meal arrives in the next update."
+            "value" : "Confirming meals arrives in the next update."
           }
         }
       }
     },
-    "capturePlaceholderTitle" : {
-      "comment" : "Title of the capture sheet placeholder before the camera is built.",
+    "captureLabelHint" : {
+      "comment" : "Instruction over the camera in Label mode.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera coming soon"
+            "value" : "Lay the label flat in good light"
+          }
+        }
+      }
+    },
+    "captureLabelHintForProduct" : {
+      "comment" : "Instruction in Label mode after a barcode the database didn't know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now scan this product's nutrition label"
+          }
+        }
+      }
+    },
+    "captureLibrary" : {
+      "comment" : "Button that opens the photo picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from Library"
+          }
+        }
+      }
+    },
+    "captureLoadingLibraryPhoto" : {
+      "comment" : "Progress message while a library photo loads, possibly downloading from iCloud.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting your photo…"
+          }
+        }
+      }
+    },
+    "captureModeBarcode" : {
+      "comment" : "Capture mode in the bottom bar: scan a packaged food's barcode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barcode"
+          }
+        }
+      }
+    },
+    "captureModeDescribe" : {
+      "comment" : "Capture mode in the bottom bar: type or say what you ate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe"
+          }
+        }
+      }
+    },
+    "captureModeLabel" : {
+      "comment" : "Capture mode in the bottom bar: photograph a nutrition label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        }
+      }
+    },
+    "captureModePending" : {
+      "comment" : "Placeholder in a capture mode that isn't built yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This arrives in the next update."
+          }
+        }
+      }
+    },
+    "captureModePhoto" : {
+      "comment" : "Capture mode in the bottom bar: take or pick a meal photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "captureModeRecent" : {
+      "comment" : "Capture mode in the bottom bar: log a recent or saved meal again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
+    "captureShutter" : {
+      "comment" : "Accessibility label of the camera shutter button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take Photo"
           }
         }
       }
@@ -85,6 +397,54 @@
         }
       }
     },
+    "captureTorch" : {
+      "comment" : "Accessibility label of the camera torch button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torch"
+          }
+        }
+      }
+    },
+    "captureTorchOff" : {
+      "comment" : "Accessibility value of the torch button when the torch is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "captureTorchOn" : {
+      "comment" : "Accessibility value of the torch button when the torch is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
+    "commonCancel" : {
+      "comment" : "Common action: stops something in progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "commonDelete" : {
       "comment" : "Common action: deletes something. Used in confirmations and swipe actions.",
       "extractionState" : "manual",
@@ -93,6 +453,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        }
+      }
+    },
+    "commonTryAgain" : {
+      "comment" : "Common action: retries something that failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
           }
         }
       }
@@ -153,6 +525,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No meals yet"
+          }
+        }
+      }
+    },
+    "failureActionChooseAnotherPhoto" : {
+      "comment" : "Failure action: pick a different library photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Another Photo"
+          }
+        }
+      }
+    },
+    "failureActionDescribeMeal" : {
+      "comment" : "Failure action: type or say what the meal was instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe Meal"
+          }
+        }
+      }
+    },
+    "failureActionEnterValues" : {
+      "comment" : "Failure action: type the nutrition values from the pack.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Values"
+          }
+        }
+      }
+    },
+    "failureActionRetake" : {
+      "comment" : "Failure action: go back to the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retake"
+          }
+        }
+      }
+    },
+    "failureActionSaveAsUnknown" : {
+      "comment" : "Failure action: save the meal without identifying it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Unknown"
+          }
+        }
+      }
+    },
+    "failureActionScanLabel" : {
+      "comment" : "Failure action: photograph the product's nutrition label instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the Label"
+          }
+        }
+      }
+    },
+    "failureImageUnreadable" : {
+      "comment" : "Bite's message when a photo can't be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I couldn't make out this photo. It may be too dark or blurry."
+          }
+        }
+      }
+    },
+    "failureLabelUnreadable" : {
+      "comment" : "Bite's message when no values could be read from a label photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I couldn't read that label. Lay it flat in good light and try again, or enter the values yourself."
+          }
+        }
+      }
+    },
+    "failureNoFood" : {
+      "comment" : "Bite's message when no food was found in a description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I couldn't find any food in that. Try describing it another way, or save it as an unknown meal."
+          }
+        }
+      }
+    },
+    "failureOffline" : {
+      "comment" : "Bite's message when a new barcode can't be looked up offline.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're offline, and I haven't seen this product before. Scanning the label works without a connection."
+          }
+        }
+      }
+    },
+    "failureProductNotFound" : {
+      "comment" : "Bite's message when the barcode isn't in the product database.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't know this product yet. Scan its nutrition label and I'll remember it next time."
+          }
+        }
+      }
+    },
+    "failureServiceUnavailable" : {
+      "comment" : "Bite's message when the product database times out or is busy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The product database isn't answering right now. Try again in a moment, or scan the label."
           }
         }
       }
@@ -297,18 +813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your meals are safe. Try again, and if this keeps happening, restart your iPhone."
-          }
-        }
-      }
-    },
-    "storeFailureRetry" : {
-      "comment" : "Button that retries opening the meal database.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try Again"
           }
         }
       }

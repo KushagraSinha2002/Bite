@@ -7,9 +7,19 @@ enum LaunchArgument {
     static let uiTesting = "-ui-testing"
     /// With ``uiTesting``: seed the in-memory store with sample meals.
     static let seedSampleMeals = "-seed-sample-meals"
+    /// With ``uiTesting``: the fake camera reads this barcode, given as the next argument.
+    static let fakeBarcode = "-fake-barcode"
+    /// With ``uiTesting``: the fake camera behaves as if access was denied.
+    static let cameraDenied = "-camera-denied"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
         arguments.contains(argument)
+    }
+
+    /// The argument after `argument`, such as the code after ``fakeBarcode``.
+    static func value(after argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> String? {
+        guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
     }
 }
