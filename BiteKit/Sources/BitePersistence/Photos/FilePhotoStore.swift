@@ -85,6 +85,23 @@ public actor FilePhotoStore: PhotoStoring {
         return url
     }
 
+    /// The original's location.
+    public func imageURL(for photo: MealPhoto) throws -> URL {
+        let url = originalURL(for: photo)
+        guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
+            throw PhotoStoreError.originalMissing
+        }
+        return url
+    }
+
+    /// Deletes one photo's original and thumbnail.
+    public func deletePhoto(_ photo: MealPhoto) throws {
+        for url in [originalURL(for: photo), thumbnailFile(for: photo.id.uuidString)]
+        where FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
     /// Deletes the meal's folder of originals and the matching thumbnails.
     public func deletePhotos(for mealID: Meal.ID) throws {
         try removeMealFolder(mealFolder(for: mealID))

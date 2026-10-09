@@ -9,19 +9,23 @@ import OSLog
 /// (see `AppEnvironment.swift`), so they never import `BitePersistence`.
 struct AppDependencies {
     let mealStore: any MealStoring
+    let savedMealStore: any SavedMealStoring
     let photoStore: any PhotoStoring
+    let draftStore: any DraftStoring
     let preferences: AppPreferences
     /// Work to run once after launch, such as the photo orphan sweep.
     let startupMaintenance: @Sendable () async -> Void
 
-    /// The running app: on-disk database and photo files in the app container.
+    /// The running app: on-disk database, photo files and draft in the app container.
     static func live() throws -> AppDependencies {
         let photoStore = FilePhotoStore()
         let container = try BiteStore.makeContainer(.onDisk(BiteStore.defaultURL()))
         let mealStore = SwiftDataMealStore(container: container, photoStore: photoStore)
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: mealStore,
             photoStore: photoStore,
+            draftStore: FileDraftStore(),
             preferences: AppPreferences(defaults: .standard),
             startupMaintenance: {
                 do {
@@ -33,7 +37,7 @@ struct AppDependencies {
         )
     }
 
-    /// An empty in-memory store with photos in a temporary folder and fresh preferences.
+    /// An empty in-memory store with photos and drafts in a temporary folder and fresh preferences.
     static func inMemory(defaultsSuiteName: String = UUID().uuidString) throws -> AppDependencies {
         let folder = URL.temporaryDirectory.appending(path: "Bite-\(UUID().uuidString)", directoryHint: .isDirectory)
         let photoStore = FilePhotoStore(
@@ -47,7 +51,9 @@ struct AppDependencies {
         defaults.removePersistentDomain(forName: defaultsSuiteName)
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: mealStore,
             photoStore: photoStore,
+            draftStore: FileDraftStore(folder: folder.appending(path: "Drafts", directoryHint: .isDirectory)),
             preferences: AppPreferences(defaults: defaults),
             startupMaintenance: {}
         )
@@ -62,7 +68,9 @@ struct AppDependencies {
         let samples = Meal.previewSamples(now: .now)
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: base.savedMealStore,
             photoStore: base.photoStore,
+            draftStore: base.draftStore,
             preferences: base.preferences,
             startupMaintenance: {
                 for meal in samples {
