@@ -1,5 +1,6 @@
 import BiteDomain
 import BitePersistence
+import BiteServices
 import Foundation
 import OSLog
 
@@ -9,19 +10,29 @@ import OSLog
 /// (see `AppEnvironment.swift`), so they never import `BitePersistence`.
 struct AppDependencies {
     let mealStore: any MealStoring
+    let savedMealStore: any SavedMealStoring
     let photoStore: any PhotoStoring
+    let draftStore: any DraftStoring
+    let mealAnalyzer: any MealAnalyzing
+    let speechTranscriber: any SpeechTranscribing
+    let cameraFactory: CameraFactory
     let preferences: AppPreferences
     /// Work to run once after launch, such as the photo orphan sweep.
     let startupMaintenance: @Sendable () async -> Void
 
-    /// The running app: on-disk database and photo files in the app container.
+    /// The running app: on-disk database, photo files and draft in the app container.
     static func live() throws -> AppDependencies {
         let photoStore = FilePhotoStore()
         let container = try BiteStore.makeContainer(.onDisk(BiteStore.defaultURL()))
         let mealStore = SwiftDataMealStore(container: container, photoStore: photoStore)
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: mealStore,
             photoStore: photoStore,
+            draftStore: FileDraftStore(),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            speechTranscriber: OnDeviceSpeechTranscriber(),
+            cameraFactory: liveCamera,
             preferences: AppPreferences(defaults: .standard),
             startupMaintenance: {
                 do {
@@ -33,7 +44,7 @@ struct AppDependencies {
         )
     }
 
-    /// An empty in-memory store with photos in a temporary folder and fresh preferences.
+    /// An empty in-memory store with photos and drafts in a temporary folder and fresh preferences.
     static func inMemory(defaultsSuiteName: String = UUID().uuidString) throws -> AppDependencies {
         let folder = URL.temporaryDirectory.appending(path: "Bite-\(UUID().uuidString)", directoryHint: .isDirectory)
         let photoStore = FilePhotoStore(
@@ -47,28 +58,98 @@ struct AppDependencies {
         defaults.removePersistentDomain(forName: defaultsSuiteName)
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: mealStore,
             photoStore: photoStore,
+            draftStore: FileDraftStore(folder: folder.appending(path: "Drafts", directoryHint: .isDirectory)),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            speechTranscriber: OnDeviceSpeechTranscriber(),
+            cameraFactory: testCamera(),
             preferences: AppPreferences(defaults: defaults),
             startupMaintenance: {}
         )
     }
 
-    /// UI tests: in-memory store and no ambient animations, so XCUITest sees an idle app.
+    /// UI tests: in-memory store, fake camera and analysis services, and no ambient
+    /// animations, so XCUITest sees an idle, deterministic app.
+    ///
+    /// The recovery draft lives in a fixed folder that is emptied at launch unless
+    /// ``LaunchArgument/restoreDraft`` is passed, so recovery can be tested across launches.
     static func uiTesting(seedSampleMeals: Bool) throws -> AppDependencies {
         let base = try inMemory(defaultsSuiteName: "com.kushagrasinha.Bite.uiTesting")
         base.preferences.reduceBiteAnimations = true
-        guard seedSampleMeals else { return base }
         let mealStore = base.mealStore
-        let samples = Meal.previewSamples(now: .now)
+        let samples = seedSampleMeals ? Meal.previewSamples(now: .now) : []
+        let draftFolder = URL.temporaryDirectory.appending(path: "Bite-UITesting-Drafts", directoryHint: .isDirectory)
+        if !LaunchArgument.isPresent(LaunchArgument.restoreDraft) {
+            try? FileManager.default.removeItem(at: draftFolder)
+        }
         return AppDependencies(
             mealStore: mealStore,
+            savedMealStore: base.savedMealStore,
             photoStore: base.photoStore,
+            draftStore: FileDraftStore(folder: draftFolder),
+            mealAnalyzer: uiTestingAnalyzer(mealStore: mealStore),
+            speechTranscriber: base.speechTranscriber,
+            cameraFactory: testCamera(
+                barcode: LaunchArgument.value(after: LaunchArgument.fakeBarcode).flatMap { Barcode($0) },
+                accessDenied: LaunchArgument.isPresent(LaunchArgument.cameraDenied)
+            ),
             preferences: base.preferences,
             startupMaintenance: {
                 for meal in samples {
                     _ = try? await mealStore.save(meal)
                 }
             }
+        )
+    }
+
+    /// The device camera; the fake camera in the simulator, which has none.
+    private static var liveCamera: CameraFactory {
+        #if DEBUG && targetEnvironment(simulator)
+            testCamera()
+        #else
+            CameraFactory { CameraController() }
+        #endif
+    }
+
+    /// The fake camera in Debug builds; the device camera otherwise.
+    private static func testCamera(barcode: Barcode? = nil, accessDenied: Bool = false) -> CameraFactory {
+        #if DEBUG
+            CameraFactory { FakeCamera(access: accessDenied ? .denied : .authorized, barcode: barcode) }
+        #else
+            CameraFactory { CameraController() }
+        #endif
+    }
+
+    /// Fixed product and label answers in Debug builds, or a failure named by
+    /// ``LaunchArgument/analysisFailure``; the live analyzer otherwise.
+    private static func uiTestingAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+        #if DEBUG
+            if let error = UITestingServices.analysisFailure() {
+                return UITestingServices.FailingAnalyzer(error: error)
+            }
+            return LiveMealAnalyzer(
+                mealStore: mealStore,
+                productLookup: UITestingServices.ProductLookup(),
+                labelReader: UITestingServices.LabelReader()
+            )
+        #else
+            return makeAnalyzer(mealStore: mealStore)
+        #endif
+    }
+
+    /// The contact Open Food Facts asks every app to send in its User-Agent (ADR-007).
+    private static let openFoodFactsContact = "kushagrasinha2002@gmail.com"
+
+    private static func makeAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let productLookup = OpenFoodFactsClient(
+            configuration: OpenFoodFactsClient.Configuration(appVersion: version, contact: openFoodFactsContact)
+        )
+        return LiveMealAnalyzer(
+            mealStore: mealStore,
+            productLookup: productLookup,
+            labelReader: VisionNutritionLabelReader()
         )
     }
 

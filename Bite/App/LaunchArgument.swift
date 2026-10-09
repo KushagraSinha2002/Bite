@@ -7,9 +7,25 @@ enum LaunchArgument {
     static let uiTesting = "-ui-testing"
     /// With ``uiTesting``: seed the in-memory store with sample meals.
     static let seedSampleMeals = "-seed-sample-meals"
+    /// With ``uiTesting``: the fake camera reads this barcode, given as the next argument.
+    static let fakeBarcode = "-fake-barcode"
+    /// With ``uiTesting``: the fake camera behaves as if access was denied.
+    static let cameraDenied = "-camera-denied"
+    /// With ``uiTesting``: every analysis fails with the `AnalysisError` case named by the
+    /// next argument, such as `imageUnreadable`.
+    static let analysisFailure = "-analysis-failure"
+    /// With ``uiTesting``: keep the recovery draft from the previous launch instead of
+    /// starting clean, to test unsaved-meal recovery.
+    static let restoreDraft = "-restore-draft"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {
         arguments.contains(argument)
+    }
+
+    /// The argument after `argument`, such as the code after ``fakeBarcode``.
+    static func value(after argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> String? {
+        guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
     }
 }

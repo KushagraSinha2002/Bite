@@ -17,6 +17,11 @@ public struct MealDay: Identifiable, Hashable, Sendable {
         meals.map(\.totalNutrition).sum()
     }
 
+    /// Whether ``totalNutrition`` covers every meal's items.
+    public var nutritionCompleteness: NutritionCompleteness {
+        .combining(meals.map(\.nutritionCompleteness))
+    }
+
     /// Creates a day. Meals are sorted oldest first.
     public init(interval: DateInterval, meals: [Meal]) {
         self.interval = interval

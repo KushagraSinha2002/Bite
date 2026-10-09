@@ -49,12 +49,12 @@ final class ShellTests: XCTestCase {
         let app = XCUIApplication.bite()
         app.launch()
 
-        app.buttons["capture-button"].tap()
+        app.buttons["home-capture-photo"].tap()
         let close = app.buttons["capture-close"]
         XCTAssertTrue(close.waitForExistence(timeout: timeout))
 
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: timeout))
-        XCTAssertTrue(app.buttons["capture-button"].exists)
+        XCTAssertTrue(app.buttons["home-capture-photo"].exists)
     }
 }

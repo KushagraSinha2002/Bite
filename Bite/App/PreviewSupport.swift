@@ -11,6 +11,7 @@ struct SeededDependencies: PreviewModifier {
         content
             .dependencies(context)
             .environment(AppRouter())
+            .environment(DayClock())
     }
 }
 
@@ -24,6 +25,7 @@ struct EmptyDependencies: PreviewModifier {
         content
             .dependencies(context)
             .environment(AppRouter())
+            .environment(DayClock())
     }
 }
 

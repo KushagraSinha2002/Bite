@@ -55,6 +55,13 @@
     {
       "target" : {
         "containerPath" : "container:BiteKit",
+        "identifier" : "BiteServicesTests",
+        "name" : "BiteServicesTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:BiteKit",
         "identifier" : "BiteDesignSystemTests",
         "name" : "BiteDesignSystemTests"
       }

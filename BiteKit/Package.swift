@@ -9,11 +9,14 @@ let sharedSwiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "BiteKit",
+    defaultLocalization: "en",
     platforms: [.iOS(.v27)],
     products: [
         .library(name: "BiteDomain", targets: ["BiteDomain"]),
         .library(name: "BitePersistence", targets: ["BitePersistence"]),
+        .library(name: "BiteServices", targets: ["BiteServices"]),
         .library(name: "BiteDesignSystem", targets: ["BiteDesignSystem"]),
+        .library(name: "BiteTestSupport", targets: ["BiteTestSupport"]),
     ],
     targets: [
         .target(
@@ -26,17 +29,34 @@ let package = Package(
             swiftSettings: sharedSwiftSettings
         ),
         .target(
+            name: "BiteServices",
+            dependencies: ["BiteDomain"],
+            swiftSettings: sharedSwiftSettings
+        ),
+        .target(
+            name: "BiteTestSupport",
+            dependencies: ["BiteDomain"],
+            swiftSettings: sharedSwiftSettings
+        ),
+        .target(
             name: "BiteDesignSystem",
+            resources: [.process("Resources")],
             swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
             name: "BiteDomainTests",
-            dependencies: ["BiteDomain"],
+            dependencies: ["BiteDomain", "BiteTestSupport"],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(
             name: "BitePersistenceTests",
-            dependencies: ["BitePersistence", "BiteDomain"],
+            dependencies: ["BitePersistence", "BiteDomain", "BiteTestSupport"],
+            swiftSettings: sharedSwiftSettings
+        ),
+        .testTarget(
+            name: "BiteServicesTests",
+            dependencies: ["BiteServices", "BiteDomain", "BiteTestSupport"],
+            resources: [.copy("Fixtures")],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(

@@ -10,6 +10,8 @@
 		B17E0000000000000000BF01 /* BiteDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009801 /* BiteDomain */; };
 		B17E0000000000000000BF02 /* BitePersistence in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009802 /* BitePersistence */; };
 		B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009803 /* BiteDesignSystem */; };
+		B17E0000000000000000BF04 /* BiteTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009804 /* BiteTestSupport */; };
+		B17E0000000000000000BF05 /* BiteServices in Frameworks */ = {isa = PBXBuildFile; productRef = B17E00000000000000009805 /* BiteServices */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +63,7 @@
 			files = (
 				B17E0000000000000000BF01 /* BiteDomain in Frameworks */,
 				B17E0000000000000000BF02 /* BitePersistence in Frameworks */,
+				B17E0000000000000000BF05 /* BiteServices in Frameworks */,
 				B17E0000000000000000BF03 /* BiteDesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -69,6 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B17E0000000000000000BF04 /* BiteTestSupport in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,6 +129,7 @@
 			packageProductDependencies = (
 				B17E00000000000000009801 /* BiteDomain */,
 				B17E00000000000000009802 /* BitePersistence */,
+				B17E00000000000000009805 /* BiteServices */,
 				B17E00000000000000009803 /* BiteDesignSystem */,
 			);
 			productName = Bite;
@@ -149,6 +154,7 @@
 			);
 			name = BiteTests;
 			packageProductDependencies = (
+				B17E00000000000000009804 /* BiteTestSupport */,
 			);
 			productName = BiteTests;
 			productReference = B17E000000000000000000B1 /* BiteTests.xctest */;
@@ -432,6 +438,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Bite;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. Photos stay on your iPhone.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Bite listens while you hold the microphone button, so you can describe a meal by voice. Audio is never saved.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Bite turns what you say into text on your iPhone when you describe a meal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -440,7 +449,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.Bite;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -467,6 +476,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Bite;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. Photos stay on your iPhone.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Bite listens while you hold the microphone button, so you can describe a meal by voice. Audio is never saved.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Bite turns what you say into text on your iPhone when you describe a meal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -475,7 +487,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.Bite;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -497,7 +509,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -516,7 +528,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -534,7 +546,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -551,7 +563,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = ZJPNRY558X;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.kushagrasinha.BiteUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -621,6 +633,14 @@
 		B17E00000000000000009803 /* BiteDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BiteDesignSystem;
+		};
+		B17E00000000000000009804 /* BiteTestSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteTestSupport;
+		};
+		B17E00000000000000009805 /* BiteServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BiteServices;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

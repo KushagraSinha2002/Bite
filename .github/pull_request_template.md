@@ -21,5 +21,6 @@
 - [ ] `scripts/lint.sh` passes
 - [ ] No new warnings
 - [ ] Strings in the String Catalog
+- [ ] Reused an existing component, or explained why this one is dedicated
 - [ ] Accessibility checklist (VoiceOver, Dynamic Type, Reduce Motion, contrast, 44 pt targets)
 - [ ] Docs or ADRs updated if a decision changed

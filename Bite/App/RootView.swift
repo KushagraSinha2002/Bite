@@ -1,9 +1,12 @@
 import BiteDesignSystem
 import SwiftUI
 
-/// The app shell: Home and Diary tabs, each with its own navigation stack.
+/// The app shell: Home and Diary tabs, each with its own navigation stack, and the one
+/// sheet presenter, so any screen can open capture or the editor.
 struct RootView: View {
     @State private var router = AppRouter()
+    @State private var dayClock = DayClock()
+    @Namespace private var captureTransition
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -35,7 +38,13 @@ struct RootView: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(BiteColor.brandOrangeStrong)
+        .sheet(item: $router.sheet) { sheet in
+            AppSheetView(sheet: sheet)
+        }
+        .environment(\.captureTransition, captureTransition)
         .environment(router)
+        .environment(dayClock)
+        .task { await dayClock.run() }
     }
 }
 
@@ -45,19 +54,8 @@ struct RouteDestination: View {
 
     var body: some View {
         switch route {
-        case .meal:
-            ContentUnavailableView {
-                Label {
-                    Text(.mealDetailPlaceholder)
-                } icon: {
-                    Image(.mascotCurious)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 96, height: 96)
-                        .accessibilityHidden(true)
-                }
-            }
-            .background(.biteBackground)
+        case .meal(let mealID):
+            MealDetailView(mealID: mealID)
         }
     }
 }

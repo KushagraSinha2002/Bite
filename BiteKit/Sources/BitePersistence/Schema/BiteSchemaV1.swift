@@ -3,9 +3,8 @@ import SwiftData
 
 /// Version 1 of Bite's on-disk schema.
 ///
-/// CloudKit-ready rules (ARCHITECTURE §7): every attribute has a default, enums are raw
-/// strings, relationships are optional, no `#Unique`. Never edit a shipped version;
-/// add `BiteSchemaV2` and a migration stage instead.
+/// Shipped in 0.1.0. Frozen: never edit a shipped version. The current models are in
+/// ``BiteSchemaV2``.
 enum BiteSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version {
         Schema.Version(1, 0, 0)
@@ -112,9 +111,3 @@ enum BiteSchemaV1: VersionedSchema {
         }
     }
 }
-
-typealias MealEntity = BiteSchemaV1.MealEntity
-typealias MealItemEntity = BiteSchemaV1.MealItemEntity
-typealias MealPhotoEntity = BiteSchemaV1.MealPhotoEntity
-typealias HealthSyncEntity = BiteSchemaV1.HealthSyncEntity
-typealias LearnedPreferenceEntity = BiteSchemaV1.LearnedPreferenceEntity

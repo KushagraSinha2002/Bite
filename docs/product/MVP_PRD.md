@@ -107,6 +107,8 @@ Capture → barcode or label → values taken directly from the label/database �
 | CAP-7 | Recent and saved meals | One tap re-logs a previous meal with editable portion. |
 | CAP-8 | Capture modes switch without leaving the capture screen. | Mode switch under 300 ms; no state lost. |
 
+> **Phase 1 note (CAP-3):** until on-device intelligence arrives in Phase 2, text entry is split into items by a deterministic parser ("2 dosa with sambar and chutney" becomes three items with quantities). Items carry no invented numbers; the user enters values or leaves them empty.
+
 ### 7.2 Recognition and confidence
 
 | ID | Requirement | Acceptance criteria |
@@ -132,6 +134,11 @@ Capture → barcode or label → values taken directly from the label/database �
 | CON-5 | Discard | Discarding removes the photo and any temporary data. |
 | CON-6 | Speed | A repeat meal can be confirmed in under 15 seconds (median, measured in testing). |
 | CON-7 | Provenance | Each value shows its source: label, database, estimate, or user. |
+
+> **Clarifications:**
+>
+> - **CON-1:** the per-meal HealthKit toggle ships with HealthKit sync in Phase 3. Until then, new meals take their sync flag from the global preference, which is off (HK-1).
+> - **CON-7:** provenance is derived per value. A value equal to the item's original source value keeps that source (label, database or estimate); a value the user changed shows as "You".
 
 ### 7.4 Tags and beverages
 

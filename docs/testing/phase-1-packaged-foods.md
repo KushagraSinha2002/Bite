@@ -1,0 +1,90 @@
+# Phase 1: packaged-food checklist
+
+The exit gate asks that barcode and label capture give correct values for 20 packaged
+products, at least 10 of them Indian, **both in the fixture tests and on a real device**.
+The fixture half runs in CI; the device half is filled in by hand on an iPhone running the
+Phase 1 build.
+
+## How to check on a device
+
+1. Install the Phase 1 TestFlight build (or run from Xcode on your iPhone).
+2. **Barcode:** Home → Barcode, point at the barcode. Note what the confirmation sheet
+   shows: name, the default portion and calories. Compare with the expected column (allow
+   ±2% for rounding). Mark ✅, ⚠️ (close, note why) or ❌.
+3. **Label:** Home → Photo, then the Label mode (or "Scan the Label" when a barcode isn't found).
+   Lay the pack flat in good light. Compare per-100 values the same way.
+4. **Offline:** turn on Airplane Mode and scan one product you scanned before: it should
+   come back from history with the same values. Scan one you have not: you should see
+   "You're offline, and I haven't seen this product before" with Scan the Label and Enter Values.
+5. Record the device and iOS version at the top of the results.
+
+Expected values come from the recorded Open Food Facts responses in
+`BiteKit/Tests/BiteServicesTests/Fixtures/OpenFoodFacts` and are asserted by
+`OpenFoodFactsMappingTests`. Values are per 100 g (or 100 ml for drinks): calories,
+protein (P), carbohydrates (C) and fat (F) in grams.
+
+**Device:** ____________  **iOS:** ______  **Build:** ______  **Date:** ______
+
+## Barcode (Open Food Facts)
+
+| # | Barcode | Product | Expected per 100 | Serving | Fixture | Device barcode | Device label |
+|---|---|---|---|---|---|---|---|
+| 1 | `8901719134845` | Parle-G Biscuit | 448 kcal · P 7 · C 78.4 · F 11.8 | 15 g | ✅ | | |
+| 2 | `8901719134852` | Parle G biscuit (implausible in the database: Bite shows the "check against the pack" warning) | 3.4 kcal · P 6.9 · C 77.3 · F 13 | — | ✅ | | |
+| 3 | `8901063139329` | Britannia Bourbon | 492 kcal · P 4.7 · C 73.4 · F 19.9 | 10 g | ✅ | | |
+| 4 | `8906010500764` | Balaji wafers chataka pataka | 514 kcal · P 7 · C 63.3 · F 25 | 30 g | ✅ | | |
+| 5 | `8901063093522` | Britannia Good Day - Cashew Cookies | 512 kcal · P 7 · C 67 · F 24 | 15 g | ✅ | | |
+| 6 | `8901058017687` | Maggi | 384 kcal · P 8.2 · C 59.4 · F 12.5 | 70 g | ✅ | | |
+| 7 | `8901063162914` | Britannia Marie Gold Biscuit | 445 kcal · P 7.9 · C 79.5 · F 10.6 | 15 g | ✅ | | |
+| 8 | `8901764042911` | Thums up | 39 kcal · P 0 · C 9.7 · F 0 | 200 ml | ✅ | | |
+| 9 | `8901491100519` | Kurkure | 557 kcal · P 6 · C 57.7 · F 33.7 | 20 g | ✅ | | |
+| 10 | `8901262010016` | Amul Pasteurized Butter | 714.3 kcal · P 0 · C 0 · F 78.6 | 100 g | ✅ | | |
+| 11 | `8901262200196` | Amul Masti Spiced Buttermilk 200ml | 28.5 kcal · P 1.5 · C 1.8 · F 1.5 | 200 ml | ✅ | | |
+| 12 | `8901030897542` | Kissan fresh tomato | 133 kcal · P 1.1 · C 31 · F 0.4 | 15 g | ✅ | | |
+| 13 | `8901719135248` | Parle Krackjack | 489 kcal · P 6.8 · C 70.5 · F 19.9 | 100 g | ✅ | | |
+| 14 | `8906010500023` | Balaji POTATO WAFERS (implausible in the database: Bite shows the "check against the pack" warning) | 132.41 kcal · P 7.7 · C 53.4 · F 32.9 | — | ✅ | | |
+| 15 | `8901595862962` | Ching's Secret Schezwan Chutney | 108.51 kcal · P 0 · C 20 · F 2 | 20 g | ✅ | | |
+| 16 | `3017620425035` | Nutella | 539 kcal · P 6.3 · C 57.5 · F 30.9 | 33 g | ✅ | | |
+| 17 | `5449000000996` | Coca-Cola Original | 42.4 kcal · P 0 · C 10.6 · F 0 | 330 ml | ✅ | | |
+| 18 | `7622202225512` | Cadbury Original Oreo | 483 kcal · P 5.2 · C 71.9 · F 19.6 | 16.7 g | ✅ | | |
+| 19 | `5000108478119` | Quaker White Oats | 374 kcal · P 11 · C 60 · F 8 | 40 g | ✅ | | |
+| 20 | `90162602` | Red Bull Energy Drink | 46.37 kcal · P 0 · C 11 · F 0 | 250 ml | ✅ | | |
+| 21 | `7613035833272` | Nestlé Perrier (no values in the database: Bite offers Scan the Label) | — | — | ✅ | | |
+| 22 | `8900000000005` | Unknown product (not in the database) | Not found: Scan the Label or Enter Values | — | ✅ | | |
+
+## Label (on-device reading)
+
+Rendered label images live in `BiteKit/Tests/BiteServicesTests/Fixtures/Labels`
+(made by `scripts/render-label-fixtures.swift` from `labels.json`) and are read by the real
+Vision reader in `LabelFixtureTests`. On a device, photograph real packs; the expected
+values are what's printed on the pack.
+
+| # | Fixture | Expected per 100 | Fixture | Device |
+|---|---|---|---|---|
+| 1 | `01-glucose-biscuit-fssai` | 454 kcal · P 6.9 · C 77 · F 13 | ✅ | |
+| 2 | `02-cream-biscuit-bilingual` | 492 kcal · P 4.7 · C 73.4 · F 19.9 | ✅ | |
+| 3 | `03-namkeen-kj-kcal` | 514 kcal · P 7 · C 63.3 · F 25 | ✅ | |
+| 4 | `04-noodles-decimal-commas` | 384 kcal · P 8.2 · C 59.4 · F 12.5 | ✅ | |
+| 5 | `05-us-nutrition-facts` | Per serving (55 g): 230 kcal · P 3 · C 37 · F 8 | ✅ | |
+| 6 | `06-cola-per-100-ml` | 39 kcal · P 0 · C 9.7 · F 0 | ✅ | |
+| 7 | `07-cookies-energy-two-rows` | 512 kcal · P 7 · C 67 · F 24 | ✅ | |
+| 8 | `08-candy-missing-protein` | 390 kcal · P 0 · C 97.5 · F 0 | ✅ | |
+| 9 | `09-oats-serving-column-first` | 374 kcal · P 11 · C 60 · F 8 | ✅ | |
+| 10 | `10-chips-per-gram-header` | 557 kcal · P 6 · C 57.7 · F 33.7 | ✅ | |
+| 11 | `11-snack-kj-only` | 556.9 kcal · P 6 · C 57.7 · F 33.7 | ✅ | |
+| 12 | `12-curd-per-100-g` | 63 kcal · P 3.1 · C 4.4 · F 3.6 | ✅ | |
+| 13 | `13-chocolate-serving-size-row` | 534 kcal · P 7.6 · C 58.5 · F 29.8 | ✅ | |
+| 14 | `14-biscuit-kj-kcal-pair` | 448 kcal · P 7 · C 78.4 · F 11.8 | ✅ | |
+| 15 | `15-buttermilk-bilingual-ml` | 28.5 kcal · P 1.5 · C 1.8 · F 1.5 | ✅ | |
+| 16 | `16-marie-rotated` | 445 kcal · P 7.9 · C 79.5 · F 10.6 | ✅ | |
+| 17 | `17-ketchup-low-contrast` | 133 kcal · P 1.1 · C 31 · F 0.4 | ✅ | |
+| 18 | `18-butter` | 722 kcal · P 0.5 · C 0 · F 80 | ✅ | |
+| 19 | `19-ready-meal-per-serve-rda` | Per serving (300 g): 420 kcal · P 12.6 · C 54 · F 17.1 | ✅ | |
+| 20 | `20-masala-noodles-full` | 384 kcal · P 8.2 · C 59.4 · F 12.5 | ✅ | |
+
+## Results
+
+- Barcode on device: __ / 21 products correct (plus the unknown barcode behaves as expected)
+- Label on device: __ / 20 correct
+- Offline history: ☐ works  ☐ fails
+- Notes:
