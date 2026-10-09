@@ -50,8 +50,18 @@ public struct Portion: Hashable, Sendable, Codable {
         return Portion(amount: amount * factor, unit: unit, label: label)
     }
 
+    /// "2 × 20 g" scaled by 1.5 is "3 × 20 g", never "1.5 × 2 × 20 g".
     private static func multiplied(_ label: String, by factor: Double) -> String {
         guard !label.isEmpty, factor != 1 else { return label }
-        return "\(factor.formatted(.number.precision(.fractionLength(0...2)))) × \(label)"
+        var base = label
+        var total = factor
+        if let match = label.wholeMatch(of: /(\S+) × (.+)/),
+            let existing = try? Double(String(match.output.1), format: .number)
+        {
+            base = String(match.output.2)
+            total *= existing
+        }
+        guard total != 1 else { return base }
+        return "\(total.formatted(.number.precision(.fractionLength(0...2)))) × \(base)"
     }
 }

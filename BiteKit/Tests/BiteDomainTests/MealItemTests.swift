@@ -52,6 +52,14 @@ struct MealItemTests {
         #expect(portion.scaled(by: 2) == Portion(amount: 4, unit: .serving, label: "2 × two slices"))
     }
 
+    @Test func repeatedScalingKeepsOneMultiplier() {
+        let portion = Portion.servings(1, each: "20 g")
+        let scaled = portion.scaled(by: 2).scaled(by: 1.5).scaled(by: 1.5)
+        #expect(scaled == Portion(amount: 4.5, unit: .serving, label: "4.5 × 20 g"))
+        #expect(scaled.scaled(by: 0.5).label == "2.25 × 20 g")
+        #expect(portion.scaled(by: 2).scaled(by: 0.5) == portion)
+    }
+
     @Test func packServingsMultiplyTheServingLabel() {
         #expect(Portion.servings(1, each: "20g") == Portion(amount: 1, unit: .serving, label: "20g"))
         #expect(Portion.servings(2, each: "20g") == Portion(amount: 2, unit: .serving, label: "2 × 20g"))
