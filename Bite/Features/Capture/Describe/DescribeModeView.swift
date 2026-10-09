@@ -200,6 +200,11 @@ private struct DictationControl: View {
         CaptureView(initialMode: .describe)
     }
 
+    #Preview("Describe, dark", traits: .seededDependencies) {
+        CaptureView(initialMode: .describe)
+            .preferredColorScheme(.dark)
+    }
+
     #Preview("Describe, AX5", traits: .seededDependencies) {
         CaptureView(initialMode: .describe)
             .dynamicTypeSize(.accessibility5)

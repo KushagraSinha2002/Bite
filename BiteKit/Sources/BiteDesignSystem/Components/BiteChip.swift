@@ -70,10 +70,10 @@ public struct ChipFlowLayout: Layout {
         for row in rows(for: subviews, width: bounds.width) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = size(of: subviews[index], maxWidth: bounds.width)
                 subviews[index].place(
                     at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
-                    proposal: ProposedViewSize(width: min(size.width, bounds.width), height: size.height)
+                    proposal: ProposedViewSize(size)
                 )
                 x += size.width + spacing
             }
@@ -91,13 +91,13 @@ public struct ChipFlowLayout: Layout {
         var rows: [Row] = []
         var current = Row()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = size(of: subviews[index], maxWidth: width)
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > width, !current.indices.isEmpty {
                 rows.append(current)
                 current = Row()
             }
-            current.width = current.indices.isEmpty ? min(size.width, width) : current.width + spacing + size.width
+            current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             current.height = max(current.height, size.height)
             current.indices.append(index)
         }
@@ -105,6 +105,14 @@ public struct ChipFlowLayout: Layout {
             rows.append(current)
         }
         return rows
+    }
+
+    /// A chip's single-line size, or, when that's wider than a row, its size wrapped to the
+    /// row's width, so large text wraps instead of being cut off.
+    private func size(of subview: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        guard ideal.width > maxWidth else { return ideal }
+        return subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
     }
 }
 

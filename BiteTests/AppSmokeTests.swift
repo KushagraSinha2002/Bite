@@ -1,3 +1,4 @@
+import BiteDomain
 import Foundation
 import Testing
 
@@ -18,5 +19,11 @@ struct AppSmokeTests {
     @Test func launchArgumentDetection() {
         #expect(LaunchArgument.isPresent("-ui-testing", in: ["Bite", "-ui-testing"]))
         #expect(!LaunchArgument.isPresent("-ui-testing", in: ["Bite"]))
+    }
+
+    @Test func analysisFailureArgumentNamesAnError() {
+        #expect(UITestingServices.analysisFailure(in: ["Bite", "-analysis-failure", "offline"]) == .offline)
+        #expect(UITestingServices.analysisFailure(in: ["Bite", "-analysis-failure", "nonsense"]) == nil)
+        #expect(UITestingServices.analysisFailure(in: ["Bite"]) == nil)
     }
 }

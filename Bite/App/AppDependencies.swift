@@ -69,18 +69,26 @@ struct AppDependencies {
         )
     }
 
-    /// UI tests: in-memory store and no ambient animations, so XCUITest sees an idle app.
+    /// UI tests: in-memory store, fake camera and analysis services, and no ambient
+    /// animations, so XCUITest sees an idle, deterministic app.
+    ///
+    /// The recovery draft lives in a fixed folder that is emptied at launch unless
+    /// ``LaunchArgument/restoreDraft`` is passed, so recovery can be tested across launches.
     static func uiTesting(seedSampleMeals: Bool) throws -> AppDependencies {
         let base = try inMemory(defaultsSuiteName: "com.kushagrasinha.Bite.uiTesting")
         base.preferences.reduceBiteAnimations = true
         let mealStore = base.mealStore
         let samples = seedSampleMeals ? Meal.previewSamples(now: .now) : []
+        let draftFolder = URL.temporaryDirectory.appending(path: "Bite-UITesting-Drafts", directoryHint: .isDirectory)
+        if !LaunchArgument.isPresent(LaunchArgument.restoreDraft) {
+            try? FileManager.default.removeItem(at: draftFolder)
+        }
         return AppDependencies(
             mealStore: mealStore,
             savedMealStore: base.savedMealStore,
             photoStore: base.photoStore,
-            draftStore: base.draftStore,
-            mealAnalyzer: base.mealAnalyzer,
+            draftStore: FileDraftStore(folder: draftFolder),
+            mealAnalyzer: uiTestingAnalyzer(mealStore: mealStore),
             speechTranscriber: base.speechTranscriber,
             cameraFactory: testCamera(
                 barcode: LaunchArgument.value(after: LaunchArgument.fakeBarcode).flatMap { Barcode($0) },
@@ -110,6 +118,23 @@ struct AppDependencies {
             CameraFactory { FakeCamera(access: accessDenied ? .denied : .authorized, barcode: barcode) }
         #else
             CameraFactory { CameraController() }
+        #endif
+    }
+
+    /// Fixed product and label answers in Debug builds, or a failure named by
+    /// ``LaunchArgument/analysisFailure``; the live analyzer otherwise.
+    private static func uiTestingAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+        #if DEBUG
+            if let error = UITestingServices.analysisFailure() {
+                return UITestingServices.FailingAnalyzer(error: error)
+            }
+            return LiveMealAnalyzer(
+                mealStore: mealStore,
+                productLookup: UITestingServices.ProductLookup(),
+                labelReader: UITestingServices.LabelReader()
+            )
+        #else
+            return makeAnalyzer(mealStore: mealStore)
         #endif
     }
 

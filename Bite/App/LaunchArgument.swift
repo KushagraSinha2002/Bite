@@ -11,6 +11,12 @@ enum LaunchArgument {
     static let fakeBarcode = "-fake-barcode"
     /// With ``uiTesting``: the fake camera behaves as if access was denied.
     static let cameraDenied = "-camera-denied"
+    /// With ``uiTesting``: every analysis fails with the `AnalysisError` case named by the
+    /// next argument, such as `imageUnreadable`.
+    static let analysisFailure = "-analysis-failure"
+    /// With ``uiTesting``: keep the recovery draft from the previous launch instead of
+    /// starting clean, to test unsaved-meal recovery.
+    static let restoreDraft = "-restore-draft"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {

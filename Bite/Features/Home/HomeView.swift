@@ -85,11 +85,12 @@ private struct HomeFeed: View {
 
             if !model.today.meals.isEmpty {
                 Section {
-                    ForEach(model.today.meals.reversed()) { meal in
+                    ForEach(Array(model.today.meals.reversed().enumerated()), id: \.element.id) { index, meal in
                         NavigationLink(value: Route.meal(meal.id)) {
                             MealRow(meal: meal)
                         }
                         .mealRowActions(for: meal) { pendingDeletion = meal }
+                        .accessibilityIdentifier("today-meal-\(index)")
                     }
                     .listRowBackground(Rectangle().fill(.biteSurface))
                 } header: {
@@ -213,6 +214,7 @@ private struct RecoveryBanner: View {
             }
         }
         .biteCard()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recovery-banner")
     }
 

@@ -75,6 +75,8 @@ private struct CaptureContent: View {
             }
             await camera.start()
         }
+        .onAppear { FlowSignpost.end(.captureOpen) }
+        .onChange(of: model.mode) { FlowSignpost.end(.modeSwitch) }
         .onDisappear {
             model.cancelAnalysis()
             loader.cancel()
@@ -106,6 +108,7 @@ private struct CaptureContent: View {
         .safeAreaInset(edge: .bottom) {
             if model.phase == .capturing, loader.progress == nil, !model.isTypingDescription {
                 CaptureModeBar(selection: model.mode) { mode in
+                    FlowSignpost.begin(.modeSwitch)
                     withAnimation(.snappy(duration: 0.2)) { model.select(mode) }
                 }
             }

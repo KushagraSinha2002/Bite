@@ -59,6 +59,9 @@ final class AppRouter {
 
     /// Presents `sheet`, replacing any sheet already shown.
     func present(_ sheet: AppSheet) {
+        if case .capture = sheet {
+            FlowSignpost.begin(.captureOpen)
+        }
         self.sheet = sheet
     }
 

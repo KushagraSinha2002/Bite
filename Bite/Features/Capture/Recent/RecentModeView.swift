@@ -242,6 +242,11 @@ private struct SavedMealRow: View {
         CaptureView(initialMode: .recent)
     }
 
+    #Preview("Recent, dark", traits: .seededDependencies) {
+        CaptureView(initialMode: .recent)
+            .preferredColorScheme(.dark)
+    }
+
     #Preview("Recent, AX5", traits: .seededDependencies) {
         CaptureView(initialMode: .recent)
             .dynamicTypeSize(.accessibility5)
