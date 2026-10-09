@@ -37,6 +37,20 @@
         "identifier" : "B17E000000000000000000E2",
         "name" : "BiteUITests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:BiteKit",
+        "identifier" : "BiteDomainTests",
+        "name" : "BiteDomainTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:BiteKit",
+        "identifier" : "BitePersistenceTests",
+        "name" : "BitePersistenceTests"
+      }
     }
   ],
   "version" : 1
