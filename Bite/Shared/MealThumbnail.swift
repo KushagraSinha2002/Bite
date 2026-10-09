@@ -8,6 +8,8 @@ import UIKit
 struct MealThumbnail: View {
     let photo: MealPhoto?
     let category: MealCategory
+    /// A photo not yet saved, shown instead of `photo` while a meal is being confirmed.
+    var draftPhoto: DraftPhoto?
 
     @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 48
     @Environment(\.photoStore) private var photoStore
@@ -29,15 +31,22 @@ struct MealThumbnail: View {
         .frame(width: min(size, 80), height: min(size, 80))
         .clipShape(BiteRadius.shape(BiteRadius.small))
         .accessibilityHidden(true)
-        .task(id: photo?.id) {
+        .task(id: draftPhoto?.id ?? photo?.id) {
             image = nil
-            guard let photo, let url = try? await photoStore.thumbnailURL(for: photo) else { return }
-            image = await Self.decode(url)
+            if let draftPhoto {
+                image = await Self.decode(draftPhoto.data)
+            } else if let photo, let url = try? await photoStore.thumbnailURL(for: photo) {
+                image = await Self.decode(url)
+            }
         }
     }
 
     @concurrent private static func decode(_ url: URL) async -> UIImage? {
         await UIImage(contentsOfFile: url.path(percentEncoded: false))?.byPreparingForDisplay()
+    }
+
+    @concurrent private static func decode(_ data: Data) async -> UIImage? {
+        await UIImage(data: data)?.byPreparingThumbnail(ofSize: CGSize(width: 240, height: 240))
     }
 }
 

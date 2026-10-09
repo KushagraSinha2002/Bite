@@ -21,6 +21,7 @@ public struct NumberUnit {
 /// means "no value", which is different from zero.
 public struct NumberField: View {
     private let label: Text
+    private let prompt: Text?
     @Binding private var value: Double?
     private let unit: NumberUnit
     private let range: ClosedRange<Double>
@@ -33,18 +34,21 @@ public struct NumberField: View {
     /// Creates a field.
     /// - Parameters:
     ///   - label: What the number is, read by VoiceOver and shown as the placeholder.
+    ///   - prompt: A placeholder to show instead of `label`, for fields labelled beside them.
     ///   - value: The number, or `nil` for no value.
     ///   - unit: The unit shown after the number and spoken with it.
     ///   - range: Allowed values; input outside is clamped.
     ///   - fractionDigits: The most decimal places kept.
     public init(
         _ label: Text,
+        prompt: Text? = nil,
         value: Binding<Double?>,
         unit: NumberUnit,
         range: ClosedRange<Double>,
         fractionDigits: Int = 1
     ) {
         self.label = label
+        self.prompt = prompt
         self._value = value
         self.unit = unit
         self.range = range
@@ -54,7 +58,7 @@ public struct NumberField: View {
     /// The field's view hierarchy.
     public var body: some View {
         HStack(spacing: BiteSpacing.xxSmall) {
-            TextField(text: $text, prompt: label) {
+            TextField(text: $text, prompt: prompt ?? label) {
                 label
             }
             .keyboardType(fractionDigits > 0 ? .decimalPad : .numberPad)
@@ -66,6 +70,7 @@ public struct NumberField: View {
 
             unit.symbol
                 .foregroundStyle(.biteTextSecondary)
+                .fixedSize()
                 .accessibilityHidden(true)
         }
         .font(.biteBody)
