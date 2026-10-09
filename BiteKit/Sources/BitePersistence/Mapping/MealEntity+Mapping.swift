@@ -115,10 +115,10 @@ extension MealItemEntity {
         portionAmount = item.portion.amount
         portionUnitRaw = item.portion.unit.rawValue
         portionLabel = item.portion.label
-        calories = item.nutrition.calories
-        protein = item.nutrition.protein
-        carbohydrates = item.nutrition.carbohydrates
-        fat = item.nutrition.fat
+        calories = item.nutrition?.calories ?? 0
+        protein = item.nutrition?.protein ?? 0
+        carbohydrates = item.nutrition?.carbohydrates ?? 0
+        fat = item.nutrition?.fat ?? 0
         estimatedCalories = item.estimatedNutrition?.calories
         estimatedProtein = item.estimatedNutrition?.protein
         estimatedCarbohydrates = item.estimatedNutrition?.carbohydrates

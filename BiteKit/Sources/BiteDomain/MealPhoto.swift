@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Only the file name is stored. The full location is resolved by a ``PhotoStoring``
 /// implementation, because container paths change on reinstall and restore.
-public struct MealPhoto: Identifiable, Hashable, Sendable {
+public struct MealPhoto: Identifiable, Hashable, Sendable, Codable {
     /// Stable identity; also the base of the file name.
     public let id: UUID
     /// The meal this photo belongs to.

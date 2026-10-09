@@ -4,7 +4,7 @@ import Foundation
 ///
 /// This is a value type. Features edit a copy and hand it to a ``MealStoring``
 /// implementation, which persists it and bumps ``revision``.
-public struct Meal: Identifiable, Hashable, Sendable {
+public struct Meal: Identifiable, Hashable, Sendable, Codable {
     /// Stable identity, preserved across edits and used as HealthKit sync identifier.
     public let id: UUID
     /// When the meal was eaten.
@@ -25,7 +25,7 @@ public struct Meal: Identifiable, Hashable, Sendable {
     public var photos: [MealPhoto]
     /// How sure Bite is about the meal as a whole.
     public var overallConfidence: Confidence?
-    /// Whether this meal is written to Apple Health.
+    /// Whether this meal is written to Apple Health. Off unless the user opted in (PRD HK-1).
     public var healthSyncEnabled: Bool
     /// Increments on every saved edit; becomes `HKMetadataKeySyncVersion`.
     public var revision: Int
@@ -46,7 +46,7 @@ public struct Meal: Identifiable, Hashable, Sendable {
         items: [MealItem] = [],
         photos: [MealPhoto] = [],
         overallConfidence: Confidence? = nil,
-        healthSyncEnabled: Bool = true,
+        healthSyncEnabled: Bool = false,
         revision: Int = 0,
         createdAt: Date = .now,
         updatedAt: Date = .now
@@ -72,9 +72,18 @@ public struct Meal: Identifiable, Hashable, Sendable {
         name == nil
     }
 
-    /// The sum of all items' nutrition.
+    /// The sum of the nutrition of items that have values; items without values are skipped.
     public var totalNutrition: Nutrition {
-        items.map(\.nutrition).sum()
+        items.compactMap(\.nutrition).sum()
+    }
+
+    /// Whether ``totalNutrition`` covers every item, some of them, or none.
+    public var nutritionCompleteness: NutritionCompleteness {
+        let withValues = items.count(where: \.hasNutrition)
+        if items.isEmpty || withValues == 0 {
+            return .none
+        }
+        return withValues == items.count ? .complete : .partial
     }
 
     /// The photo that represents the meal: the primary photo, or the first one.

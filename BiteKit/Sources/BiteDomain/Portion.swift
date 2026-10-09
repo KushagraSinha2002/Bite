@@ -30,4 +30,16 @@ public struct Portion: Hashable, Sendable, Codable {
         self.unit = unit
         self.label = label
     }
+
+    /// The portion multiplied by `factor`.
+    ///
+    /// A description-only portion counts as one serving of that description, so
+    /// "one katori" scaled by 1.5 becomes 1.5 servings of "one katori".
+    public func scaled(by factor: Double) -> Portion {
+        let factor = factor.isFinite ? max(factor, 0) : 0
+        guard let amount else {
+            return factor == 1 ? self : Portion(amount: factor, unit: .serving, label: label)
+        }
+        return Portion(amount: amount * factor, unit: unit, label: label)
+    }
 }
