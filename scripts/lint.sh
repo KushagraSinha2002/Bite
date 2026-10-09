@@ -14,10 +14,10 @@ xcrun swift-format lint --strict --recursive --parallel "${sources[@]}"
 echo "Import boundaries"
 failed=0
 
-# Only the composition root may import BitePersistence (ADR-005).
-violations=$(grep -rln --include='*.swift' '^import BitePersistence' Bite | grep -v '^Bite/App/' || true)
+# Only the composition root may import BitePersistence or BiteServices (ADR-005).
+violations=$(grep -rln --include='*.swift' -E '^import (BitePersistence|BiteServices)$' Bite | grep -v '^Bite/App/' || true)
 if [[ -n "$violations" ]]; then
-    echo "error: BitePersistence imported outside Bite/App/:"
+    echo "error: BitePersistence or BiteServices imported outside Bite/App/:"
     echo "$violations"
     failed=1
 fi
@@ -35,6 +35,16 @@ if [[ -d BiteKit/Sources/BiteDomain ]]; then
     violations=$(grep -rhn --include='*.swift' '^import ' BiteKit/Sources/BiteDomain | grep -v 'import Foundation$' || true)
     if [[ -n "$violations" ]]; then
         echo "error: BiteDomain must import only Foundation:"
+        echo "$violations"
+        failed=1
+    fi
+fi
+
+# BiteServices builds on the domain only, never on storage or UI.
+if [[ -d BiteKit/Sources/BiteServices ]]; then
+    violations=$(grep -rln --include='*.swift' -E '^import (BitePersistence|BiteDesignSystem|SwiftData|SwiftUI|UIKit)$' BiteKit/Sources/BiteServices || true)
+    if [[ -n "$violations" ]]; then
+        echo "error: BiteServices must import only BiteDomain and Apple service frameworks:"
         echo "$violations"
         failed=1
     fi

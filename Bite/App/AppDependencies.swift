@@ -1,5 +1,6 @@
 import BiteDomain
 import BitePersistence
+import BiteServices
 import Foundation
 import OSLog
 
@@ -12,6 +13,8 @@ struct AppDependencies {
     let savedMealStore: any SavedMealStoring
     let photoStore: any PhotoStoring
     let draftStore: any DraftStoring
+    let mealAnalyzer: any MealAnalyzing
+    let speechTranscriber: any SpeechTranscribing
     let preferences: AppPreferences
     /// Work to run once after launch, such as the photo orphan sweep.
     let startupMaintenance: @Sendable () async -> Void
@@ -26,6 +29,8 @@ struct AppDependencies {
             savedMealStore: mealStore,
             photoStore: photoStore,
             draftStore: FileDraftStore(),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            speechTranscriber: OnDeviceSpeechTranscriber(),
             preferences: AppPreferences(defaults: .standard),
             startupMaintenance: {
                 do {
@@ -54,6 +59,8 @@ struct AppDependencies {
             savedMealStore: mealStore,
             photoStore: photoStore,
             draftStore: FileDraftStore(folder: folder.appending(path: "Drafts", directoryHint: .isDirectory)),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            speechTranscriber: OnDeviceSpeechTranscriber(),
             preferences: AppPreferences(defaults: defaults),
             startupMaintenance: {}
         )
@@ -71,12 +78,29 @@ struct AppDependencies {
             savedMealStore: base.savedMealStore,
             photoStore: base.photoStore,
             draftStore: base.draftStore,
+            mealAnalyzer: base.mealAnalyzer,
+            speechTranscriber: base.speechTranscriber,
             preferences: base.preferences,
             startupMaintenance: {
                 for meal in samples {
                     _ = try? await mealStore.save(meal)
                 }
             }
+        )
+    }
+
+    /// The contact Open Food Facts asks every app to send in its User-Agent (ADR-007).
+    private static let openFoodFactsContact = "kushagrasinha2002@gmail.com"
+
+    private static func makeAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let productLookup = OpenFoodFactsClient(
+            configuration: OpenFoodFactsClient.Configuration(appVersion: version, contact: openFoodFactsContact)
+        )
+        return LiveMealAnalyzer(
+            mealStore: mealStore,
+            productLookup: productLookup,
+            labelReader: VisionNutritionLabelReader()
         )
     }
 

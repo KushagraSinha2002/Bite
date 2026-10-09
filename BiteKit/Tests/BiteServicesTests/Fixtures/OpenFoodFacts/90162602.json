@@ -1,0 +1,52 @@
+{
+  "code": "90162602",
+  "errors": [],
+  "product": {
+    "brands": "Red Bull",
+    "nutriments": {
+      "carbohydrates": 11,
+      "carbohydrates_100g": 11,
+      "carbohydrates_serving": 27.5,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 11,
+      "energy": 194,
+      "energy-kcal": 463,
+      "energy-kcal_100g": 463,
+      "energy-kcal_serving": 1160,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 463,
+      "energy-kj": 194,
+      "energy-kj_100g": 194,
+      "energy-kj_serving": 485,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 194,
+      "energy_100g": 194,
+      "energy_serving": 485,
+      "energy_unit": "kJ",
+      "energy_value": 194,
+      "fat": 0,
+      "fat_100g": 0,
+      "fat_serving": 0,
+      "fat_unit": "g",
+      "fat_value": 0,
+      "proteins": 0,
+      "proteins_100g": 0,
+      "proteins_serving": 0,
+      "proteins_unit": "g",
+      "proteins_value": 0
+    },
+    "nutrition_data": "on",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "Red Bull Energy Drink",
+    "serving_quantity": 250,
+    "serving_quantity_unit": "ml",
+    "serving_size": "250 ml"
+  },
+  "result": {
+    "id": "product_found",
+    "lc_name": "Product found",
+    "name": "Product found"
+  },
+  "status": "success",
+  "warnings": []
+}

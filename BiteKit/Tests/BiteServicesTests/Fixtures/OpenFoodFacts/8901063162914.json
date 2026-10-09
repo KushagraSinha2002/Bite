@@ -1,0 +1,53 @@
+{
+  "code": "8901063162914",
+  "errors": [],
+  "product": {
+    "brands": "Britannia",
+    "nutriments": {
+      "carbohydrates": 79.5,
+      "carbohydrates_100g": 79.5,
+      "carbohydrates_serving": 11.9,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 79.5,
+      "energy": 1863,
+      "energy-kcal": 445,
+      "energy-kcal_100g": 445,
+      "energy-kcal_serving": 66.8,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 445,
+      "energy-kj": 1863,
+      "energy-kj_100g": 1863,
+      "energy-kj_serving": 279,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 1863,
+      "energy_100g": 1863,
+      "energy_serving": 279,
+      "energy_unit": "kJ",
+      "energy_value": 1863,
+      "fat": 10.6,
+      "fat_100g": 10.6,
+      "fat_serving": 1.59,
+      "fat_unit": "g",
+      "fat_value": 10.6,
+      "proteins": 7.9,
+      "proteins_100g": 7.9,
+      "proteins_serving": 1.19,
+      "proteins_unit": "g",
+      "proteins_value": 7.9
+    },
+    "nutrition_data": "on",
+    "nutrition_data_per": "100g",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "Marie Gold Biscuit",
+    "serving_quantity": 15,
+    "serving_quantity_unit": "g",
+    "serving_size": "15 g"
+  },
+  "result": {
+    "id": "product_found",
+    "lc_name": "Product found",
+    "name": "Product found"
+  },
+  "status": "success",
+  "warnings": []
+}

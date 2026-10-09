@@ -1,0 +1,52 @@
+{
+  "code": "8906010500764",
+  "errors": [],
+  "product": {
+    "brands": "Balaji",
+    "nutriments": {
+      "carbohydrates": 63.3,
+      "carbohydrates_100g": 63.3,
+      "carbohydrates_serving": 19,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 63.3,
+      "energy": 2152,
+      "energy-kcal": 514,
+      "energy-kcal_100g": 514,
+      "energy-kcal_serving": 154,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 514,
+      "energy-kj": 2152,
+      "energy-kj_100g": 2152,
+      "energy-kj_serving": 646,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 2152,
+      "energy_100g": 2152,
+      "energy_serving": 646,
+      "energy_unit": "kJ",
+      "energy_value": 2152,
+      "fat": 25,
+      "fat_100g": 25,
+      "fat_serving": 7.5,
+      "fat_unit": "g",
+      "fat_value": 25,
+      "proteins": 7,
+      "proteins_100g": 7,
+      "proteins_serving": 2.1,
+      "proteins_unit": "g",
+      "proteins_value": 7
+    },
+    "nutrition_data": "on",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "balaji wafers chataka pataka",
+    "serving_quantity": 30,
+    "serving_quantity_unit": "g",
+    "serving_size": "30 g"
+  },
+  "result": {
+    "id": "product_found",
+    "lc_name": "Product found",
+    "name": "Product found"
+  },
+  "status": "success",
+  "warnings": []
+}
