@@ -22,6 +22,14 @@ if [[ -n "$violations" ]]; then
     failed=1
 fi
 
+# Test builders and fakes never ship in the app.
+violations=$(grep -rln --include='*.swift' '^import BiteTestSupport' Bite || true)
+if [[ -n "$violations" ]]; then
+    echo "error: BiteTestSupport imported by the app target:"
+    echo "$violations"
+    failed=1
+fi
+
 # BiteDomain imports only Foundation.
 if [[ -d BiteKit/Sources/BiteDomain ]]; then
     violations=$(grep -rhn --include='*.swift' '^import ' BiteKit/Sources/BiteDomain | grep -v 'import Foundation$' || true)

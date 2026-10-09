@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "BiteDomain", targets: ["BiteDomain"]),
         .library(name: "BitePersistence", targets: ["BitePersistence"]),
         .library(name: "BiteDesignSystem", targets: ["BiteDesignSystem"]),
+        .library(name: "BiteTestSupport", targets: ["BiteTestSupport"]),
     ],
     targets: [
         .target(
@@ -26,17 +27,22 @@ let package = Package(
             swiftSettings: sharedSwiftSettings
         ),
         .target(
+            name: "BiteTestSupport",
+            dependencies: ["BiteDomain"],
+            swiftSettings: sharedSwiftSettings
+        ),
+        .target(
             name: "BiteDesignSystem",
             swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
             name: "BiteDomainTests",
-            dependencies: ["BiteDomain"],
+            dependencies: ["BiteDomain", "BiteTestSupport"],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(
             name: "BitePersistenceTests",
-            dependencies: ["BitePersistence", "BiteDomain"],
+            dependencies: ["BitePersistence", "BiteDomain", "BiteTestSupport"],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(
