@@ -131,6 +131,17 @@ struct LiveMealAnalyzerTests {
         await #expect(throws: error) { try await analyzer(lookup: lookup).analyze(.barcode(barcode)) }
     }
 
+    @Test func productWithoutValuesAsksForTheLabel() async throws {
+        let barcode = try #require(barcode)
+        let product = ProductRecord(
+            barcode: barcode, name: "Parle-G", facts: NutritionFacts(missingFields: Set(Nutrition.Field.allCases)))
+        let lookup = FakeProductLookup(results: [barcode: .success(product)])
+
+        await #expect(throws: AnalysisError.productHasNoValues) {
+            try await analyzer(lookup: lookup).analyze(.barcode(barcode))
+        }
+    }
+
     @Test func labelGivesOneUnnamedItemWithLabelValues() async throws {
         let facts = NutritionFacts(
             per100: Nutrition(calories: 500, protein: 7, carbohydrates: 60, fat: 25), missingFields: [])

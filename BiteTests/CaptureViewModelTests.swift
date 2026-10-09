@@ -22,9 +22,10 @@ struct CaptureViewModelTests {
         try await waitUntil { model.phase == .confirming(draft) }
     }
 
-    @Test func productNotFoundOffersTheLabelAndCarriesTheBarcode() async throws {
+    @Test(arguments: [AnalysisError.productNotFound, .productHasNoValues])
+    func unknownValuesOfferTheLabelAndCarryTheBarcode(_ error: AnalysisError) async throws {
         let barcode = try #require(barcode)
-        let model = model(FakeMealAnalyzer.failing(.productNotFound), mode: .barcode)
+        let model = model(FakeMealAnalyzer.failing(error), mode: .barcode)
 
         model.analyze(.barcode(barcode))
         try await waitUntil { if case .failed = model.phase { true } else { false } }

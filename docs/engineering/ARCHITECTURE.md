@@ -289,7 +289,7 @@ public protocol SpeechTranscribing: Sendable {
 }
 
 public enum AnalysisError: Error {
-    case noFoodDetected, imageUnreadable, labelUnreadable, productNotFound
+    case noFoodDetected, imageUnreadable, labelUnreadable, productNotFound, productHasNoValues
     case offline, serviceUnavailable, cancelled
 }
 ```
