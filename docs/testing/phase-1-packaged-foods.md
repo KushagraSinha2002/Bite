@@ -82,6 +82,44 @@ values are what's printed on the pack.
 | 19 | `19-ready-meal-per-serve-rda` | Per serving (300 g): 420 kcal · P 12.6 · C 54 · F 17.1 | ✅ | |
 | 20 | `20-masala-noodles-full` | 384 kcal · P 8.2 · C 59.4 · F 12.5 | ✅ | |
 
+## Live lookup (automated)
+
+`scripts/scan-products.sh` runs every barcode above through the app against the live Open
+Food Facts database, with the fake camera, and saves a screenshot of each result to
+`build/scan-products/`. It checks the lookup and the confirmation sheet, not reading a
+printed barcode, so the device columns above still need a real phone and real packs.
+
+**Run:** 2026-10-10, iPhone 17 simulator, iOS 27.0, 0.2.0 (main at `06632fe`).
+Values compared per default serving (per 100 × serving size), ±2%.
+
+| # | Product | Shown | Result |
+|---|---|---|---|
+| 1 | Parle-G | 15 g: 67 kcal · P 1 · C 11.8 · F 1.8 | ✅ |
+| 2 | Parle G (implausible) | 100 g: 3 kcal + "These numbers don't add up" | ✅ warning shown |
+| 3 | Britannia Bourbon | 10 g: 49 kcal · P 0.5 · C 7.3 · F 2 | ✅ |
+| 4 | Balaji chataka pataka | 30 g: 154 kcal · P 2.1 · C 19 · F 7.5 | ✅ |
+| 5 | Good Day Cashew | 15 g: 77 kcal · P 1 · C 10.1 · F 3.6 | ✅ |
+| 6 | Maggi | 70 g: 269 kcal · P 5.7 · C 41.6 · F 8.8 | ✅ |
+| 7 | Marie Gold | 15 g: 67 kcal · P 1.2 · C 11.9 · F 1.6 | ✅ |
+| 8 | Thums Up | 200 mL: 78 kcal · C 19.4 | ✅ |
+| 9 | Kurkure | 20 g: 111 kcal · P 1.2 · C 11.5 · F 6.7 | ✅ |
+| 10 | Amul Butter | 100 g: 714 kcal · F 78.6 | ✅ (database serving is 100 g) |
+| 11 | Amul Masti Buttermilk | 200 mL: 57 kcal · P 3 · C 3.6 · F 3 | ✅ |
+| 12 | Kissan Ketchup | 15 g: 20 kcal · P 0.2 · C 4.6 · F 0.1 | ✅ |
+| 13 | Krackjack | 100 g: 489 kcal · P 6.8 · C 70.5 · F 19.9 | ✅ |
+| 14 | Balaji Potato Wafers (implausible) | 100 g: 132 kcal + "These numbers don't add up" | ✅ warning shown |
+| 15 | Ching's Schezwan Chutney | 1 tsp, 20 g: 22 kcal · P 0 · C 4 · F 0.4 | ✅ (was 35 kcal: the database gives 177 kcal and 454 kJ per 100 g; the serving now follows the per-100 g choice) |
+| 16 | Nutella | 33 g: 178 kcal · P 2.1 · C 19 · F 10.2 | ✅ |
+| 17 | Coca-Cola | 330 mL: 140 kcal · C 35 | ✅ |
+| 18 | Oreo | 16.7 g: 81 kcal · P 0.9 · C 12 · F 3.3 | ✅ |
+| 19 | Quaker Oats | 40 g: 150 kcal · P 4.4 · C 24 · F 3.2 | ✅ |
+| 20 | Red Bull | 250 mL: 116 kcal · C 27.5 | ✅ |
+| 21 | Perrier (no values) | "I know this product, but not its nutrition values" + Scan the Label, Enter Values | ✅ |
+| 22 | Unknown barcode | "I don't know this product yet" + Scan the Label, Enter Values | ✅ |
+
+**Live lookup:** 22 / 22 correct after the fixes in `test/live-barcode-scan` (first run: 21 / 22,
+with #15's calories wrong, "1 serving (1 portion (70 g))" on #6, #17 and #19, and "ml" next to "mL").
+
 ## Results
 
 - Barcode on device: __ / 21 products correct (plus the unknown barcode behaves as expected)

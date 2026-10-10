@@ -31,6 +31,15 @@ struct NutritionTextTests {
         #expect(
             NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: "0.25 × 1.5 × 2 × 20 g"), locale: locale)
                 == "1 serving (20 g)")
+        #expect(
+            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: "1 portion (70 g)"), locale: locale)
+                == "1 serving (70 g)")
+        #expect(
+            NutritionFormat.portion(Portion(amount: 1, unit: .serving, label: "1 tsp (20 g)"), locale: locale)
+                == "1 serving (1 tsp, 20 g)")
+        #expect(
+            NutritionFormat.portion(Portion(amount: 2, unit: .serving, label: "1 piece (70g)"), locale: locale)
+                == "2 servings (1 piece, 70 g each)")
         #expect(NutritionFormat.portion(Portion(label: "about a bowl"), locale: locale) == "about a bowl")
         #expect(NutritionFormat.portion(Portion(amount: 150, unit: .gram), locale: locale) == "150 g")
         #expect(NutritionFormat.portion(Portion(amount: 200, unit: .milliliter), locale: locale) == "200 mL")
@@ -40,10 +49,20 @@ struct NutritionTextTests {
 
     @Test func packLabelsGetASpaceBeforeTheUnit() {
         #expect(NutritionFormat.portionLabel("20g") == "20 g")
-        #expect(NutritionFormat.portionLabel("2 × 18.8G") == "2 × 18.8 G")
-        #expect(NutritionFormat.portionLabel("200ml bottle") == "200 ml bottle")
+        #expect(NutritionFormat.portionLabel("2 × 18.8G") == "2 × 18.8 g")
+        #expect(NutritionFormat.portionLabel("200ml bottle") == "200 mL bottle")
+        #expect(NutritionFormat.portionLabel("200 ML") == "200 mL")
+        #expect(NutritionFormat.portionLabel("1.5 l") == "1.5 L")
         #expect(NutritionFormat.portionLabel("1 piece (70 g)") == "1 piece (70 g)")
         #expect(NutritionFormat.portionLabel("5gms") == "5gms")
+    }
+
+    @Test func genericServingLabelsReduceToTheirSize() {
+        #expect(NutritionFormat.portionLabel("1 portion (70 g)") == "70 g")
+        #expect(NutritionFormat.portionLabel("1 Portion (330 ml)") == "330 mL")
+        #expect(NutritionFormat.portionLabel("Per serve (18.8 g)") == "18.8 g")
+        #expect(NutritionFormat.portionLabel("1 serving (40g)") == "40 g")
+        #expect(NutritionFormat.portionLabel("1 tsp (20 g)") == "1 tsp (20 g)")
     }
 
     @Test func portionWheelOffersStepsAndKeepsAnOddAmount() {
