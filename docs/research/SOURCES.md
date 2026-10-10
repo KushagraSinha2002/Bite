@@ -4,8 +4,12 @@ All accessed 2026-10-09 unless a publication date is given. Re-verify before rel
 
 ## Apple platform
 
-- [Core ML](https://developer.apple.com/machine-learning/core-ml/)
+- [Core ML](https://developer.apple.com/machine-learning/core-ml/) (superseded for Bite by Core AI, [ADR-009](../decisions/ADR-009-recognition-stack.md))
 - [Classifying images with Vision and Core ML](https://developer.apple.com/documentation/coreml/classifying-images-with-vision-and-core-ml)
+- [Core AI](https://developer.apple.com/documentation/coreai) and [Meet Core AI, WWDC26](https://developer.apple.com/videos/play/wwdc2026/324/) (accessed 2026-10-10)
+- [Private Cloud Compute with Foundation Models, WWDC26](https://developer.apple.com/videos/play/wwdc2026/319/) (accessed 2026-10-10)
+- [Evaluations: evaluating language model responses](https://developer.apple.com/documentation/evaluations/evaluating-language-model-responses) (accessed 2026-10-10)
+- [apple/coreai-models: CLIP export recipe](https://github.com/apple/coreai-models/tree/main/models/clip) and [coreai-torch quickstart](https://apple.github.io/coreai-torch/main/getting-started/quickstart.html) (accessed 2026-10-10)
 - [Vision foreground instance masks](https://developer.apple.com/documentation/vision/generateforegroundinstancemaskrequest)
 - [ARKit scene depth](https://developer.apple.com/documentation/arkit/arframe/scenedepth)
 - [VisionKit data scanning](https://developer.apple.com/documentation/visionkit/scanning-data-with-the-camera)
@@ -71,5 +75,12 @@ All accessed 2026-10-09 unless a publication date is given. Re-verify before rel
 
 ## Nutrition data candidates
 
-- [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/)
+- [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/) and [downloads](https://fdc.nal.usda.gov/download-datasets/) (public domain; the food catalog's source, [ADR-010](../decisions/ADR-010-nutrition-source.md))
+- [Indian Nutrient Databank (INDB)](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (no licence; permission requested)
+- [ICMR-National Institute of Nutrition](https://www.nin.res.in) (IFCT 2017; permission requested)
 - [Open Food Facts](https://world.openfoodfacts.org/data)
+
+## Recognition models
+
+- [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32) (MIT; zero-shot food classification on Core AI)
+- [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) (calorie error from RGB versus RGB-D; research reference only)

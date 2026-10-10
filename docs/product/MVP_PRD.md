@@ -43,7 +43,7 @@ Let a user capture or describe a meal and confirm an honest calorie and macro es
 
 ### Out of scope (post-MVP)
 
-Bite accounts and authentication, multi-device sync, data recovery, cloud AI, StoreKit, micronutrients, targets and goals, weight tracking (beyond an optional field), Siri and App Intents, Apple Watch, iPad and Mac, restaurant menus, receipts, CSV/JSON export, sound effects.
+Bite accounts and authentication, multi-device sync, data recovery, third-party cloud AI (Apple's Private Cloud Compute is an opt-in fallback, [ADR-009](../decisions/ADR-009-recognition-stack.md)), StoreKit, micronutrients, targets and goals, weight tracking (beyond an optional field), Siri and App Intents, Apple Watch, iPad and Mac, restaurant menus, receipts, CSV/JSON export, sound effects.
 
 ## 5. Devices
 
@@ -108,6 +108,8 @@ Capture → barcode or label → values taken directly from the label/database �
 | CAP-8 | Capture modes switch without leaving the capture screen. | Mode switch under 300 ms; no state lost. |
 
 > **Phase 1 note (CAP-3):** until on-device intelligence arrives in Phase 2, text entry is split into items by a deterministic parser ("2 dosa with sambar and chutney" becomes three items with quantities). Items carry no invented numbers; the user enters values or leaves them empty.
+>
+> **Phase 2 note (CAP-3):** with Apple Intelligence on, Foundation Models parses the description into items, quantities and units, and each item's values come from the food catalog. The model never produces numbers for nutrition. Without Apple Intelligence, the Phase 1 parser stays.
 
 ### 7.2 Recognition and confidence
 
@@ -122,6 +124,8 @@ Capture → barcode or label → values taken directly from the label/database �
 | REC-7 | Portion aids | Depth on LiDAR devices, remembered plates and cups, presets, manual adjustment. No reference object required. |
 | REC-8 | No food detected | Friendly message, e.g. "I couldn't get a clear look at the food. The image may be too dark or the meal partly covered." Actions: Retake, Choose another photo, Describe meal, Save as unknown. Never a raw error. |
 | REC-9 | Benchmark | Accuracy is measured on a weighed-meal set covering Indian, Continental, salads, and coffee before TestFlight. |
+
+> **Phase 2 note (REC-1):** recognition runs on the device with Foundation Models and Core AI ([ADR-009](../decisions/ADR-009-recognition-stack.md)). If the user turns on the Private Cloud Compute option in Settings (off by default), a low-confidence photo may get a second look from Apple's Private Cloud Compute while online. It returns food names and counts only; nutrition values always come from Bite's food catalog ([ADR-010](../decisions/ADR-010-nutrition-source.md)), and such items are marked.
 
 ### 7.3 Confirmation sheet
 

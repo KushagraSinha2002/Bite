@@ -31,7 +31,7 @@ flowchart TD
 | `BiteDesignSystem` | `MainActor` | SwiftUI | color, type, spacing, radius tokens, components |
 | `BiteDomain` | `nonisolated` | Foundation | value types, rules, service and storage protocols |
 | `BitePersistence` | `nonisolated` | `BiteDomain`, SwiftData, ImageIO | schema, meal store actor, photo store actor, draft store |
-| `BiteServices` | `nonisolated` | `BiteDomain`, Vision, Speech, AVFoundation, ImageIO | Open Food Facts client, label reader and parser, description parser, analyzers, speech, downsampler |
+| `BiteServices` | `nonisolated` | `BiteDomain`, Vision, Speech, AVFoundation, ImageIO, FoundationModels, CoreAI (device only) | Open Food Facts client, label reader and parser, description parsers, food catalog, recognizers, analyzers, benchmark scoring, speech, downsampler |
 | `BiteTestSupport` | `nonisolated` | `BiteDomain` | builders and in-memory fakes for tests |
 
 Only `Bite/App/` imports `BitePersistence` or `BiteServices`; features depend on `BiteDomain` protocols. `scripts/lint.sh` enforces this.
@@ -76,7 +76,7 @@ flowchart TD
     Domain --> ServiceProtocols[Service_protocols]
     ServiceProtocols --> Implementations
     subgraph Implementations [Service implementations]
-        Recognition[FoodRecognition_CoreML_Vision]
+        Recognition[FoodRecognition_FoundationModels_CoreAI_Vision]
         Scanner[Barcode_AVFoundation_and_Label_Vision]
         Speech[Speech_on_device]
         Nutrition[NutritionLookup]
@@ -239,6 +239,35 @@ sequenceDiagram
     Capture->>Capture: state = confirming(draft)
 ```
 
+### Phase 2: recognition
+
+[ADR-009](../decisions/ADR-009-recognition-stack.md) replaces the photo and text stubs; barcode, label and recent-meal routes are unchanged.
+
+| Input | Phase 2 stage | Result |
+|---|---|---|
+| Photo, Apple Intelligence on | `RecognitionPhotoAnalyzer` with `FoundationModelsPlateReader`, fused with `CLIPFoodClassifier` regions when the CLIP model is installed | catalog items with natural portions, catalog values and calibrated confidence |
+| Photo, Apple Intelligence off | `RecognitionPhotoAnalyzer` with `ClassifierPhotoRecognizer` (CLIP), or the Phase 1 stub without the model | the same, typical servings only |
+| Photo, low confidence, Private Cloud Compute opted in and online | a second look with `PrivateCloudComputeLanguageModel` | names and counts only; values still from the catalog |
+| Text or voice | Foundation Models parser, else `MealDescriptionParser` | items with quantities, resolved against the catalog |
+
+```mermaid
+flowchart LR
+    Photo[Photo_plus_LiDAR_depth] --> Reader[FoundationModelsPlateReader_names_counts_containers]
+    Photo --> Regions[RegionFinder_Vision_foreground_masks]
+    Regions --> Clip[CLIPFoodClassifier_on_CoreAI]
+    Reader --> Fuse[FusedPhotoRecognizer]
+    Clip --> Fuse
+    Fuse --> Portion[PortionEstimator_depth_count_container_typical]
+    Portion --> Catalog[FoodCatalog_values]
+    Catalog --> Calibrate[ConfidenceCalibrator_Platt]
+    Calibrate --> Draft[MealDraft]
+```
+
+- Recognizers return `RecognizedFood`: a catalog `Food`, servings, where the portion came from, and an uncalibrated identity score. `ConfidenceCalibrator` maps scores to `Confidence` per recognizer; overall confidence is the calorie-weighted item confidence.
+- `FoodCatalog` ([ADR-010](../decisions/ADR-010-nutrition-source.md)) is the only source of values. Models choose from its dish names through a guided-generation schema, so they can't invent foods or numbers.
+- Core AI exists only in the device SDK, so `CLIPFoodClassifier` is compiled under `#if canImport(CoreAI)`. The other types build everywhere.
+- The benchmark (`RecognitionVariant`, `BenchmarkRow.measure`, `BenchmarkReport`) runs the same recognizers in the `BiteEvaluations` test target on a simulator, and from the Debug benchmark screen on a device.
+
 ## 6. Key service protocols
 
 All live in `BiteDomain`. Storage (Phase 0, extended in Phase 1):
@@ -293,6 +322,20 @@ public enum AnalysisError: Error {
     case offline, serviceUnavailable, cancelled
 }
 ```
+
+Recognition (Phase 2). These live in `BiteServices`, behind `MealAnalyzing`, because only the composition root uses them:
+
+```swift
+public protocol PhotoRecognizing: Sendable {
+    func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood]
+}
+
+public protocol FoodImageClassifying: Sendable {
+    func probabilities(for image: CGImage) async throws -> [(food: Food, probability: Double)]
+}
+```
+
+The Debug benchmark screen uses `BenchmarkStoring` and `BenchmarkRunning` from `BiteDomain`, so it stays out of `BiteServices` like every other feature.
 
 Drafts for later phases:
 

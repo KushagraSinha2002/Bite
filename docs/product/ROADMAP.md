@@ -88,11 +88,12 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
 **Deliverables**
 
 - **Spike first (can begin during Phase 0):**
-  - Build the weighed-meal benchmark: at least 150 photographed meals across Indian, Continental, salads, and coffee, with weights and reference nutrition.
-  - Evaluate candidate open food models (accuracy, size, latency after Core ML conversion) and Foundation Models image input where available.
+  - Build the weighed-meal benchmark: a 40-meal pilot, then at least 150 photographed meals across Indian, Continental, salads, and coffee, with weights and reference nutrition ([protocol](../testing/phase-2-benchmark-protocol.md)).
+  - Compare recognizers on the pilot with the Evaluations framework: Foundation Models vision, Foundation Models plus CLIP on Core AI, CLIP alone, and Private Cloud Compute as an upper bound (accuracy, size, latency on the iPhone 15 Pro Max).
   - Choose a nutrition composition source with acceptable licensing and Indian dish coverage.
-  - Record the outcome in ADR-005.
-- Production pipeline behind `MealAnalyzing`: segmentation, classification, portion estimation (LiDAR depth where available, natural portions otherwise), deterministic nutrition lookup.
+  - Record the outcome in [ADR-009](../decisions/ADR-009-recognition-stack.md) (recognition stack, amends ADR-001) and [ADR-010](../decisions/ADR-010-nutrition-source.md) (nutrition source).
+- Production pipeline behind `MealAnalyzing`: Foundation Models vision and Core AI recognition, Vision regions, portion estimation (LiDAR depth where available, counts, containers and natural portions otherwise), deterministic lookup in the food catalog.
+- Private Cloud Compute as an opt-in second look for low-confidence photos (names and counts only, off by default).
 - Foundation Models text parsing for text and voice descriptions (never generates nutrition numbers).
 - Confidence model: per-item identity and portion confidence, overall confidence.
 - Segmentation overlay tinted by confidence; Bite's "least certain about..." summary.
