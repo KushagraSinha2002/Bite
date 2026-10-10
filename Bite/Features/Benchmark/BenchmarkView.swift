@@ -44,6 +44,16 @@
                             }
                         }
                         .accessibilityIdentifier("benchmark-new")
+                        NavigationLink {
+                            BenchmarkRunView()
+                        } label: {
+                            Label {
+                                Text(verbatim: "Run a recognizer")
+                            } icon: {
+                                Image(systemName: "gauge.with.dots.needle.67percent")
+                            }
+                        }
+                        .disabled(meals.isEmpty)
                     }
 
                     Section {

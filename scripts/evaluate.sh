@@ -1,6 +1,9 @@
 #!/bin/zsh
 # Runs the Phase 2 recognition benchmark (BiteEvaluations) on an iOS simulator.
 # Usage: BITE_BENCHMARK_DIR=~/BiteBenchmark [BITE_VARIANT=stub] [BITE_ANGLE=top] scripts/evaluate.sh ["iPhone 17"]
+# Variants: stub, v1-fm-vision. Run the others from the Debug benchmark screen on a device:
+# v2-fm-clip and v3-clip need Core AI, which the simulator lacks, and pcc needs the app's
+# Private Cloud Compute entitlement.
 # Results: $BITE_BENCHMARK_DIR/results/<variant>-<angle>-<time>/ (report.md, rows.json, Evaluations JSON).
 # Full log: build/evaluate.log. Latency on a simulator is not the exit-gate number; use a device.
 set -uo pipefail
@@ -20,6 +23,7 @@ export TEST_RUNNER_BITE_BENCHMARK_DIR="${BITE_BENCHMARK_DIR:A}"
 export TEST_RUNNER_BITE_VARIANT="${BITE_VARIANT:-stub}"
 export TEST_RUNNER_BITE_ANGLE="${BITE_ANGLE:-top}"
 [[ -n "${BITE_EVALUATION_OUTPUT:-}" ]] && export TEST_RUNNER_BITE_EVALUATION_OUTPUT="${BITE_EVALUATION_OUTPUT:A}"
+[[ -n "${BITE_MODELS_DIR:-}" ]] && export TEST_RUNNER_BITE_MODELS_DIR="${BITE_MODELS_DIR:A}"
 
 (
     cd BiteKit

@@ -183,7 +183,14 @@ struct AppDependencies {
     }
 
     /// Benchmark meals in `Documents/Benchmark`, shared through the Files app in Debug builds.
-    static let benchmarkStore: any BenchmarkStoring = BenchmarkLibrary(
+    static let benchmarkStore: any BenchmarkStoring = benchmarkLibrary
+
+    /// Runs recognizer variants over ``benchmarkStore``'s meals; the CLIP model for V2 and V3
+    /// goes in `Documents/Benchmark/models`.
+    static let benchmarkRunner: any BenchmarkRunning = BenchmarkRunner(
+        library: benchmarkLibrary, hasPrivateCloudCompute: false)
+
+    private static let benchmarkLibrary = BenchmarkLibrary(
         root: URL.documentsDirectory.appending(path: "Benchmark", directoryHint: .isDirectory))
 
     /// Previews: in-memory store, optionally seeded with today's sample meals.

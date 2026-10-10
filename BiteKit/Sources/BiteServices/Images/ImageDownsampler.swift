@@ -17,18 +17,8 @@ public enum ImageDownsampler {
     ///
     /// Throws ``AnalysisError/imageUnreadable`` when the data isn't an image.
     public static func draftPhoto(from data: Data, role: PhotoRole = .primary) throws(AnalysisError) -> DraftPhoto {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else {
-            throw .imageUnreadable
-        }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-        ]
-        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            throw .imageUnreadable
-        }
+        let source = try imageSource(data)
+        let image = try thumbnail(of: source, maxPixelSize: maxPixelSize)
         let output = NSMutableData()
         guard
             let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil)
@@ -41,6 +31,33 @@ public enum ImageDownsampler {
             throw .imageUnreadable
         }
         return DraftPhoto(data: output as Data, capturedAt: captureDate(of: source), role: role)
+    }
+
+    /// The image in `data`, upright, with its longest edge at most `maxPixelSize`.
+    ///
+    /// Throws ``AnalysisError/imageUnreadable`` when the data isn't an image.
+    public static func cgImage(from data: Data, maxPixelSize: Int) throws(AnalysisError) -> CGImage {
+        try thumbnail(of: imageSource(data), maxPixelSize: maxPixelSize)
+    }
+
+    private static func imageSource(_ data: Data) throws(AnalysisError) -> CGImageSource {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else {
+            throw .imageUnreadable
+        }
+        return source
+    }
+
+    private static func thumbnail(of source: CGImageSource, maxPixelSize: Int) throws(AnalysisError) -> CGImage {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            throw .imageUnreadable
+        }
+        return image
     }
 
     /// When the photo was taken, from EXIF `DateTimeOriginal` and its offset, or `nil`.

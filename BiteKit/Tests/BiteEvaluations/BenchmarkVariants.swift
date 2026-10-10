@@ -7,24 +7,21 @@ enum BenchmarkVariants {
     struct UnknownVariant: Error, CustomStringConvertible {
         let name: String
         var description: String {
-            "Unknown BITE_VARIANT '\(name)'. Known: \(BenchmarkVariants.names.joined(separator: ", "))"
+            "Unknown BITE_VARIANT '\(name)'. Known: \(RecognitionVariant.allCases.map(\.rawValue).joined(separator: ", "))"
         }
     }
 
-    static let names = ["stub"]
-
-    static func analyzer(named name: String) throws -> any MealAnalyzing {
-        switch name {
-        case "stub": StubVariant()
-        default: throw UnknownVariant(name: name)
+    struct NeedsApp: Error, CustomStringConvertible {
+        let name: String
+        var description: String {
+            "\(name) needs the Private Cloud Compute entitlement, which only the app has; run it from the Debug benchmark screen"
         }
     }
-}
 
-/// Phase 1's behaviour, a floor for every other variant: keeps the photo, names nothing.
-private struct StubVariant: MealAnalyzing {
-    func analyze(_ input: MealInput) async throws(AnalysisError) -> MealDraft {
-        guard case .photo(let photo, let source) = input else { throw .noFoodDetected }
-        return try StubPhotoAnalyzer().draft(for: photo, source: source, now: .now)
+    /// The analyzer for `name`; `models` holds the exported CLIP model for V2 and V3.
+    static func analyzer(named name: String, catalog: FoodCatalog, models: URL) async throws -> any MealAnalyzing {
+        guard let variant = RecognitionVariant(rawValue: name) else { throw UnknownVariant(name: name) }
+        guard !variant.needsPrivateCloudCompute else { throw NeedsApp(name: name) }
+        return try await variant.analyzer(catalog: catalog, models: models)
     }
 }
