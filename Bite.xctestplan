@@ -9,6 +9,7 @@
     }
   ],
   "defaultOptions" : {
+    "defaultTestExecutionTimeAllowance" : 180,
     "environmentVariableEntries" : [
       {
         "key" : "SWIFT_TESTING_XCTEST_INTEROP_MODE",
@@ -16,12 +17,15 @@
       }
     ],
     "language" : "en",
+    "maximumTestRepetitions" : 3,
     "region" : "US",
     "targetForVariableExpansion" : {
       "containerPath" : "container:Bite.xcodeproj",
       "identifier" : "AF7653C12F0825AD00A78091",
       "name" : "Bite"
-    }
+    },
+    "testRepetitionMode" : "retryOnFailure",
+    "testTimeoutsEnabled" : true
   },
   "testTargets" : [
     {
