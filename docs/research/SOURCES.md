@@ -84,3 +84,8 @@ All accessed 2026-10-09 unless a publication date is given. Re-verify before rel
 
 - [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32) (MIT; zero-shot food classification on Core AI)
 - [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) (calorie error from RGB versus RGB-D; research reference only)
+
+## Confidence calibration
+
+- Platt, *Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods* (1999), and [Lin, Lin and Weng, A note on Platt's probabilistic outputs (2007)](https://www.csie.ntu.edu.tw/~cjlin/papers/plattprob.pdf) (the curve `scripts/fit_calibration.py` fits)
+- [Guo et al., On calibration of modern neural networks (2017)](https://arxiv.org/abs/1706.04599) (reliability tables and expected calibration error, as in the benchmark report)

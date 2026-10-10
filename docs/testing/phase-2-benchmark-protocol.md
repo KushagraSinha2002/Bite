@@ -74,3 +74,12 @@ scripts/fit_calibration.py path/to/results/v1-fm-vision-top-<time> --recognizer 
 ```
 
 For V2, pass `--recognizer onDeviceModel --recognizer clip`. The script prints the reliability table before and after, with expected calibration error and Brier score; paste both into [phase-2-benchmark.md](phase-2-benchmark.md). Add `--write` to save the curve and bump the version in `BiteKit/Sources/BiteServices/Resources/ConfidenceCalibration.json`, which the app loads. Fitting needs at least 50 foods, and refuses a curve where higher scores aren't more often right.
+
+## Checking the exit gate
+
+```bash
+scripts/check_exit_gate.py path/to/results/v1-fm-vision-top-<time> --recognizer onDeviceModel \
+    --latency path/to/device/results/v1-fm-vision-top-<time>
+```
+
+It checks the three parts of the Phase 2 gate: at least 150 meals, p90 latency under 3 s (from the `--latency` run on the iPhone 15 Pro Max), and calibrated low-confidence foods wrong measurably more often than high-confidence ones. It prints the tables for [phase-2-benchmark.md](phase-2-benchmark.md) and exits with an error if a part fails.
