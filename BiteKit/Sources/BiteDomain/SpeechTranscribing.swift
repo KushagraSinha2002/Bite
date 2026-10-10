@@ -20,8 +20,8 @@ public enum TranscriptionEvent: Hashable, Sendable {
     case downloadProgress(Double)
     /// Recording has started.
     case listening
-    /// How loud the microphone input is, from 0 (silence) to 1.
-    case level(Double)
+    /// How loud the microphone input is, in decibels from -80 (silence) to 0 (full scale).
+    case level(decibels: Double)
     /// The best transcript so far, replacing any earlier one.
     case transcript(String)
 }

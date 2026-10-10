@@ -256,6 +256,23 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["describe-continue"].isEnabled)
     }
 
+    @MainActor
+    func testPortionDoneAppliesTheWheelsStartingAmount() throws {
+        let app = XCUIApplication.bite()
+        app.launch()
+
+        try openDescribedMeal(in: app, text: "pav bhaji")
+        let portion = app.buttons["item-portion-0"]
+        XCTAssertTrue(portion.waitForExistence(timeout: timeout))
+        XCTAssertEqual(portion.value as? String ?? "", "")
+        portion.tap()
+        let done = app.buttons["portion-done"]
+        XCTAssertTrue(done.waitForExistence(timeout: timeout))
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: timeout))
+        XCTAssertEqual(portion.value as? String, "1 serving")
+    }
+
     // MARK: Steps
 
     @MainActor

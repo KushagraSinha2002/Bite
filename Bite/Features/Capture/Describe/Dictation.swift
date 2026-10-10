@@ -38,6 +38,7 @@ final class Dictation {
     /// False once Stop is tapped, so a session that starts late stops at once.
     @ObservationIgnored private var wantsToListen = false
     @ObservationIgnored private var session: UUID?
+    @ObservationIgnored private var meter = LevelMeter()
 
     init(transcriber: any SpeechTranscribing, finishTimeout: Duration = .seconds(4)) {
         self.transcriber = transcriber
@@ -49,6 +50,7 @@ final class Dictation {
         guard task == nil else { return }
         problem = nil
         levels = []
+        meter = LevelMeter()
         wantsToListen = true
         state = .preparing(downloadProgress: nil)
         let transcriber = transcriber
@@ -69,8 +71,8 @@ final class Dictation {
                             beginFinishing()
                             await transcriber.finish()
                         }
-                    case .level(let level):
-                        levels.append(level)
+                    case .level(let decibels):
+                        levels.append(meter.level(forDecibels: decibels))
                         if levels.count > Self.levelHistory {
                             levels.removeFirst(levels.count - Self.levelHistory)
                         }
@@ -125,6 +127,38 @@ final class Dictation {
         task?.cancel()
         task = nil
         state = .idle
+    }
+}
+
+/// Turns microphone decibels into waveform heights from 0 to 1 that suit the voice in the room:
+/// the scale follows the recent loudest window, so quiet speech still fills the bars, and the
+/// background hum below it stays flat.
+struct LevelMeter {
+    /// Quieter than this is always silence.
+    static let floor = -60.0
+    /// Levels this far under the recent peak are background noise.
+    static let gate = 30.0
+    /// The narrowest range of decibels the bars cover, so a lone loud window doesn't flatten
+    /// everything else.
+    static let minimumSpan = 25.0
+    /// How far the peak falls each 50 ms window, so the scale relaxes after a loud word.
+    static let peakDecay = 0.5
+    /// How much of the last height remains next window, so bars fall smoothly.
+    static let release = 0.6
+
+    private var peak = floor
+    private var height = 0.0
+
+    mutating func level(forDecibels decibels: Double) -> Double {
+        peak = max(decibels, peak - Self.peakDecay)
+        var target = 0.0
+        if decibels > Self.floor, decibels > peak - Self.gate {
+            let span = max(Self.minimumSpan, peak - Self.floor)
+            let position = min(max((decibels - (peak - span)) / span, 0), 1)
+            target = pow(position, 0.7)
+        }
+        height = max(target, height * Self.release)
+        return height
     }
 }
 
