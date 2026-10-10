@@ -19,11 +19,21 @@ final class CameraController: CameraControlling {
     @ObservationIgnored private let service: CaptureService
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
 
-    init() {
+    /// Creates the camera.
+    ///
+    /// - Parameter prefersDepth: Use the LiDAR depth camera where there is one and embed
+    ///   its depth map and calibration in each photo. It has no macro lens, so barcode and
+    ///   label scanning keep the default camera.
+    init(prefersDepth: Bool = false) {
         let session = CameraSession()
         previewSession = session
-        service = CaptureService(session: session)
+        service = CaptureService(session: session, prefersDepth: prefersDepth)
         observe(session.session)
+    }
+
+    /// Whether photos carry a depth map, known once the camera has started.
+    var deliversDepth: Bool {
+        get async { await service.deliversDepth }
     }
 
     isolated deinit {
@@ -177,9 +187,12 @@ actor CaptureService {
     private var metadataDelegate: MetadataDelegate?
     private var photoDelegates: [Int64: PhotoCaptureDelegate] = [:]
     private var isConfigured = false
+    private let prefersDepth: Bool
+    private(set) var deliversDepth = false
 
-    init(session: CameraSession) {
+    init(session: CameraSession, prefersDepth: Bool) {
         cameraSession = session
+        self.prefersDepth = prefersDepth
     }
 
     /// Configures the session once and starts it. Returns whether the camera has a torch.
@@ -208,6 +221,11 @@ actor CaptureService {
             ? AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc])
             : AVCapturePhotoSettings()
         settings.photoQualityPrioritization = .balanced
+        if deliversDepth {
+            settings.isDepthDataDeliveryEnabled = true
+            settings.embedsDepthDataInPhoto = true
+            settings.isDepthDataFiltered = true
+        }
         let id = settings.uniqueID
         let result = await withCheckedContinuation {
             (continuation: CheckedContinuation<Result<Data, CameraError>, Never>) in
@@ -278,7 +296,7 @@ actor CaptureService {
     // MARK: Configuration
 
     private func configure() throws(StartError) {
-        guard let device = Self.backCamera() else { throw .unavailable }
+        guard let device = (prefersDepth ? Self.depthCamera() : nil) ?? Self.backCamera() else { throw .unavailable }
         guard let input = try? AVCaptureDeviceInput(device: device) else { throw .configurationFailed }
 
         session.beginConfiguration()
@@ -290,6 +308,10 @@ actor CaptureService {
         session.addOutput(photoOutput)
         session.addOutput(metadataOutput)
         photoOutput.maxPhotoQualityPrioritization = .balanced
+        if device.deviceType == .builtInLiDARDepthCamera, photoOutput.isDepthDataDeliverySupported {
+            photoOutput.isDepthDataDeliveryEnabled = true
+            deliversDepth = true
+        }
 
         if (try? device.lockForConfiguration()) != nil {
             // A virtual camera starts on its widest lens; begin at the main lens's framing.
@@ -327,6 +349,10 @@ actor CaptureService {
         guard isConfigured, metadataDelegate != nil else { return }
         let wanted: [AVMetadataObject.ObjectType] = [.ean13, .ean8, .upce]
         metadataOutput.metadataObjectTypes = wanted.filter(metadataOutput.availableMetadataObjectTypes.contains)
+    }
+
+    private static func depthCamera() -> AVCaptureDevice? {
+        AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back)
     }
 
     private static func backCamera() -> AVCaptureDevice? {
