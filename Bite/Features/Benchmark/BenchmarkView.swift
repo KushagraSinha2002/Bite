@@ -1,7 +1,6 @@
 #if DEBUG
     import BiteDesignSystem
     import BiteDomain
-    import BiteServices
     import SwiftUI
 
     /// The weighed-meal benchmark kit (PRD REC-9). Debug builds only.
@@ -13,11 +12,10 @@
         static let pilotTarget = 10
 
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.benchmarkStore) private var library
         @State private var meals: [BenchmarkMeal] = []
         @State private var editing: BenchmarkMeal?
         @State private var manifestURL: URL?
-
-        private let library = BenchmarkLibrary.documents
 
         var body: some View {
             NavigationStack {
@@ -91,11 +89,8 @@
         }
 
         private func reload() {
-            meals = (try? library.meals().map(\.meal)) ?? []
-            let url = library.root.appending(path: "manifest.json")
-            if let data = try? library.manifest(), (try? data.write(to: url, options: .atomic)) != nil {
-                manifestURL = url
-            }
+            meals = (try? library.meals()) ?? []
+            manifestURL = try? library.writeManifest()
         }
 
         /// The model identifier, for example `iPhone16,2`.
@@ -130,13 +125,6 @@
                 .font(.biteCaption)
                 .foregroundStyle(.secondary)
             }
-        }
-    }
-
-    extension BenchmarkLibrary {
-        /// `Documents/Benchmark`, shared through the Files app in Debug builds.
-        static var documents: BenchmarkLibrary {
-            BenchmarkLibrary(root: URL.documentsDirectory.appending(path: "Benchmark", directoryHint: .isDirectory))
         }
     }
 

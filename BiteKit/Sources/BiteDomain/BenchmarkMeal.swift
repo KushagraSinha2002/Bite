@@ -1,4 +1,3 @@
-import BiteDomain
 import Foundation
 
 /// One weighed meal in the recognition benchmark (PRD REC-9).
@@ -102,68 +101,14 @@ public struct BenchmarkMeal: Identifiable, Hashable, Sendable, Codable {
     }
 }
 
-/// Benchmark meals stored as folders under one root, as the capture screen writes them.
-public struct BenchmarkLibrary: Sendable {
-    /// The folder holding one sub-folder per meal.
-    public let root: URL
-
-    /// Creates a library rooted at `root`.
-    public init(root: URL) {
-        self.root = root
-    }
-
-    /// The meal file inside each meal folder.
-    public static let mealFileName = "meal.json"
-
-    /// Every meal in the library, oldest first, with its folder.
-    public func meals() throws -> [(meal: BenchmarkMeal, folder: URL)] {
-        let manager = FileManager.default
-        guard manager.fileExists(atPath: root.path(percentEncoded: false)) else { return [] }
-        let folders = try manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-        return folders.compactMap { folder in
-            let file = folder.appending(path: Self.mealFileName)
-            guard let data = try? Data(contentsOf: file),
-                let meal = try? Self.decoder.decode(BenchmarkMeal.self, from: data)
-            else { return nil }
-            return (meal, folder)
-        }
-        .sorted { $0.meal.capturedAt < $1.meal.capturedAt }
-    }
-
-    /// Writes `meal` and its photo files, replacing an earlier version of the same meal.
-    @discardableResult
-    public func save(_ meal: BenchmarkMeal, photos: [String: Data]) throws -> URL {
-        let folder = root.appending(path: meal.id.uuidString, directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for (file, data) in photos {
-            try data.write(to: folder.appending(path: file), options: .atomic)
-        }
-        try Self.encoder.encode(meal).write(to: folder.appending(path: Self.mealFileName), options: .atomic)
-        return folder
-    }
-
-    /// Deletes a meal folder.
-    public func delete(_ mealID: BenchmarkMeal.ID) throws {
-        try FileManager.default.removeItem(at: root.appending(path: mealID.uuidString, directoryHint: .isDirectory))
-    }
-
-    /// Every meal record in one JSON array, for the committed `manifest.json`.
-    public func manifest() throws -> Data {
-        try Self.encoder.encode(meals().map(\.meal))
-    }
-
-    /// Pretty, sorted and ISO 8601 dated, so manifests diff cleanly.
-    public static let encoder: JSONEncoder = {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        encoder.dateEncodingStrategy = .iso8601
-        return encoder
-    }()
-
-    /// Reads what ``encoder`` writes.
-    public static let decoder: JSONDecoder = {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return decoder
-    }()
+/// Stores weighed benchmark meals for the Debug benchmark screen.
+public protocol BenchmarkStoring: Sendable {
+    /// Every stored meal, oldest first.
+    func meals() throws -> [BenchmarkMeal]
+    /// Writes `meal` and its photo files (file name to data), replacing an earlier version.
+    func save(_ meal: BenchmarkMeal, photos: [String: Data]) throws
+    /// Deletes a meal and its photos.
+    func delete(_ mealID: BenchmarkMeal.ID) throws
+    /// Writes `manifest.json`, listing every meal record, and returns its location.
+    func writeManifest() throws -> URL
 }

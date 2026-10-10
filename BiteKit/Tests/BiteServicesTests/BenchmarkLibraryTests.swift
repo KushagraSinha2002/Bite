@@ -19,13 +19,13 @@ struct BenchmarkLibraryTests {
             capturedAt: Date(timeIntervalSince1970: 1_000), cuisine: .indian,
             items: [.init(name: "Roti", grams: 80, count: 2), .init(name: "Dal", grams: 150)]
         )
-        let folder = try library.save(later, photos: ["top.heic": Data([1, 2, 3])])
+        try library.save(later, photos: ["top.heic": Data([1, 2, 3])])
         try library.save(earlier, photos: [:])
 
         let meals = try library.meals()
 
-        #expect(meals.map(\.meal) == [earlier, later])
-        #expect(try Data(contentsOf: folder.appending(path: "top.heic")) == Data([1, 2, 3]))
+        #expect(meals == [earlier, later])
+        #expect(try Data(contentsOf: library.folder(for: later.id).appending(path: "top.heic")) == Data([1, 2, 3]))
         #expect(earlier.totalGrams == 230)
     }
 
@@ -35,7 +35,8 @@ struct BenchmarkLibraryTests {
         let meal = BenchmarkMeal(capturedAt: .now, cuisine: .salad, items: [.init(name: "Greek salad", grams: 210)])
         try library.save(meal, photos: [:])
 
-        let manifest = try BenchmarkLibrary.decoder.decode([BenchmarkMeal].self, from: library.manifest())
+        let manifest = try BenchmarkLibrary.decoder.decode(
+            [BenchmarkMeal].self, from: Data(contentsOf: library.writeManifest()))
         try library.delete(meal.id)
 
         #expect(manifest.map(\.id) == [meal.id])

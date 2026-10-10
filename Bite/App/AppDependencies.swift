@@ -182,6 +182,10 @@ struct AppDependencies {
         )
     }
 
+    /// Benchmark meals in `Documents/Benchmark`, shared through the Files app in Debug builds.
+    static let benchmarkStore: any BenchmarkStoring = BenchmarkLibrary(
+        root: URL.documentsDirectory.appending(path: "Benchmark", directoryHint: .isDirectory))
+
     /// Previews: in-memory store, optionally seeded with today's sample meals.
     static func preview(seeded: Bool) async throws -> AppDependencies {
         let dependencies = try inMemory()
