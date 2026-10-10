@@ -15,7 +15,7 @@ echo "Import boundaries"
 failed=0
 
 # Only the composition root may import BitePersistence or BiteServices (ADR-005).
-violations=$(grep -rln --include='*.swift' -E '^import (BitePersistence|BiteServices)$' Bite | grep -v '^Bite/App/' || true)
+violations=$(grep -rln --include='*.swift' -E '^[[:space:]]*import (BitePersistence|BiteServices)$' Bite | grep -v '^Bite/App/' || true)
 if [[ -n "$violations" ]]; then
     echo "error: BitePersistence or BiteServices imported outside Bite/App/:"
     echo "$violations"
@@ -23,7 +23,7 @@ if [[ -n "$violations" ]]; then
 fi
 
 # Test builders and fakes never ship in the app.
-violations=$(grep -rln --include='*.swift' '^import BiteTestSupport' Bite || true)
+violations=$(grep -rln --include='*.swift' '^[[:space:]]*import BiteTestSupport' Bite || true)
 if [[ -n "$violations" ]]; then
     echo "error: BiteTestSupport imported by the app target:"
     echo "$violations"
@@ -32,7 +32,7 @@ fi
 
 # BiteDomain imports only Foundation.
 if [[ -d BiteKit/Sources/BiteDomain ]]; then
-    violations=$(grep -rhn --include='*.swift' '^import ' BiteKit/Sources/BiteDomain | grep -v 'import Foundation$' || true)
+    violations=$(grep -rhn --include='*.swift' '^[[:space:]]*import ' BiteKit/Sources/BiteDomain | grep -v 'import Foundation$' || true)
     if [[ -n "$violations" ]]; then
         echo "error: BiteDomain must import only Foundation:"
         echo "$violations"
@@ -42,7 +42,7 @@ fi
 
 # BiteServices builds on the domain only, never on storage or UI.
 if [[ -d BiteKit/Sources/BiteServices ]]; then
-    violations=$(grep -rln --include='*.swift' -E '^import (BitePersistence|BiteDesignSystem|SwiftData|SwiftUI|UIKit)$' BiteKit/Sources/BiteServices || true)
+    violations=$(grep -rln --include='*.swift' -E '^[[:space:]]*import (BitePersistence|BiteDesignSystem|SwiftData|SwiftUI|UIKit)$' BiteKit/Sources/BiteServices || true)
     if [[ -n "$violations" ]]; then
         echo "error: BiteServices must import only BiteDomain and Apple service frameworks:"
         echo "$violations"
@@ -52,7 +52,7 @@ fi
 
 # BiteDesignSystem must not depend on domain or storage.
 if [[ -d BiteKit/Sources/BiteDesignSystem ]]; then
-    violations=$(grep -rln --include='*.swift' -E '^import (BiteDomain|BitePersistence|SwiftData)' BiteKit/Sources/BiteDesignSystem || true)
+    violations=$(grep -rln --include='*.swift' -E '^[[:space:]]*import (BiteDomain|BitePersistence|SwiftData)' BiteKit/Sources/BiteDesignSystem || true)
     if [[ -n "$violations" ]]; then
         echo "error: BiteDesignSystem must not import domain or storage modules:"
         echo "$violations"

@@ -17,6 +17,8 @@ extension EnvironmentValues {
     @Entry var speechTranscriber: any SpeechTranscribing = UnconfiguredService()
     /// Makes the capture sheet's camera. Set by `dependencies(_:)`.
     @Entry var cameraFactory = CameraFactory { CameraController() }
+    /// Stores weighed benchmark meals for the Debug benchmark screen. Set by `dependencies(_:)`.
+    @Entry var benchmarkStore: any BenchmarkStoring = UnconfiguredService()
 }
 
 /// Makes a camera for each capture sheet, so previews and UI tests can use a fake.
@@ -34,6 +36,7 @@ extension View {
             .environment(\.mealAnalyzer, dependencies.mealAnalyzer)
             .environment(\.speechTranscriber, dependencies.speechTranscriber)
             .environment(\.cameraFactory, dependencies.cameraFactory)
+            .environment(\.benchmarkStore, AppDependencies.benchmarkStore)
             .environment(dependencies.preferences)
     }
 }
@@ -92,6 +95,13 @@ nonisolated extension UnconfiguredService: MealAnalyzing {
         Log.app.fault("Service used without AppDependencies")
         throw .serviceUnavailable
     }
+}
+
+nonisolated extension UnconfiguredService: BenchmarkStoring {
+    func meals() throws -> [BenchmarkMeal] { try fail() }
+    func save(_ meal: BenchmarkMeal, photos: [String: Data]) throws { try fail() as Void }
+    func delete(_ mealID: BenchmarkMeal.ID) throws { try fail() as Void }
+    func writeManifest() throws -> URL { try fail() }
 }
 
 nonisolated extension UnconfiguredService: SpeechTranscribing {

@@ -8,6 +8,9 @@ struct HomeView: View {
     @Environment(\.mealStore) private var mealStore
     @Environment(\.draftStore) private var draftStore
     @State private var model: HomeViewModel?
+    #if DEBUG
+        @State private var isBenchmarkPresented = false
+    #endif
 
     var body: some View {
         Group {
@@ -20,6 +23,22 @@ struct HomeView: View {
         .background(.biteBackground)
         .navigationTitle(Text(.appName))
         .navigationBarTitleDisplayMode(.inline)
+        #if DEBUG
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isBenchmarkPresented = true
+                    } label: {
+                        Image(systemName: "scalemass")
+                    }
+                    .accessibilityLabel(Text(verbatim: "Benchmark"))
+                    .accessibilityIdentifier("home-benchmark")
+                }
+            }
+            .fullScreenCover(isPresented: $isBenchmarkPresented) {
+                BenchmarkView()
+            }
+        #endif
         .onAppear {
             guard model == nil else { return }
             model = HomeViewModel(mealStore: mealStore, draftStore: draftStore)
