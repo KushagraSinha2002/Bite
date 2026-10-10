@@ -61,4 +61,13 @@ struct MealDescriptionParserTests {
         #expect(MealDescriptionParser.items(from: "  ,  and ").isEmpty)
         #expect(MealDescriptionParser.items(from: "2 cups").isEmpty)
     }
+
+    @Test func spokenFillersAreDropped() {
+        let items = parse("Two routies, and the.")
+        #expect(items.count == 1)
+        #expect(items.first?.0 == "Routies")
+        #expect(items.first?.1 == Portion(amount: 2, unit: .serving))
+        #expect(parse("the dal and um rice").map(\.0) == ["Dal", "Rice"])
+        #expect(parse("some curd, uh, also papad").map(\.0) == ["Curd", "Papad"])
+    }
 }

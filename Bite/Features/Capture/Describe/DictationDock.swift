@@ -9,6 +9,8 @@ struct DictationDock: View {
     let onStart: () -> Void
 
     @Environment(\.openURL) private var openURL
+    /// Bumped by Start and Stop so the tap is felt before recording mutes haptics.
+    @State private var tapFeedback = 0
 
     var body: some View {
         VStack(spacing: BiteSpacing.xSmall) {
@@ -32,7 +34,8 @@ struct DictationDock: View {
         .padding(.horizontal, BiteSpacing.medium)
         .padding(.bottom, BiteSpacing.xSmall)
         .animation(.snappy(duration: 0.2), value: dictation.state)
-        .sensoryFeedback(.start, trigger: dictation.state == .listening) { _, isListening in isListening }
+        .sensoryFeedback(.impact(weight: .medium), trigger: tapFeedback)
+        .sensoryFeedback(.error, trigger: dictation.problem) { _, problem in problem != nil }
         .onChange(of: dictation.state == .listening) { _, isListening in
             if isListening {
                 AccessibilityNotification.Announcement(String(localized: .dictationListening)).post()
@@ -43,7 +46,10 @@ struct DictationDock: View {
     @ViewBuilder private var control: some View {
         switch dictation.state {
         case .idle:
-            Button(action: onStart) {
+            Button {
+                tapFeedback += 1
+                onStart()
+            } label: {
                 Label {
                     Text(.dictationStart)
                 } icon: {
@@ -72,6 +78,7 @@ struct DictationDock: View {
                 DictationWaveform(levels: dictation.levels)
                     .padding(.leading, BiteSpacing.small)
                 Button {
+                    tapFeedback += 1
                     dictation.finish()
                 } label: {
                     Image(systemName: "stop.fill")
@@ -109,27 +116,34 @@ struct DictationDock: View {
     }
 }
 
-/// Bars of recent microphone levels, newest on the right.
+/// Thin bars of recent microphone levels, newest on the right, growing from the centre like a
+/// voice memo. Older bars fade so the eye follows the newest sound.
 struct DictationWaveform: View {
     let levels: [Double]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let height: CGFloat = 32
+    private let barWidth: CGFloat = 3
+    private let minimumHeight: CGFloat = 3
+    private let maximumHeight: CGFloat = 36
 
     var body: some View {
         let padded = Array(repeating: 0, count: max(Dictation.levelHistory - levels.count, 0)) + levels
-        HStack(spacing: 2) {
+        HStack(spacing: barWidth) {
             ForEach(padded.indices, id: \.self) { index in
                 Capsule()
                     .fill(.biteProminentFill)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: max(4, height * padded[index]))
+                    .frame(width: barWidth, height: height(for: padded[index]))
+                    .opacity(0.35 + 0.65 * Double(index) / Double(max(padded.count - 1, 1)))
             }
         }
-        .frame(height: height)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.1), value: levels)
+        .frame(maxWidth: .infinity, minHeight: maximumHeight)
+        .animation(reduceMotion ? nil : .linear(duration: 0.05), value: levels)
         .accessibilityHidden(true)
+    }
+
+    private func height(for level: Double) -> CGFloat {
+        minimumHeight + (maximumHeight - minimumHeight) * min(max(level, 0), 1)
     }
 }
 

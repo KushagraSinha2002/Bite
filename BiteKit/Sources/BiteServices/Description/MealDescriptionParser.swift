@@ -12,6 +12,7 @@ import Foundation
 ///   "a", "half") and an attached unit ("200g").
 /// - Units: g, kg, ml, l, and natural units (cup, bowl, katori, piece, slice, glass, plate,
 ///   spoon, tbsp, tsp, serving).
+/// - Fillers: leading "the", "some", "um" and similar are dropped, as are items of only fillers.
 public enum MealDescriptionParser {
     private enum Unit {
         case gram(multiplier: Double)
@@ -62,8 +63,15 @@ public enum MealDescriptionParser {
             }
     }
 
+    /// Words people say before a food that aren't part of its name, mostly when speaking:
+    /// "the dal and um rice", "two rotis, and the".
+    private static let fillers: Set<String> = ["the", "some", "um", "umm", "uh", "also", "then", "and", "so"]
+
     private static func item(from part: String) -> MealItem? {
         var words = part.split(whereSeparator: \.isWhitespace).map(String.init)
+        while let first = words.first, fillers.contains(first.trimmingCharacters(in: .punctuationCharacters)) {
+            words.removeFirst()
+        }
         guard !words.isEmpty else { return nil }
 
         var quantityWords: [String] = []

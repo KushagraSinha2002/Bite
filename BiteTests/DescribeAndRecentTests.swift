@@ -70,11 +70,14 @@ struct DictationTests {
     }
 
     @Test func keepsTheLatestMicrophoneLevelsWhileListening() async throws {
-        let levels = (1...45).map { Double($0) / 100 }
-        let dictation = Dictation(transcriber: FakeSpeechTranscriber(events: [.listening] + levels.map { .level($0) }))
-        dictation.start(locale: .current) { _ in }
-        try await waitUntil { dictation.levels.last == 0.45 }
-        #expect(dictation.levels == Array(levels.suffix(Dictation.levelHistory)))
+        let decibels = (0..<45).map { $0.isMultiple(of: 2) ? -45.0 : -50.0 }
+        let events: [TranscriptionEvent] = [.listening] + decibels.map { .level(decibels: $0) } + [.transcript("done")]
+        let dictation = Dictation(transcriber: FakeSpeechTranscriber(events: events))
+        let transcripts = TranscriptLog()
+        dictation.start(locale: .current) { transcripts.texts.append($0) }
+        try await waitUntil { transcripts.texts == ["done"] }
+        #expect(dictation.levels.count == Dictation.levelHistory)
+        #expect(dictation.levels.allSatisfy { $0 > 0.5 })
 
         dictation.finish()
         try await waitUntil { dictation.state == .idle }
@@ -126,6 +129,42 @@ struct DictationTests {
         #expect(dictation.state == .idle)
         try await Task.sleep(for: .milliseconds(50))
         #expect(dictation.state == .idle)
+    }
+}
+
+struct LevelMeterTests {
+    private func heights(_ decibels: [Double]) -> [Double] {
+        var meter = LevelMeter()
+        return decibels.map { meter.level(forDecibels: $0) }
+    }
+
+    @Test func silenceStaysFlat() {
+        #expect(heights(Array(repeating: -70, count: 20)).allSatisfy { $0 == 0 })
+        #expect(heights(Array(repeating: -80, count: 20)).allSatisfy { $0 == 0 })
+    }
+
+    @Test func quietSpeechFillsMoreThanHalfTheBars() {
+        let speech = (0..<20).map { $0.isMultiple(of: 2) ? -45.0 : -50.0 }
+        #expect(heights(speech).allSatisfy { $0 > 0.5 })
+    }
+
+    @Test func barsFallSmoothlyAfterAWord() {
+        let result = heights([-20, -70, -70, -70])
+        #expect(result[0] == 1)
+        #expect(abs(result[1] - 0.6) < 0.0001)
+        #expect(abs(result[2] - 0.36) < 0.0001)
+        #expect(result[3] < result[2])
+    }
+
+    @Test func backgroundNoiseUnderALoudVoiceIsGated() {
+        let result = heights([-15] + Array(repeating: -55, count: 15))
+        #expect(result.last! < 0.01)
+    }
+
+    @Test func louderWindowsAreTaller() {
+        let quiet = heights([-20, -70, -70, -70, -70, -70, -70, -70, -70, -40]).last!
+        let loud = heights([-20, -70, -70, -70, -70, -70, -70, -70, -70, -30]).last!
+        #expect(loud > quiet)
     }
 }
 

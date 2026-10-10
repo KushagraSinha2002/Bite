@@ -96,12 +96,15 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
         try await installModel(for: transcriber, continuation: continuation)
 
         let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let context = AnalysisContext()
+        context.contextualStrings[.general] = FoodVocabulary.words
+        try await analyzer.setContext(context)
         let converter = ConverterBox(try await AnalyzerInputConverter.converter(compatibleWith: [transcriber]))
         let (inputs, inputBuilder) = AsyncStream.makeStream(of: AnalyzerInput.self)
         try await analyzer.start(inputSequence: inputs)
 
         let engine = try startAudio(
-            onLevel: { continuation.yield(.level($0)) },
+            onLevel: { continuation.yield(.level(decibels: $0)) },
             onBuffer: { buffer, time in
                 for input in converter.convert(buffer, at: time) {
                     inputBuilder.yield(input)
@@ -179,7 +182,7 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
 
         let request = RecognitionRequestBox()
         let engine = try startAudio(
-            onLevel: { continuation.yield(.level($0)) },
+            onLevel: { continuation.yield(.level(decibels: $0)) },
             onBuffer: { buffer, _ in request.append(buffer) })
         stop = {
             engine.stop()
@@ -209,8 +212,8 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
 
     // MARK: Audio
 
-    /// Starts the microphone and calls `onLevel` and `onBuffer` on the audio thread for every
-    /// buffer.
+    /// Starts the microphone and calls `onBuffer` on the audio thread for every buffer, and
+    /// `onLevel` with the decibels of every 50 ms of it.
     private func startAudio(
         onLevel: @escaping @Sendable (Double) -> Void,
         onBuffer: @escaping @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void
@@ -218,13 +221,16 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
             let engine = AVAudioEngine()
             let input = engine.inputNode
             try input.installAudioTap(onBus: 0, bufferSize: 2048, format: input.outputFormat(forBus: 0)) {
                 buffer, time in
                 let copy = AVAudioPCMBuffer(copying: buffer)
-                onLevel(Self.level(rms: Self.rms(of: copy)))
+                for decibels in Self.decibels(of: copy) {
+                    onLevel(decibels)
+                }
                 onBuffer(copy, time)
             }
             engine.prepare()
@@ -236,22 +242,30 @@ public actor OnDeviceSpeechTranscriber: SpeechTranscribing {
         }
     }
 
-    /// The root mean square of the first channel, 0 when the buffer has no float samples.
-    private static func rms(of buffer: AVAudioPCMBuffer) -> Float {
-        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
-        let count = Int(buffer.frameLength)
-        var sum: Float = 0
-        for index in 0..<count {
-            sum += samples[index] * samples[index]
-        }
-        return (sum / Float(count)).squareRoot()
+    /// The loudness of the first channel in 50 ms windows, so the waveform moves at a steady
+    /// rate whatever buffer size iOS delivers.
+    private static func decibels(of buffer: AVAudioPCMBuffer) -> [Double] {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return [] }
+        return decibels(
+            in: UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength)),
+            sampleRate: buffer.format.sampleRate)
     }
 
-    /// Maps a root mean square amplitude onto 0...1: -50 dB and quieter is 0, 0 dB is 1.
-    static func level(rms: Float) -> Double {
-        guard rms > 0 else { return 0 }
-        let decibels = 20 * log10(Double(rms))
-        return min(max((decibels + 50) / 50, 0), 1)
+    /// The root mean square of each 50 ms window of `samples`, in decibels from -80 to 0.
+    /// A trailing window shorter than a quarter of the length is dropped.
+    static func decibels(in samples: UnsafeBufferPointer<Float>, sampleRate: Double) -> [Double] {
+        let window = max(Int(sampleRate * 0.05), 1)
+        return stride(from: 0, to: samples.count, by: window).compactMap { start in
+            let end = min(start + window, samples.count)
+            guard end - start >= max(window / 4, 1) else { return nil }
+            var sum: Float = 0
+            for index in start..<end {
+                sum += samples[index] * samples[index]
+            }
+            let rms = Double((sum / Float(end - start)).squareRoot())
+            guard rms > 0 else { return -80 }
+            return min(max(20 * log10(rms), -80), 0)
+        }
     }
 
     private func stopAudio() {
@@ -301,6 +315,7 @@ private final class RecognitionRequestBox: @unchecked Sendable {
         request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
+        request.contextualStrings = FoodVocabulary.words
     }
 
     func append(_ buffer: AVAudioPCMBuffer) {
