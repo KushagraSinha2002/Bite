@@ -31,6 +31,7 @@ let package = Package(
         .target(
             name: "BiteServices",
             dependencies: ["BiteDomain"],
+            resources: [.copy("Resources/FoodCatalog.json")],
             swiftSettings: sharedSwiftSettings
         ),
         .target(
