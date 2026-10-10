@@ -76,13 +76,17 @@ enum OpenFoodFactsMapping {
         }
 
         let nutriments = (product.nutriments ?? [:]).compactMapValues(\.value)
+        let serving = serving(product)
         let per100 = nutrition(in: nutriments, column: .per100)
-        let perServing = nutrition(in: nutriments, column: .perServing)
+        let perServing = nutrition(
+            in: nutriments, column: .perServing,
+            expectedCalories: serving.amount.flatMap { amount in
+                per100.map { $0.nutrition.calories * amount / 100 }
+            })
         let missing = [per100, perServing].compactMap { $0?.missing }.reduce(Set<Nutrition.Field>()) { $0.union($1) }
 
         let isLiquid = [product.servingQuantityUnit, product.productQuantityUnit]
             .contains { $0?.lowercased() == "ml" }
-        let serving = serving(product)
         let facts = NutritionFacts(
             per100Unit: isLiquid ? .milliliter : .gram,
             per100: per100?.nutrition,
@@ -133,9 +137,12 @@ enum OpenFoodFactsMapping {
 
     // MARK: Values
 
+    /// The values in `column`. `expectedCalories`, from another column, picks between kcal
+    /// and kJ when both are given.
     private static func nutrition(
         in nutriments: [String: Double],
-        column: Column
+        column: Column,
+        expectedCalories: Double? = nil
     ) -> (nutrition: Nutrition, missing: Set<Nutrition.Field>)? {
         let suffix = column.rawValue
         let protein = nutriments["proteins" + suffix]
@@ -146,7 +153,8 @@ enum OpenFoodFactsMapping {
             kilojoules: nutriments["energy-kj" + suffix] ?? nutriments["energy" + suffix],
             protein: protein,
             carbohydrates: carbohydrates,
-            fat: fat
+            fat: fat,
+            expected: expectedCalories
         )
         let values: [Nutrition.Field: Double?] = [
             .calories: calories, .protein: protein, .carbohydrates: carbohydrates, .fat: fat,

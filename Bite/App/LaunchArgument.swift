@@ -9,6 +9,9 @@ enum LaunchArgument {
     static let seedSampleMeals = "-seed-sample-meals"
     /// With ``uiTesting``: the fake camera reads this barcode, given as the next argument.
     static let fakeBarcode = "-fake-barcode"
+    /// With ``uiTesting``: look barcodes up in Open Food Facts instead of the fixed product
+    /// database, to check real products end to end. Needs the network.
+    static let liveProductLookup = "-live-product-lookup"
     /// With ``uiTesting``: the fake camera behaves as if access was denied.
     static let cameraDenied = "-camera-denied"
     /// With ``uiTesting``: every analysis fails with the `AnalysisError` case named by the

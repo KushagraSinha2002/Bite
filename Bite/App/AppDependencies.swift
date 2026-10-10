@@ -122,15 +122,19 @@ struct AppDependencies {
     }
 
     /// Fixed product and label answers in Debug builds, or a failure named by
-    /// ``LaunchArgument/analysisFailure``; the live analyzer otherwise.
+    /// ``LaunchArgument/analysisFailure``; the live analyzer otherwise. With
+    /// ``LaunchArgument/liveProductLookup``, barcodes go to Open Food Facts.
     private static func uiTestingAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
         #if DEBUG
             if let error = UITestingServices.analysisFailure() {
                 return UITestingServices.FailingAnalyzer(error: error)
             }
+            let productLookup: any ProductLookup =
+                LaunchArgument.isPresent(LaunchArgument.liveProductLookup)
+                ? openFoodFacts() : UITestingServices.ProductLookup()
             return LiveMealAnalyzer(
                 mealStore: mealStore,
-                productLookup: UITestingServices.ProductLookup(),
+                productLookup: productLookup,
                 labelReader: UITestingServices.LabelReader()
             )
         #else
@@ -141,14 +145,17 @@ struct AppDependencies {
     /// The contact Open Food Facts asks every app to send in its User-Agent (ADR-007).
     private static let openFoodFactsContact = "kushagrasinha2002@gmail.com"
 
-    private static func makeAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+    private static func openFoodFacts() -> OpenFoodFactsClient {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        let productLookup = OpenFoodFactsClient(
+        return OpenFoodFactsClient(
             configuration: OpenFoodFactsClient.Configuration(appVersion: version, contact: openFoodFactsContact)
         )
-        return LiveMealAnalyzer(
+    }
+
+    private static func makeAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+        LiveMealAnalyzer(
             mealStore: mealStore,
-            productLookup: productLookup,
+            productLookup: openFoodFacts(),
             labelReader: VisionNutritionLabelReader()
         )
     }

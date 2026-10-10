@@ -44,13 +44,14 @@ enum NutritionFormat {
         return servings == 1 ? .servingCountOne(number) : .servingCountOther(number)
     }
 
-    /// The portion: "150 g", "200 mL", "1.5 servings", "1 serving (20 g)" or
-    /// "2.25 servings (20 g each)"; just the description when there is no amount, and
-    /// `nil` when nothing is known.
+    /// The portion: "150 g", "200 mL", "1.5 servings", "1 serving (20 g)",
+    /// "1 serving (1 tsp, 20 g)" or "2.25 servings (20 g each)"; just the description when
+    /// there is no amount, and `nil` when nothing is known.
     static func portion(_ portion: Portion, locale: Locale = .autoupdatingCurrent) -> String? {
         let label = portionLabel(portion.baseLabel)
         guard let amount = portion.amount else { return label.isEmpty ? nil : label }
         if portion.unit == .serving, !label.isEmpty {
+            let label = label.replacing(/\s*\(([^()]+)\)$/) { ", \($0.output.1)" }
             let count = String(localized: servings(amount, locale: locale))
             let text: LocalizedStringResource =
                 amount == 1 ? .portionServingOneWithSize(count, label) : .portionServingsWithSizeEach(count, label)
@@ -71,12 +72,28 @@ enum NutritionFormat {
         }
     }
 
-    /// A portion description as printed on a pack, with a space between a number and its
-    /// metric unit: "20g" reads "20 g".
+    /// A portion description as printed on a pack, with metric units written one way and
+    /// spaced from the number ("20g" and "200 ML" read "20 g" and "200 mL"), and a generic
+    /// "1 portion (70 g)" or "Per serve (18.8 g)" reduced to its size, "70 g".
     static func portionLabel(_ label: String) -> String {
-        label
+        let label =
+            label
             .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacing(/(\d)((?i:kg|mg|g|ml|l))\b/) { "\($0.output.1) \($0.output.2)" }
+            .replacing(/(\d)\s*((?i:kg|mg|g|ml|l))\b/) { "\($0.output.1) \(metricUnit($0.output.2))" }
+        if let generic = label.wholeMatch(
+            of: /(?i:1|one|per)\s+(?i:portion|serving|serve)s?\s*\((.+)\)/)
+        {
+            return String(generic.output.1)
+        }
+        return label
+    }
+
+    private static func metricUnit(_ unit: Substring) -> String {
+        switch unit.lowercased() {
+        case "ml": "mL"
+        case "l": "L"
+        default: unit.lowercased()
+        }
     }
 
     /// The ``NumberField`` unit for a portion unit.

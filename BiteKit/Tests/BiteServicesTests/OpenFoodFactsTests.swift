@@ -96,7 +96,7 @@ struct OpenFoodFactsMappingTests {
             perServing: nil, servingAmount: nil, plausible: false),
         .init(
             code: "8901595862962", displayName: "Ching's Secret Schezwan Chutney", per100: [108.51, 0, 20, 2],
-            perServing: [35.4, 0, 4, 0.4], servingAmount: 20),
+            perServing: [21.7, 0, 4, 0.4], servingAmount: 20),
         // Elsewhere
         .init(
             code: "3017620425035", displayName: "Nutella", per100: [539, 6.3, 57.5, 30.9], perServing: nil,
