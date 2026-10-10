@@ -106,6 +106,7 @@ Reuse removes drift; forced reuse creates components nobody can change. These ru
 | View models | State transitions per user intent | Swift Testing |
 | Critical flows | First scan, save, edit, delete, HealthKit toggle, Mindful Mode | XCUITest |
 | Recognition | Accuracy against the weighed-meal benchmark | Evaluations framework (`BiteEvaluations`, `scripts/evaluate.sh`; not in the test plan) |
+| Description parsing | Item recall, precision and quantities on `BiteEvaluations/Resources/descriptions.json` | Evaluations framework (`BITE_EVALUATE=descriptions scripts/evaluate.sh`); rerun after changing the parser, its instructions or the catalog's aliases |
 
 Rules:
 

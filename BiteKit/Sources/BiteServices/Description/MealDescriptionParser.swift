@@ -9,10 +9,11 @@ import Foundation
 ///
 /// - Separators: "with", "and", "&", "plus", commas, "+", semicolons and new lines.
 /// - Quantities: digits ("2", "1.5"), fractions ("1/2", "1 1/2"), number words ("two",
-///   "a", "half") and an attached unit ("200g").
+///   "a", "half") and an attached unit ("200g"), leading or trailing ("gulab jamun 2").
 /// - Units: g, kg, ml, l, and natural units (cup, bowl, katori, piece, slice, glass, plate,
 ///   spoon, tbsp, tsp, serving).
-/// - Fillers: leading "the", "some", "um" and similar are dropped, as are items of only fillers.
+/// - Fillers: leading "the", "some", "um", "I had" and similar are dropped, as are items of
+///   only fillers.
 public enum MealDescriptionParser {
     private enum Unit {
         case gram(multiplier: Double)
@@ -65,7 +66,9 @@ public enum MealDescriptionParser {
 
     /// Words people say before a food that aren't part of its name, mostly when speaking:
     /// "the dal and um rice", "two rotis, and the".
-    private static let fillers: Set<String> = ["the", "some", "um", "umm", "uh", "also", "then", "and", "so"]
+    private static let fillers: Set<String> = [
+        "the", "some", "um", "umm", "uh", "also", "then", "and", "so", "i", "we", "had", "ate", "just",
+    ]
 
     private static func item(from part: String) -> MealItem? {
         var words = part.split(whereSeparator: \.isWhitespace).map(String.init)
@@ -83,6 +86,10 @@ public enum MealDescriptionParser {
         }
         if amount == 0.5, words.first == "a" || words.first == "an" {
             quantityWords.append(words.removeFirst())
+        }
+        if amount == nil, words.count > 1, let last = words.last, let trailing = number(last) {
+            amount = trailing
+            quantityWords = [words.removeLast()]
         }
 
         var unit: Unit?
@@ -134,6 +141,21 @@ public enum MealDescriptionParser {
             let numerator = Double(match.output.1), let denominator = Double(match.output.2), denominator > 0
         else { return nil }
         return numerator / denominator
+    }
+
+    /// Whether `name` is only quantities, sizes and units ("Bowl", "half plate"), not a food.
+    static func isOnlyQuantity(_ name: String) -> Bool {
+        let sizes: Set<String> = ["big", "small", "large", "medium", "full", "extra"]
+        return name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).allSatisfy { word in
+            let word = String(word)
+            return units[word] != nil || numberWords[word] != nil || sizes.contains(word) || fillers.contains(word)
+                || number(word) != nil
+        }
+    }
+
+    /// The portion for `amount` of `unitWord`, a unit as written ("g", "katoris", "slice").
+    static func portion(amount: Double?, unitWord: String?) -> Portion {
+        portion(amount, unitWord.flatMap { units[$0.lowercased()] })
     }
 
     private static func portion(_ amount: Double?, _ unit: Unit?) -> Portion {

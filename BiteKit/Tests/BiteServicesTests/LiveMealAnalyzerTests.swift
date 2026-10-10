@@ -32,6 +32,23 @@ struct LiveMealAnalyzerTests {
         #expect(draft.meal.healthSyncEnabled == false)
     }
 
+    @Test func textWithCatalogGetsCatalogValuesAndConfidence() async throws {
+        let catalog = try FoodCatalog.bundled()
+        let now = now
+        let analyzer = LiveMealAnalyzer(
+            mealStore: FakeMealStore(), productLookup: FakeProductLookup(),
+            labelReader: FakeLabelReader(result: .failure(.labelUnreadable)), catalog: catalog, now: { now })
+
+        let draft = try await analyzer.analyze(.text("2 idli with sambar and something unusual"))
+
+        #expect(draft.meal.items.map(\.name) == ["Idli", "Sambar", "Something unusual"])
+        #expect(draft.meal.nutritionCompleteness == .partial)
+        #expect(draft.facts.count == 2)
+        #expect(draft.meal.items[0].provenance == .estimate)
+        #expect(draft.meal.overallConfidence != nil)
+        #expect(draft.meal.items[2].nutrition == nil)
+    }
+
     @Test func voiceIsMarkedAsVoice() async throws {
         #expect(try await analyzer().analyze(.voice("poha")).meal.source == .voice)
     }

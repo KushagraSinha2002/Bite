@@ -63,6 +63,7 @@ let package = Package(
         .testTarget(
             name: "BiteEvaluations",
             dependencies: ["BiteServices", "BiteDomain"],
+            resources: [.copy("Resources/descriptions.json")],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(

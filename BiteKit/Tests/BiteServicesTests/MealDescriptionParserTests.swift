@@ -17,6 +17,24 @@ struct MealDescriptionParserTests {
         #expect(items.allSatisfy { $0.nutrition == nil })
     }
 
+    @Test func spokenFillersAndTrailingCounts() {
+        let items = parse("um so I had two idlis and gulab jamun 2, rice 200g")
+        #expect(items.map(\.0) == ["Idlis", "Gulab jamun", "Rice"])
+        #expect(
+            items.map(\.1) == [
+                Portion(amount: 2, unit: .serving), Portion(amount: 2, unit: .serving),
+                Portion(amount: 200, unit: .gram),
+            ])
+    }
+
+    @Test func quantityOnlyNamesAreNotFoods() {
+        #expect(MealDescriptionParser.isOnlyQuantity("Bowl"))
+        #expect(MealDescriptionParser.isOnlyQuantity("half plate"))
+        #expect(MealDescriptionParser.isOnlyQuantity("2 pieces"))
+        #expect(!MealDescriptionParser.isOnlyQuantity("Pav"))
+        #expect(!MealDescriptionParser.isOnlyQuantity("plate of poha"))
+    }
+
     @Test func otherSeparators() {
         #expect(
             parse("rice, dal + curd; salad & papad\nchaas").map(\.0) == [
