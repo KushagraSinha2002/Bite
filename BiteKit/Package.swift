@@ -61,6 +61,11 @@ let package = Package(
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(
+            name: "BiteEvaluations",
+            dependencies: ["BiteServices", "BiteDomain"],
+            swiftSettings: sharedSwiftSettings
+        ),
+        .testTarget(
             name: "BiteDesignSystemTests",
             dependencies: ["BiteDesignSystem"],
             swiftSettings: sharedSwiftSettings + [.defaultIsolation(MainActor.self)]

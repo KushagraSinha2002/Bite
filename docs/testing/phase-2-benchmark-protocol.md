@@ -46,7 +46,13 @@ The meals are in the Files app under **On My iPhone, Bite, Benchmark**: one fold
 ## Running the evaluation
 
 ```bash
-BITE_BENCHMARK_DIR=~/BiteBenchmark scripts/evaluate.sh
+BITE_BENCHMARK_DIR=~/BiteBenchmark BITE_VARIANT=stub scripts/evaluate.sh
 ```
 
-The report shows identification accuracy and calorie error by cuisine group, latency, and confidence calibration. Results go in [phase-2-benchmark.md](phase-2-benchmark.md).
+This runs the `BiteEvaluations` test target (Apple's Evaluations framework) on a simulator. It is not part of `Bite.xctestplan`, so CI never needs the photos.
+
+- `BITE_VARIANT` picks the recognizer; the names are listed in `BiteKit/Tests/BiteEvaluations/BenchmarkVariants.swift`. `stub` is Phase 1's behaviour and scores zero, as a floor.
+- `BITE_ANGLE` is `top` (default) or `angled`.
+- Each run writes `results/<variant>-<angle>-<time>/` in the benchmark folder: `report.md`, `rows.json` (every meal's prediction and score, used to fit confidence calibration) and an `.xcevalresult` that Xcode opens.
+
+The report shows identity recall and precision, calorie error (mean and median), portion error over correctly named foods, latency p50 and p90 per cuisine group, and a confidence calibration table. Food matching uses the catalog: an item's `foodID`, or else its name or alias. Simulator latency is not the exit-gate number; that is measured on the iPhone 15 Pro Max. Results go in [phase-2-benchmark.md](phase-2-benchmark.md).
