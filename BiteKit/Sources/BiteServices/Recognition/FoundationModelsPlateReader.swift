@@ -20,12 +20,16 @@ public struct FoundationModelsPlateReader: PhotoRecognizing {
     private let catalog: FoodCatalog
     private let schema: GenerationSchema
 
-    /// Creates a reader using `model`, naming foods from `catalog`.
-    public init(model: any LanguageModel, recognizer: RecognizedFood.Recognizer, catalog: FoodCatalog) throws {
+    /// Creates a reader using `model`, naming foods from `catalog`. With `namesAndCountsOnly`,
+    /// the model isn't asked for containers or sizes, so other portions are typical servings.
+    public init(
+        model: any LanguageModel, recognizer: RecognizedFood.Recognizer, catalog: FoodCatalog,
+        namesAndCountsOnly: Bool = false
+    ) throws {
         self.model = model
         self.recognizer = recognizer
         self.catalog = catalog
-        schema = try Self.schema(names: catalog.foods.map(\.name))
+        schema = try Self.schema(names: catalog.foods.map(\.name), namesAndCountsOnly: namesAndCountsOnly)
     }
 
     /// Whether `model` can read images at all right now.
@@ -35,16 +39,21 @@ public struct FoundationModelsPlateReader: PhotoRecognizing {
 
     /// The catalog foods the model names in `image`.
     public func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
-        let session = LanguageModelSession(model: model, instructions: Self.instructions)
-        let content: GeneratedContent
         do {
-            content = try await session.respond(schema: schema) {
-                "List each separate food or drink in this photo."
-                Attachment(image).label("meal")
-            }.content
+            return try await read(image)
         } catch {
             throw Self.analysisError(for: error)
         }
+    }
+
+    /// The catalog foods the model names in `image`, throwing the model's own errors, such
+    /// as Private Cloud Compute's daily limit.
+    func read(_ image: CGImage) async throws -> [RecognizedFood] {
+        let session = LanguageModelSession(model: model, instructions: Self.instructions)
+        let content = try await session.respond(schema: schema) {
+            "List each separate food or drink in this photo."
+            Attachment(image).label("meal")
+        }.content
         return Self.foods(in: content, catalog: catalog, recognizer: recognizer)
     }
 
@@ -62,7 +71,17 @@ public struct FoundationModelsPlateReader: PhotoRecognizing {
         weights or nutrients.
         """
 
-    static func schema(names: [String]) throws -> GenerationSchema {
+    static func schema(names: [String], namesAndCountsOnly: Bool = false) throws -> GenerationSchema {
+        let portions: [DynamicGenerationSchema.Property] = [
+            .init(
+                name: "container", description: "What it is served in",
+                schema: DynamicGenerationSchema(name: "Container", anyOf: PortionEstimator.containers),
+                isOptional: true),
+            .init(
+                name: "size", description: "The serving size compared with a usual one",
+                schema: DynamicGenerationSchema(name: "Size", anyOf: PortionEstimator.Size.allCases.map(\.rawValue)),
+                isOptional: true),
+        ]
         let item = DynamicGenerationSchema(
             name: "PlateItem",
             properties: [
@@ -75,18 +94,10 @@ public struct FoundationModelsPlateReader: PhotoRecognizing {
                 .init(
                     name: "count", description: "Number of pieces, for counted foods",
                     schema: DynamicGenerationSchema(type: Int.self, guides: [.range(1...20)]), isOptional: true),
-                .init(
-                    name: "container", description: "What it is served in",
-                    schema: DynamicGenerationSchema(name: "Container", anyOf: PortionEstimator.containers),
-                    isOptional: true),
-                .init(
-                    name: "size", description: "The serving size compared with a usual one",
-                    schema: DynamicGenerationSchema(
-                        name: "Size", anyOf: PortionEstimator.Size.allCases.map(\.rawValue)),
-                    isOptional: true),
+            ] + (namesAndCountsOnly ? [] : portions) + [
                 .init(
                     name: "certainty", description: "How sure you are about the name",
-                    schema: DynamicGenerationSchema(name: "Certainty", anyOf: Array(certainty.keys.sorted()))),
+                    schema: DynamicGenerationSchema(name: "Certainty", anyOf: Array(certainty.keys.sorted())))
             ]
         )
         let plate = DynamicGenerationSchema(

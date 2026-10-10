@@ -18,6 +18,7 @@ struct AppPreferencesTests {
         #expect(!preferences.hideCalories)
         #expect(!preferences.healthSyncEnabled)
         #expect(!preferences.reduceBiteAnimations)
+        #expect(!preferences.privateCloudComputeEnabled)
     }
 
     @Test func changesPersistAcrossInstances() throws {
@@ -30,6 +31,14 @@ struct AppPreferencesTests {
         #expect(reloaded.hideCalories)
         #expect(reloaded.healthSyncEnabled)
         #expect(!reloaded.firstScanCompleted)
+    }
+
+    @Test func privateCloudComputeSettingReadsTheCurrentValue() throws {
+        let preferences = AppPreferences(defaults: try makeDefaults())
+        let setting = preferences.privateCloudComputeSetting
+        #expect(!setting())
+        preferences.privateCloudComputeEnabled = true
+        #expect(setting())
     }
 
     @Test func uiTestingDependenciesDisableAmbientAnimation() throws {

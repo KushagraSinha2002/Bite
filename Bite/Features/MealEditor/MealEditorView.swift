@@ -2,8 +2,8 @@ import BiteDesignSystem
 import BiteDomain
 import SwiftUI
 
-/// The confirmation sheet (PRD CON-1 to CON-7): check and correct a meal before it's saved,
-/// or edit a saved one. Create and edit differ only in the title, the button and photo removal.
+/// The confirmation sheet (PRD CON-1 to CON-7, REC-2 to REC-6): check and correct a meal
+/// before it's saved, or edit a saved one. Create and edit differ only in the title, the button and photo removal.
 ///
 /// Show it inside a `NavigationStack`; it adds its own title and toolbar.
 struct MealEditorView: View {
@@ -15,12 +15,14 @@ struct MealEditorView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     @State private var isConfirmingDiscard = false
+    @State private var isConfirmingLowConfidence = false
     @State private var saves = 0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: BiteSpacing.medium) {
                 MealHeaderSection(model: model)
+                RecognitionSummarySection(model: model)
                 ItemsSection(model: model)
                 MealTotalsCard(meal: model.draft.meal)
                 NotesAndTagsSection(meal: $model.draft.meal)
@@ -49,6 +51,22 @@ struct MealEditorView: View {
             } label: {
                 Text(.editorKeepEditing)
             }
+        }
+        .confirmationDialog(
+            Text(.lowConfidenceTitle), isPresented: $isConfirmingLowConfidence, titleVisibility: .visible
+        ) {
+            Button {
+                Task { await save() }
+            } label: {
+                Text(.lowConfidenceSave)
+            }
+            .accessibilityIdentifier("low-confidence-save")
+            Button(role: .cancel) {
+            } label: {
+                Text(.lowConfidenceReview)
+            }
+        } message: {
+            Text(.lowConfidenceMessage)
         }
         .alert(
             Text(model.saveFailure == .photo ? .editorPhotoSaveFailedTitle : .editorSaveFailedTitle),
@@ -117,7 +135,11 @@ struct MealEditorView: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button {
-                Task { await save() }
+                if model.needsLowConfidenceConfirmation {
+                    isConfirmingLowConfidence = true
+                } else {
+                    Task { await save() }
+                }
             } label: {
                 if model.isSaving {
                     ProgressView()

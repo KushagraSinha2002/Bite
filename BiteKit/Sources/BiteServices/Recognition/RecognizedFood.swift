@@ -6,6 +6,13 @@ import Foundation
 public protocol PhotoRecognizing: Sendable {
     /// The catalog foods in `image`, most prominent first. Empty when no food is recognised.
     func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood]
+    /// Gets ready for a photo, so recognising it is faster.
+    func prewarm()
+}
+
+extension PhotoRecognizing {
+    /// Does nothing: most recognizers have nothing to prepare.
+    public func prewarm() {}
 }
 
 /// A catalog food recognised in a photo, with a portion in natural servings.
@@ -14,7 +21,7 @@ public protocol PhotoRecognizing: Sendable {
 /// calibrated confidence.
 public struct RecognizedFood: Hashable, Sendable {
     /// Where the portion came from, most to least reliable.
-    public enum PortionSource: String, Hashable, Sendable, Codable {
+    public enum PortionSource: String, Hashable, Sendable, Codable, CodingKeyRepresentable {
         /// Measured from LiDAR depth.
         case depth
         /// A count of pieces, such as 2 rotis.
@@ -26,7 +33,7 @@ public struct RecognizedFood: Hashable, Sendable {
     }
 
     /// Who named the food.
-    public enum Recognizer: String, Hashable, Sendable, Codable {
+    public enum Recognizer: String, Hashable, Sendable, Codable, CodingKeyRepresentable {
         /// Apple's on-device Foundation Model.
         case onDeviceModel
         /// Apple's Private Cloud Compute model, after the user opted in.
@@ -47,6 +54,8 @@ public struct RecognizedFood: Hashable, Sendable {
     public var identityScore: Double
     /// Who named the food.
     public var recognizer: Recognizer
+    /// Where the food is in the photo, when a classifier placed it.
+    public var region: DraftRecognition.Box?
 
     /// Creates a recognised food.
     public init(
@@ -55,7 +64,8 @@ public struct RecognizedFood: Hashable, Sendable {
         serving: Food.Serving,
         portionSource: PortionSource,
         identityScore: Double,
-        recognizer: Recognizer
+        recognizer: Recognizer,
+        region: DraftRecognition.Box? = nil
     ) {
         self.food = food
         self.servings = servings
@@ -63,6 +73,7 @@ public struct RecognizedFood: Hashable, Sendable {
         self.portionSource = portionSource
         self.identityScore = min(max(identityScore, 0), 1)
         self.recognizer = recognizer
+        self.region = region
     }
 
     /// The amount eaten in the food's ``Food/per100Unit``.

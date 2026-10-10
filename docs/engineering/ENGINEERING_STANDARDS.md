@@ -126,7 +126,7 @@ Rules:
 
 ## 8. Privacy and security
 
-- Data stays on the device in the MVP.
+- Data stays on the device in the MVP. The one exception is the opt-in Private Cloud Compute second look ([ADR-009](../decisions/ADR-009-recognition-stack.md)): off by default, explained in Settings, and only for low-confidence photos.
 - Request permissions in context, with clear purpose strings.
 - Strip location metadata from shared images.
 - Privacy manifest maintained; App Privacy details reviewed each release.

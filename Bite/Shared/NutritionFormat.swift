@@ -72,6 +72,22 @@ enum NutritionFormat {
         }
     }
 
+    /// An item's portion, following PRD REC-6 for estimates: with its weight when Bite is
+    /// sure of the portion, "About …" when it isn't. Other portions are as ``portion(_:locale:)``.
+    static func estimatedPortion(
+        _ item: MealItem, facts: NutritionFacts?, locale: Locale = .autoupdatingCurrent
+    ) -> String? {
+        guard let text = portion(item.portion, locale: locale) else { return nil }
+        guard item.provenance == .estimate, let confidence = item.portionConfidence else { return text }
+        guard confidence.level == .high else { return String(localized: .portionAbout(text)) }
+        guard item.portion.unit == .serving, let servings = item.portion.amount, let facts,
+            let servingAmount = facts.servingAmount,
+            let weight = portion(
+                Portion(amount: (servings * servingAmount / 5).rounded() * 5, unit: facts.per100Unit), locale: locale)
+        else { return text }
+        return String(localized: .portionWithWeight(text, weight))
+    }
+
     /// A portion description as printed on a pack, with metric units written one way and
     /// spaced from the number ("20g" and "200 ML" read "20 g" and "200 mL"), and a generic
     /// "1 portion (70 g)" or "Per serve (18.8 g)" reduced to its size, "70 g".

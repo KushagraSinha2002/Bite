@@ -1,4 +1,5 @@
 import BiteDomain
+import BiteTestSupport
 import CoreGraphics
 import Foundation
 import FoundationModels
@@ -76,17 +77,23 @@ struct RecognitionTests {
     }
 
     @Test func fusionBlendsAgreementAndAddsConfidentMisses() {
+        let plate = DraftRecognition.Box(x: 0.1, y: 0.1, width: 0.4, height: 0.4)
+        let bowl = DraftRecognition.Box(x: 0.6, y: 0.5, width: 0.3, height: 0.3)
         let regions = [
-            FusedPhotoRecognizer.Region(probabilities: ["roti": 0.8, "rice": 0.1], top: (roti, 0.8)),
-            FusedPhotoRecognizer.Region(probabilities: ["rice": 0.7], top: (rice, 0.7)),
+            FusedPhotoRecognizer.Region(probabilities: ["roti": 0.8, "rice": 0.1], top: (roti, 0.8), box: plate),
+            FusedPhotoRecognizer.Region(probabilities: ["rice": 0.7], top: (rice, 0.7), box: bowl),
         ]
 
-        let fused = FusedPhotoRecognizer.fuse(named: [recognized(roti, score: 0.5)], regions: regions)
+        let fused = FusedPhotoRecognizer.fuse(
+            named: [recognized(roti, score: 0.5), recognized(dal, score: 0.7)], regions: regions)
 
-        #expect(fused.map(\.food.id) == ["roti", "rice"])
+        #expect(fused.map(\.food.id) == ["roti", "dal", "rice"])
         #expect(abs(fused[0].identityScore - (0.6 * 0.5 + 0.4 * 0.8)) < 1e-9)
-        #expect(fused[1].recognizer == .clip)
-        #expect(abs(fused[1].identityScore - 0.6 * 0.7) < 1e-9)
+        #expect(fused[0].region == plate)
+        #expect(fused[1].region == nil)
+        #expect(fused[2].recognizer == .clip)
+        #expect(fused[2].region == bowl)
+        #expect(abs(fused[2].identityScore - 0.6 * 0.7) < 1e-9)
     }
 
     @Test func fusionIgnoresUnsureClassifierTops() {
@@ -121,6 +128,20 @@ struct RecognitionTests {
         #expect(calibrator.portionConfidence(of: recognized(roti, source: .typical)).value == 0.35)
     }
 
+    @Test func bundledCalibrationLoadsAndKeysByName() throws {
+        let bundled = try ConfidenceCalibrator.bundled()
+        #expect(bundled.portion[.depth] != nil)
+
+        let fitted = ConfidenceCalibrator(
+            version: 3, fittedOn: "v1-fm-vision-top", identity: [.onDeviceModel: .init(a: -6, b: 3)])
+        let json = try #require(String(data: JSONEncoder().encode(fitted), encoding: .utf8))
+        #expect(json.contains("\"onDeviceModel\":{"))
+        #expect(try JSONDecoder().decode(ConfidenceCalibrator.self, from: Data(json.utf8)) == fitted)
+        #expect(abs(fitted.identityConfidence(of: recognized(dal, score: 0.5)).value - 0.5) < 1e-9)
+        #expect(fitted.identityConfidence(of: recognized(dal, score: 0.9)).value > 0.9)
+        #expect(fitted.identityConfidence(of: recognized(dal, score: 0.9, recognizer: .clip)).value == 0.9)
+    }
+
     @Test func analyzerFillsItemsFactsAndCalorieWeightedConfidence() async throws {
         let foods = [recognized(roti, servings: 2, source: .count, score: 0.9), recognized(dal, score: 0.6)]
         let analyzer = RecognitionPhotoAnalyzer(recognizer: FixedRecognizer(foods: foods))
@@ -137,6 +158,64 @@ struct RecognitionTests {
         #expect(abs((draft.meal.overallConfidence?.value ?? 0) - expected) < 1e-6)
         #expect(draft.facts.count == 2)
         #expect(draft.newPhotos.count == 1)
+        #expect(draft.meal.name == "Roti and Dal")
+        #expect(draft.recognition?.suggestsAnotherAngle == true)
+    }
+
+    @Test func anotherAngleOnlyWhenSomethingIsUncertain() {
+        func suggests(_ foods: [RecognizedFood]) -> Bool {
+            var draft = MealDraft(meal: Meal())
+            RecognitionPhotoAnalyzer.fill(&draft, with: foods, calibrator: ConfidenceCalibrator())
+            return draft.recognition?.suggestsAnotherAngle ?? false
+        }
+        #expect(!suggests([recognized(roti, servings: 2, source: .count)]))
+        #expect(!suggests([recognized(dal, source: .depth)]))
+        #expect(suggests([recognized(dal, source: .typical)]))
+        #expect(suggests([recognized(roti, source: .count, score: 0.3)]))
+    }
+
+    @Test func secondLookMergesNamesAndCountsIntoLowConfidencePhotos() async throws {
+        let unsure = [recognized(roti, source: .typical, score: 0.3), recognized(rice, score: 0.3)]
+        let named = [
+            recognized(roti, servings: 3, source: .count, score: 0.9, recognizer: .privateCloudCompute),
+            recognized(dal, score: 0.7, recognizer: .privateCloudCompute),
+        ]
+        let analyzer = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: unsure), secondLook: FixedSecondLook(result: .foods(named)))
+
+        let draft = try await analyzer.draft(for: DraftPhoto(data: TestImages.jpeg()), source: .camera, now: .now)
+
+        #expect(draft.meal.items.map(\.name) == ["Roti", "Rice", "Dal"])
+        #expect(draft.meal.items[0].portion == .servings(3, each: "1 roti"))
+        #expect(draft.meal.items[0].identityConfidence == Confidence(0.9))
+        #expect(draft.meal.items[1].identityConfidence == Confidence(0.3))
+        let checked = draft.meal.items.map { draft.recognition?.isCheckedInCloud($0.id) == true }
+        #expect(checked == [true, false, true])
+    }
+
+    @Test func secondLookIsOnlyAskedAboutLowConfidenceAndReportsTheLimit() async throws {
+        let photo = DraftPhoto(data: try TestImages.jpeg())
+        let sure = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: [recognized(dal, source: .depth)]),
+            secondLook: FixedSecondLook(result: .limitReached))
+        #expect(try await sure.draft(for: photo, source: .camera, now: .now).recognition?.cloudCheck == nil)
+
+        let unsure = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: [recognized(rice, score: 0.3)]),
+            secondLook: FixedSecondLook(result: .limitReached))
+        let limited = try await unsure.draft(for: photo, source: .camera, now: .now)
+        #expect(limited.recognition?.cloudCheck == .limitReached)
+        #expect(limited.meal.items.map(\.name) == ["Rice"])
+    }
+
+    @Test func plateReaderAsksForNamesAndCountsOnlyWhenTold() throws {
+        let names = catalog.foods.map(\.name)
+        let full = try FoundationModelsPlateReader.schema(names: names).debugDescription
+        let brief = try FoundationModelsPlateReader.schema(names: names, namesAndCountsOnly: true).debugDescription
+        #expect(full.contains("container"))
+        #expect(!brief.contains("container"))
+        #expect(!brief.contains("Size"))
+        #expect(brief.contains("count"))
     }
 
     @Test func analyzerThrowsWhenNothingIsRecognised() async throws {
@@ -153,6 +232,63 @@ struct RecognitionTests {
         #expect(draft.newPhotos.count == 1)
     }
 
+    @Test func depthVolumeMeasuresWhatStandsAboveTheTable() throws {
+        let size = 200
+        var depths = [Float](repeating: 0.4, count: size * size)
+        for row in 80..<120 {
+            for column in 80..<120 {
+                depths[row * size + column] = 0.37
+            }
+        }
+        let map = DepthMap(width: size, height: size, depths: depths, fx: 200, fy: 200, cx: 100, cy: 100)
+
+        let volume = try #require(map.volumeAboveTable())
+
+        let side = 40 * 0.37 / 200
+        #expect(abs(volume - side * side * 0.03 * 1_000_000) < 5)
+    }
+
+    @Test func depthVolumeNeedsATable() throws {
+        let map = DepthMap(
+            width: 20, height: 20, depths: [Float](repeating: .nan, count: 400), fx: 20, fy: 20, cx: 10, cy: 10)
+        #expect(map.volumeAboveTable() == nil)
+        #expect(DepthMap.read(from: try TestImages.jpeg()) == nil)
+    }
+
+    @Test func depthSetsTheSingleUncountedFoodsPortion() {
+        let bowl = dal.typicalServing.amount
+        let measured = DepthPortion.apply(volume: bowl * 1.5 / DepthPortion.fillFactor, to: [recognized(dal)])
+        #expect(measured[0].servings == 1.5)
+        #expect(measured[0].portionSource == .depth)
+
+        let several = [recognized(dal), recognized(rice)]
+        #expect(DepthPortion.apply(volume: bowl, to: several) == several)
+        let counted = [recognized(roti, servings: 2, source: .count)]
+        #expect(DepthPortion.apply(volume: 500, to: counted) == counted)
+        #expect(DepthPortion.apply(volume: bowl * 20, to: [recognized(dal)])[0].portionSource == .typical)
+    }
+
+    @Test func liveAnalyzerRecognisesPhotosAndKeepsThemWhenUnavailable() async throws {
+        func analyzer(_ recognizer: any PhotoRecognizing) -> LiveMealAnalyzer {
+            LiveMealAnalyzer(
+                mealStore: FakeMealStore(), productLookup: FakeProductLookup(),
+                labelReader: FakeLabelReader(result: .failure(.labelUnreadable)),
+                photoRecognizer: recognizer)
+        }
+        let photo = MealInput.photo(DraftPhoto(data: try TestImages.jpeg()), source: .camera)
+
+        let recognised = try await analyzer(FixedRecognizer(foods: [recognized(dal)])).analyze(photo)
+        #expect(recognised.meal.items.map(\.name) == ["Dal"])
+
+        let kept = try await analyzer(FailingRecognizer(error: .serviceUnavailable)).analyze(photo)
+        #expect(kept.meal.items.isEmpty)
+        #expect(kept.newPhotos.count == 1)
+
+        await #expect(throws: AnalysisError.noFoodDetected) {
+            try await analyzer(FailingRecognizer(error: .noFoodDetected)).analyze(photo)
+        }
+    }
+
     private static func image() throws -> CGImage {
         try ImageDownsampler.cgImage(from: TestImages.jpeg(), maxPixelSize: 64)
     }
@@ -163,6 +299,22 @@ private struct FixedRecognizer: PhotoRecognizing {
 
     func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
         foods
+    }
+}
+
+private struct FixedSecondLook: SecondLooking {
+    let result: SecondLookResult
+
+    func secondLook(at image: CGImage) async -> SecondLookResult {
+        result
+    }
+}
+
+private struct FailingRecognizer: PhotoRecognizing {
+    let error: AnalysisError
+
+    func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
+        throw error
     }
 }
 

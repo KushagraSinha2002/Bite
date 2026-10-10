@@ -4,7 +4,8 @@ import Foundation
 /// The live ``DraftStoring`` implementation: one draft as JSON plus its photo files.
 ///
 /// Layout under the folder (default `Application Support/Drafts`):
-/// - `draft.json`: the meal, facts, flags, photo metadata and the time it was stored.
+/// - `draft.json`: the meal, facts, flags, recognition regions, photo metadata and the time it
+///   was stored.
 /// - `<photoID>.photo`: each new photo's image data.
 ///
 /// Files use complete file protection: a draft is only needed while the app is in use.
@@ -20,6 +21,8 @@ public actor FileDraftStore: DraftStoring {
         let photos: [Photo]
         let isTimeFromPhoto: Bool
         let facts: [UUID: NutritionFacts]
+        /// Missing from drafts stored before Phase 2.
+        let recognition: DraftRecognition?
         let savedAt: Date
     }
 
@@ -53,6 +56,7 @@ public actor FileDraftStore: DraftStoring {
             photos: draft.newPhotos.map { Document.Photo(id: $0.id, capturedAt: $0.capturedAt, role: $0.role) },
             isTimeFromPhoto: draft.isTimeFromPhoto,
             facts: draft.facts,
+            recognition: draft.recognition,
             savedAt: now()
         )
         try JSONEncoder().encode(document).write(to: documentFile, options: Self.writeOptions)
@@ -78,7 +82,8 @@ public actor FileDraftStore: DraftStoring {
                 meal: document.meal,
                 newPhotos: photos,
                 isTimeFromPhoto: document.isTimeFromPhoto,
-                facts: document.facts
+                facts: document.facts,
+                recognition: document.recognition
             )
             return StoredDraft(draft: draft, savedAt: document.savedAt)
         } catch {

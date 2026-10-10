@@ -247,7 +247,7 @@ sequenceDiagram
 |---|---|---|
 | Photo, Apple Intelligence on | `RecognitionPhotoAnalyzer` with `FoundationModelsPlateReader`, fused with `CLIPFoodClassifier` regions when the CLIP model is installed | catalog items with natural portions, catalog values and calibrated confidence |
 | Photo, Apple Intelligence off | `RecognitionPhotoAnalyzer` with `ClassifierPhotoRecognizer` (CLIP), or the Phase 1 stub without the model | the same, typical servings only |
-| Photo, low confidence, Private Cloud Compute opted in and online | a second look with `PrivateCloudComputeLanguageModel` | names and counts only; values still from the catalog |
+| Photo, low confidence, Private Cloud Compute opted in and online | `PrivateCloudSecondLook`: `FoundationModelsPlateReader` on `PrivateCloudComputeLanguageModel`, asking for names and counts only | merged in: the more confident identity, a count where the device only guessed; values still from the catalog; items marked |
 | Text or voice | Foundation Models parser, else `MealDescriptionParser` | items with quantities, resolved against the catalog |
 
 ```mermaid
@@ -262,6 +262,8 @@ flowchart LR
     Catalog --> Calibrate[ConfidenceCalibrator_Platt]
     Calibrate --> Draft[MealDraft]
 ```
+
+`OnDevicePhotoRecognizer` picks the stage per photo, because Apple Intelligence can change while the app runs; when nothing can run, `LiveMealAnalyzer` falls back to the stub. Opening the capture sheet prewarms the Foundation Models session. The CLIP model is specialized for the device in the background at launch, so a photo taken before it is ready skips CLIP instead of waiting. A recognised draft carries `DraftRecognition`: a box per item in the photo and whether another angle could help. With several foods, the capture sheet goes through a `selecting` state first (REC-4), then `confirming`. The editor tints the boxes by confidence and names what Bite is least sure about (REC-2), shows identity and portion badges (REC-3), shows grams only for high-confidence portions (REC-6), asks before saving a low-confidence meal (CON-2), and offers another angle that replaces or merges with the estimate (REC-5). UI tests drive this through `-fake-recognition`. When overall confidence is low and the user has turned on Private Cloud Compute in Settings, `RecognitionPhotoAnalyzer` asks a `SecondLooking` service and records the result in `DraftRecognition.cloudCheck`, which shows a "Checked with Private Cloud Compute" badge or, when today's limit is reached, a note that the estimate is the device's alone. Settings offers the toggle only when `AppDependencies.hasPrivateCloudCompute` is true (the entitlement is in place) or a UI test passes `-fake-private-cloud-compute`. In Photo mode the camera switches to the LiDAR camera on Pro iPhones; Barcode and Label switch back for the macro lens. Depth sets the portion only when the photo holds one uncounted food: `DepthMap` fits the table plane and measures the volume above it, and a fill factor the benchmark refits turns that into grams.
 
 - Recognizers return `RecognizedFood`: a catalog `Food`, servings, where the portion came from, and an uncalibrated identity score. `ConfidenceCalibrator` maps scores to `Confidence` per recognizer; overall confidence is the calorie-weighted item confidence.
 - `FoodCatalog` ([ADR-010](../decisions/ADR-010-nutrition-source.md)) is the only source of values. Models choose from its dish names through a guided-generation schema, so they can't invent foods or numbers.
@@ -332,6 +334,10 @@ public protocol PhotoRecognizing: Sendable {
 
 public protocol FoodImageClassifying: Sendable {
     func probabilities(for image: CGImage) async throws -> [(food: Food, probability: Double)]
+}
+
+public protocol SecondLooking: Sendable {
+    func secondLook(at image: CGImage) async -> SecondLookResult  // foods, limitReached or unavailable
 }
 ```
 

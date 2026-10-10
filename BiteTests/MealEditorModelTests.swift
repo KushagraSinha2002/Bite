@@ -172,6 +172,21 @@ struct MealEditorModelTests {
         #expect(item.nutrition?.calories == 90)
     }
 
+    @Test func lowConfidenceAsksBeforeSavingUntilThePortionIsSet() throws {
+        let rice = MealItem(
+            name: "Rice", portion: .servings(1, each: "1 bowl"), nutrition: Nutrition(calories: 200),
+            estimatedNutrition: Nutrition(calories: 200), identityConfidence: Confidence(0.9),
+            portionConfidence: Confidence(0.3), provenance: .estimate)
+        let model = model(MealDraft(meal: Meal(loggedAt: now, source: .camera, items: [rice])), stores: Stores())
+        #expect(model.needsLowConfidenceConfirmation)
+
+        model.setPortionAmount(1.5, for: rice.id)
+
+        #expect(model.draft.meal.items[0].portionConfidence == nil)
+        #expect(!model.needsLowConfidenceConfirmation)
+        #expect(!self.model(model.draft, mode: .edit, stores: Stores()).needsLowConfidenceConfirmation)
+    }
+
     @Test func editedValuesBecomeTheUsers() throws {
         let model = model(MealDraft.previewPackaged, stores: Stores())
         model.draft.meal.items[0].setValue(100, for: .calories)

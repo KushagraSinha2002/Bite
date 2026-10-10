@@ -23,20 +23,22 @@ public struct ClassifierPhotoRecognizer: PhotoRecognizing {
 
     /// The top catalog food of each region in `image`.
     public func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
-        let crops = await RegionFinder.crops(of: image)
-        var best: [String: (food: Food, probability: Double)] = [:]
-        for crop in crops.count > 1 ? crops : [image] {
-            guard let top = try? await classifier.probabilities(for: crop).first,
+        let regions = await RegionFinder.regions(of: image)
+        let crops: [(image: CGImage, box: DraftRecognition.Box?)] =
+            regions.count > 1 ? regions.map { ($0.image, $0.box) } : [(image, regions.first?.box)]
+        var best: [String: (food: Food, probability: Double, box: DraftRecognition.Box?)] = [:]
+        for crop in crops {
+            guard let top = try? await classifier.probabilities(for: crop.image).first,
                 top.probability >= Self.minimumProbability
             else { continue }
             if top.probability > best[top.food.id]?.probability ?? 0 {
-                best[top.food.id] = top
+                best[top.food.id] = (top.food, top.probability, crop.box)
             }
         }
-        return best.values.sorted { $0.probability > $1.probability }.map { food, probability in
+        return best.values.sorted { $0.probability > $1.probability }.map { food, probability, box in
             RecognizedFood(
                 food: food, servings: 1, serving: food.typicalServing, portionSource: .typical,
-                identityScore: probability, recognizer: .clip)
+                identityScore: probability, recognizer: .clip, region: box)
         }
     }
 }

@@ -210,6 +210,25 @@ struct FileDraftStoreTests {
         #expect(loaded.savedAt == savedAt)
     }
 
+    @Test func recognitionRoundTripsAndOlderDraftsLoadWithout() async throws {
+        var draft = try sampleDraft()
+        let itemID = try #require(draft.meal.items.first?.id)
+        draft.recognition = DraftRecognition(
+            regions: [itemID: .init(x: 0.1, y: 0.2, width: 0.3, height: 0.4)], suggestsAnotherAngle: true,
+            cloudCheck: .checked([itemID]))
+        try await store.saveDraft(draft)
+        #expect(try await store.loadDraft()?.draft == draft)
+
+        let file = temporary.url.appending(path: "Drafts/draft.json")
+        var document = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        document["recognition"] = nil
+        try JSONSerialization.data(withJSONObject: document).write(to: file)
+
+        var older = draft
+        older.recognition = nil
+        #expect(try await store.loadDraft()?.draft == older)
+    }
+
     @Test func savingReplacesPhotosThatAreGone() async throws {
         var draft = try sampleDraft()
         try await store.saveDraft(draft)

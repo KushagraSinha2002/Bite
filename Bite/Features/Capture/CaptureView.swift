@@ -6,7 +6,8 @@ import SwiftUI
 /// The capture sheet (PRD CAP-1 to CAP-8): every way to log a meal, in one sheet.
 ///
 /// It opens in the mode of the entry point that presented it. One camera session serves
-/// Photo, Barcode and Label, so switching between them is instant; the camera stops in
+/// Photo, Barcode and Label, so switching between them is instant (Photo swaps to the LiDAR
+/// camera on Pro iPhones, for depth); the camera stops in
 /// Describe and Recent, when a draft is being confirmed, in the background, and when the
 /// sheet closes.
 struct CaptureView: View {
@@ -30,6 +31,7 @@ struct CaptureView: View {
             guard model == nil else { return }
             model = CaptureViewModel(mode: initialMode, analyzer: analyzer)
             camera = cameraFactory.make()
+            analyzer.prewarm()
         }
         .accessibilityIdentifier("capture-sheet")
     }
@@ -49,7 +51,7 @@ private struct CaptureContent: View {
         guard model.mode.usesCamera else { return false }
         switch model.phase {
         case .capturing, .analyzing: return true
-        case .confirming, .failed: return false
+        case .selecting, .confirming, .failed: return false
         }
     }
 
@@ -61,6 +63,8 @@ private struct CaptureContent: View {
         Group {
             if case .confirming(let draft) = model.phase {
                 MealEditorHost(mode: .create, draft: draft, onFinish: onFinish)
+            } else if case .selecting(let draft) = model.phase {
+                RecognitionSelectionView(draft: draft) { model.confirmSelection($0) }
             } else {
                 capture
             }
@@ -73,10 +77,14 @@ private struct CaptureContent: View {
             if camera.access == .notDetermined {
                 await camera.requestAccess()
             }
+            await camera.setPrefersDepth(model.mode == .photo)
             await camera.start()
         }
         .onAppear { FlowSignpost.end(.captureOpen) }
-        .onChange(of: model.mode) { FlowSignpost.end(.modeSwitch) }
+        .onChange(of: model.mode) { _, mode in
+            FlowSignpost.end(.modeSwitch)
+            Task { await camera.setPrefersDepth(mode == .photo) }
+        }
         .onDisappear {
             model.cancelAnalysis()
             loader.cancel()
@@ -132,7 +140,7 @@ private struct CaptureContent: View {
                 capturing
             case .analyzing(let input):
                 AnalyzingView(message: input.progressMessage) { model.cancelAnalysis() }
-            case .confirming:
+            case .selecting, .confirming:
                 EmptyView()
             case .failed(let failure):
                 CaptureFailureView(content: failure) { action in

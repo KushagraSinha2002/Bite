@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.mealStore) private var mealStore
     @Environment(\.draftStore) private var draftStore
+    @Environment(AppRouter.self) private var router
     @State private var model: HomeViewModel?
     #if DEBUG
         @State private var isBenchmarkPresented = false
@@ -23,8 +24,17 @@ struct HomeView: View {
         .background(.biteBackground)
         .navigationTitle(Text(.appName))
         .navigationBarTitleDisplayMode(.inline)
-        #if DEBUG
-            .toolbar {
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    router.present(.settings)
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel(Text(.homeSettings))
+                .accessibilityIdentifier("home-settings")
+            }
+            #if DEBUG
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         isBenchmarkPresented = true
@@ -34,7 +44,9 @@ struct HomeView: View {
                     .accessibilityLabel(Text(verbatim: "Benchmark"))
                     .accessibilityIdentifier("home-benchmark")
                 }
-            }
+            #endif
+        }
+        #if DEBUG
             .fullScreenCover(isPresented: $isBenchmarkPresented) {
                 BenchmarkView()
             }

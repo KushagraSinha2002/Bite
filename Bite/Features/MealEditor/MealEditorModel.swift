@@ -89,6 +89,12 @@ final class MealEditorModel {
         now()
     }
 
+    /// Whether saving asks the user to confirm first, because Bite is unsure about the
+    /// meal as it is now (PRD CON-2).
+    var needsLowConfidenceConfirmation: Bool {
+        mode == .create && Meal.overallConfidence(of: draft.meal.items)?.level == .low
+    }
+
     // MARK: Items
 
     /// Adds an empty item at the end and returns its ID.
@@ -117,9 +123,11 @@ final class MealEditorModel {
     func scaleItem(_ itemID: MealItem.ID, by factor: Double) {
         guard let index = draft.meal.items.firstIndex(where: { $0.id == itemID }) else { return }
         draft.meal.items[index] = draft.meal.items[index].scaled(by: factor)
+        draft.meal.items[index].portionConfidence = nil
     }
 
     /// Sets how much of an item was eaten, in its current unit, and keeps its values in step.
+    /// The user set the portion, so Bite's confidence in it no longer applies.
     ///
     /// A pack's values are recomputed from its facts. Otherwise the values scale with the
     /// amount, as they do for "twice as much"; an item that had no amount just gets one.
@@ -136,6 +144,7 @@ final class MealEditorModel {
         }
         updated.portion.amount = amount
         updated.portion.label = item.portion.baseLabel
+        updated.portionConfidence = nil
         draft.meal.items[index] = updated
     }
 
@@ -159,7 +168,15 @@ final class MealEditorModel {
         guard let nutrition else { return }
         item.nutrition = nutrition
         item.estimatedNutrition = nutrition
+        item.portionConfidence = nil
         draft.meal.items[index] = item
+    }
+
+    // MARK: Recognition
+
+    /// Uses another angle's analysis (PRD REC-5).
+    func applyAngle(_ angle: MealDraft, use: DraftRecognition.AngleUse) {
+        draft = draft.addingAngle(angle, use: use)
     }
 
     // MARK: Photos
@@ -203,6 +220,7 @@ final class MealEditorModel {
         defer { isSaving = false }
 
         var meal = MealValidation.normalized(draft.meal)
+        meal.overallConfidence = Meal.overallConfidence(of: meal.items) ?? meal.overallConfidence
         meal.updatedAt = now()
         var written: [MealPhoto] = []
         for photo in draft.newPhotos {

@@ -65,6 +65,9 @@ protocol CameraControlling: AnyObject, Observable {
     func barcodes() -> AsyncStream<Barcode>
     /// Stops reading barcodes and ends the current stream.
     func stopBarcodes() async
+    /// Uses the LiDAR camera, so photos carry depth for portions, where there is one. It has
+    /// no macro lens, so barcode and label scanning turn this off.
+    func setPrefersDepth(_ prefersDepth: Bool) async
 }
 
 /// The capture session, shareable with the preview layer on the main thread.

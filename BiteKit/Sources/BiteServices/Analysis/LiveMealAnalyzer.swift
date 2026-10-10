@@ -5,7 +5,7 @@ import Foundation
 ///
 /// | Input | Stage |
 /// |---|---|
-/// | Photo | ``StubPhotoAnalyzer``: the photo, no items |
+/// | Photo | a ``PhotoRecognizing`` through ``RecognitionPhotoAnalyzer``; without one, or when it's unavailable, ``StubPhotoAnalyzer``: the photo, no items |
 /// | Text, voice | a ``DescriptionParsing``, then catalog values when a ``FoodCatalog`` is given |
 /// | Barcode | local history, then ``ProductLookup`` |
 /// | Label | ``NutritionLabelReading`` |
@@ -15,7 +15,9 @@ public struct LiveMealAnalyzer: MealAnalyzing {
     private let labelReader: any NutritionLabelReading
     private let descriptionParser: any DescriptionParsing
     private let catalog: FoodCatalog?
-    private let photoAnalyzer: StubPhotoAnalyzer
+    private let photoRecognizer: (any PhotoRecognizing)?
+    private let calibrator: ConfidenceCalibrator
+    private let secondLook: (any SecondLooking)?
     private let now: @Sendable () -> Date
 
     /// Creates the analyzer.
@@ -26,6 +28,9 @@ public struct LiveMealAnalyzer: MealAnalyzing {
     ///   - labelReader: Reads nutrition label photos.
     ///   - descriptionParser: Splits typed and spoken descriptions into items.
     ///   - catalog: Gives described items values; without it they have none.
+    ///   - photoRecognizer: Names the foods in photos.
+    ///   - calibrator: Turns recognizer scores into confidence.
+    ///   - secondLook: Looks again at photos with low overall confidence, after the user opts in.
     ///   - now: The clock for new meals.
     public init(
         mealStore: any MealStoring,
@@ -33,6 +38,9 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         labelReader: any NutritionLabelReading,
         descriptionParser: any DescriptionParsing = DeterministicDescriptionParser(),
         catalog: FoodCatalog? = nil,
+        photoRecognizer: (any PhotoRecognizing)? = nil,
+        calibrator: ConfidenceCalibrator = ConfidenceCalibrator(),
+        secondLook: (any SecondLooking)? = nil,
         now: @escaping @Sendable () -> Date = { .now }
     ) {
         self.mealStore = mealStore
@@ -40,7 +48,9 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         self.labelReader = labelReader
         self.descriptionParser = descriptionParser
         self.catalog = catalog
-        self.photoAnalyzer = StubPhotoAnalyzer()
+        self.photoRecognizer = photoRecognizer
+        self.calibrator = calibrator
+        self.secondLook = secondLook
         self.now = now
     }
 
@@ -50,7 +60,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         let draft: MealDraft
         switch input {
         case .photo(let photo, let source):
-            draft = try photoAnalyzer.draft(for: photo, source: source, now: now())
+            draft = try await photoDraft(photo, source: source)
         case .text(let text):
             draft = try await describedDraft(text, source: .text)
         case .voice(let text):
@@ -65,7 +75,24 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         return draft
     }
 
+    /// Gets the photo recognizer ready.
+    public func prewarm() {
+        photoRecognizer?.prewarm()
+    }
+
     // MARK: Stages
+
+    private func photoDraft(_ photo: DraftPhoto, source: MealSource) async throws(AnalysisError) -> MealDraft {
+        let date = now()
+        if let photoRecognizer {
+            do {
+                return try await RecognitionPhotoAnalyzer(
+                    recognizer: photoRecognizer, calibrator: calibrator, secondLook: secondLook
+                ).draft(for: photo, source: source, now: date)
+            } catch .serviceUnavailable {}
+        }
+        return try StubPhotoAnalyzer().draft(for: photo, source: source, now: date)
+    }
 
     private func describedDraft(_ text: String, source: MealSource) async throws(AnalysisError) -> MealDraft {
         var items = await descriptionParser.items(from: text)

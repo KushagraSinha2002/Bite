@@ -64,3 +64,22 @@ The Debug benchmark screen's **Run a recognizer** runs any variant over the meal
 - **Latency for the exit gate**, on the iPhone 15 Pro Max.
 - **`v2-fm-clip` and `v3-clip`**, which need Core AI; the simulator SDK doesn't have it. Export the model first with `scripts/models/export_clip.py` (needs `uv`), then copy `build/models/clip/` into **Bite, Benchmark, models** in the Files app.
 - **`pcc`**, the Private Cloud Compute upper bound, once the app has the Private Cloud Compute entitlement. Without it Foundation Models stops the process, so the variant is hidden until then.
+
+## Fitting confidence calibration
+
+Benchmark runs record raw recognizer scores. Fit the curves on a run of the variant the app ships, top angle, once the full set is in:
+
+```bash
+scripts/fit_calibration.py path/to/results/v1-fm-vision-top-<time> --recognizer onDeviceModel
+```
+
+For V2, pass `--recognizer onDeviceModel --recognizer clip`. The script prints the reliability table before and after, with expected calibration error and Brier score; paste both into [phase-2-benchmark.md](phase-2-benchmark.md). Add `--write` to save the curve and bump the version in `BiteKit/Sources/BiteServices/Resources/ConfidenceCalibration.json`, which the app loads. Fitting needs at least 50 foods, and refuses a curve where higher scores aren't more often right.
+
+## Checking the exit gate
+
+```bash
+scripts/check_exit_gate.py path/to/results/v1-fm-vision-top-<time> --recognizer onDeviceModel \
+    --latency path/to/device/results/v1-fm-vision-top-<time>
+```
+
+It checks the three parts of the Phase 2 gate: at least 150 meals, p90 latency under 3 s (from the `--latency` run on the iPhone 15 Pro Max), and calibrated low-confidence foods wrong measurably more often than high-confidence ones. It prints the tables for [phase-2-benchmark.md](phase-2-benchmark.md) and exits with an error if a part fails.

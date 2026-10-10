@@ -22,6 +22,19 @@ struct CaptureViewModelTests {
         try await waitUntil { model.phase == .confirming(draft) }
     }
 
+    @Test func severalRecognisedFoodsAreSelectedFirst() async throws {
+        let items = [MealItem.sample(name: "Roti"), MealItem.sample(name: "Cake")]
+        let draft = MealDraft(meal: Meal.sample(loggedAt: now, items: items), recognition: DraftRecognition())
+        let model = model(FakeMealAnalyzer { _ throws(AnalysisError) in draft })
+
+        model.analyze(.photo(DraftPhoto(data: Data([1])), source: .camera))
+        try await waitUntil { model.phase == .selecting(draft) }
+
+        let kept = draft.keeping([items[0].id])
+        model.confirmSelection(kept)
+        #expect(model.phase == .confirming(kept))
+    }
+
     @Test(arguments: [AnalysisError.productNotFound, .productHasNoValues])
     func unknownValuesOfferTheLabelAndCarryTheBarcode(_ error: AnalysisError) async throws {
         let barcode = try #require(barcode)

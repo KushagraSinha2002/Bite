@@ -5,13 +5,15 @@ import Observation
 /// The capture sheet's state machine (see "The capture flow" in the Phase 1 plan).
 ///
 /// Capturing → Analyzing → Confirming, or → Failed, whose actions lead back to capturing
-/// or straight to confirming. Mode switches keep their state: typed text, the barcode
+/// or straight to confirming. A photo with several recognised foods goes through Selecting
+/// first (PRD REC-4). Mode switches keep their state: typed text, the barcode
 /// waiting for a label and the torch.
 @Observable
 final class CaptureViewModel {
     enum Phase: Hashable {
         case capturing
         case analyzing(CaptureInput)
+        case selecting(MealDraft)
         case confirming(MealDraft)
         case failed(FailureContent)
     }
@@ -69,12 +71,18 @@ final class CaptureViewModel {
             do throws(AnalysisError) {
                 let draft = try await analyzer.analyze(input)
                 guard !Task.isCancelled else { return }
-                phase = .confirming(draft)
+                phase = draft.recognition != nil && draft.meal.items.count > 1 ? .selecting(draft) : .confirming(draft)
             } catch {
                 guard !Task.isCancelled else { return }
                 fail(error, input: kind)
             }
         }
+    }
+
+    /// Confirms the foods chosen from a photo (PRD REC-4).
+    func confirmSelection(_ draft: MealDraft) {
+        guard case .selecting = phase else { return }
+        phase = .confirming(draft)
     }
 
     // MARK: Describe

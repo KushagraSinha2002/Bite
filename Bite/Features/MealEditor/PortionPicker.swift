@@ -4,6 +4,7 @@ import SwiftUI
 
 /// How much of an item, as one row that opens a wheel picker. Every item uses it:
 /// a pack's values are recomputed from the pack, other items' values scale with the amount.
+/// An estimated portion shows its weight only when Bite is sure of it (PRD REC-6).
 struct PortionRow: View {
     let item: MealItem
     let facts: NutritionFacts?
@@ -12,7 +13,7 @@ struct PortionRow: View {
 
     @State private var isPicking = false
 
-    private var portionText: String? { NutritionFormat.portion(item.portion) }
+    private var portionText: String? { NutritionFormat.estimatedPortion(item, facts: facts) }
 
     var body: some View {
         Button {
