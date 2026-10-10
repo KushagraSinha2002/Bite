@@ -1,4 +1,5 @@
 import BiteDomain
+import BiteTestSupport
 import CoreGraphics
 import Foundation
 import FoundationModels
@@ -153,6 +154,63 @@ struct RecognitionTests {
         #expect(draft.newPhotos.count == 1)
     }
 
+    @Test func depthVolumeMeasuresWhatStandsAboveTheTable() throws {
+        let size = 200
+        var depths = [Float](repeating: 0.4, count: size * size)
+        for row in 80..<120 {
+            for column in 80..<120 {
+                depths[row * size + column] = 0.37
+            }
+        }
+        let map = DepthMap(width: size, height: size, depths: depths, fx: 200, fy: 200, cx: 100, cy: 100)
+
+        let volume = try #require(map.volumeAboveTable())
+
+        let side = 40 * 0.37 / 200
+        #expect(abs(volume - side * side * 0.03 * 1_000_000) < 5)
+    }
+
+    @Test func depthVolumeNeedsATable() throws {
+        let map = DepthMap(
+            width: 20, height: 20, depths: [Float](repeating: .nan, count: 400), fx: 20, fy: 20, cx: 10, cy: 10)
+        #expect(map.volumeAboveTable() == nil)
+        #expect(DepthMap.read(from: try TestImages.jpeg()) == nil)
+    }
+
+    @Test func depthSetsTheSingleUncountedFoodsPortion() {
+        let bowl = dal.typicalServing.amount
+        let measured = DepthPortion.apply(volume: bowl * 1.5 / DepthPortion.fillFactor, to: [recognized(dal)])
+        #expect(measured[0].servings == 1.5)
+        #expect(measured[0].portionSource == .depth)
+
+        let several = [recognized(dal), recognized(rice)]
+        #expect(DepthPortion.apply(volume: bowl, to: several) == several)
+        let counted = [recognized(roti, servings: 2, source: .count)]
+        #expect(DepthPortion.apply(volume: 500, to: counted) == counted)
+        #expect(DepthPortion.apply(volume: bowl * 20, to: [recognized(dal)])[0].portionSource == .typical)
+    }
+
+    @Test func liveAnalyzerRecognisesPhotosAndKeepsThemWhenUnavailable() async throws {
+        func analyzer(_ recognizer: any PhotoRecognizing) -> LiveMealAnalyzer {
+            LiveMealAnalyzer(
+                mealStore: FakeMealStore(), productLookup: FakeProductLookup(),
+                labelReader: FakeLabelReader(result: .failure(.labelUnreadable)),
+                photoRecognizer: recognizer)
+        }
+        let photo = MealInput.photo(DraftPhoto(data: try TestImages.jpeg()), source: .camera)
+
+        let recognised = try await analyzer(FixedRecognizer(foods: [recognized(dal)])).analyze(photo)
+        #expect(recognised.meal.items.map(\.name) == ["Dal"])
+
+        let kept = try await analyzer(FailingRecognizer(error: .serviceUnavailable)).analyze(photo)
+        #expect(kept.meal.items.isEmpty)
+        #expect(kept.newPhotos.count == 1)
+
+        await #expect(throws: AnalysisError.noFoodDetected) {
+            try await analyzer(FailingRecognizer(error: .noFoodDetected)).analyze(photo)
+        }
+    }
+
     private static func image() throws -> CGImage {
         try ImageDownsampler.cgImage(from: TestImages.jpeg(), maxPixelSize: 64)
     }
@@ -163,6 +221,14 @@ private struct FixedRecognizer: PhotoRecognizing {
 
     func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
         foods
+    }
+}
+
+private struct FailingRecognizer: PhotoRecognizing {
+    let error: AnalysisError
+
+    func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
+        throw error
     }
 }
 

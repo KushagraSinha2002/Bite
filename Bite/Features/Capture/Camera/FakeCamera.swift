@@ -74,6 +74,8 @@
             barcodeTask = nil
         }
 
+        func setPrefersDepth(_ prefersDepth: Bool) async {}
+
         /// A plate of food drawn as a JPEG, standing in for a camera photo.
         static func samplePhoto() -> Data? {
             let size = CGSize(width: 1200, height: 900)

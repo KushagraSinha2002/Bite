@@ -6,6 +6,13 @@ import Foundation
 public protocol PhotoRecognizing: Sendable {
     /// The catalog foods in `image`, most prominent first. Empty when no food is recognised.
     func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood]
+    /// Gets ready for a photo, so recognising it is faster.
+    func prewarm()
+}
+
+extension PhotoRecognizing {
+    /// Does nothing: most recognizers have nothing to prepare.
+    public func prewarm() {}
 }
 
 /// A catalog food recognised in a photo, with a portion in natural servings.

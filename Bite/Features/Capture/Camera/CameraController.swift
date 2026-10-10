@@ -7,7 +7,8 @@ import Observation
 ///
 /// The session runs on its own serial queue inside ``CaptureService``, so starting it
 /// never blocks the interface. It uses the back virtual camera where there is one, so
-/// close-up barcodes switch to the macro lens automatically.
+/// close-up barcodes switch to the macro lens automatically, and the LiDAR camera for meal
+/// photos when depth is preferred (ADR-009).
 @Observable
 final class CameraController: CameraControlling {
     private(set) var access: CameraAccess = CameraController.currentAccess()
@@ -34,6 +35,11 @@ final class CameraController: CameraControlling {
     /// Whether photos carry a depth map, known once the camera has started.
     var deliversDepth: Bool {
         get async { await service.deliversDepth }
+    }
+
+    func setPrefersDepth(_ prefersDepth: Bool) async {
+        isTorchOn = false
+        await service.setPrefersDepth(prefersDepth)
     }
 
     isolated deinit {
@@ -187,12 +193,34 @@ actor CaptureService {
     private var metadataDelegate: MetadataDelegate?
     private var photoDelegates: [Int64: PhotoCaptureDelegate] = [:]
     private var isConfigured = false
-    private let prefersDepth: Bool
+    private var prefersDepth: Bool
     private(set) var deliversDepth = false
 
     init(session: CameraSession, prefersDepth: Bool) {
         cameraSession = session
         self.prefersDepth = prefersDepth
+    }
+
+    /// Swaps between the LiDAR camera and the default camera once configured; otherwise
+    /// remembers the preference for ``start()``.
+    func setPrefersDepth(_ prefersDepth: Bool) {
+        guard prefersDepth != self.prefersDepth else { return }
+        self.prefersDepth = prefersDepth
+        guard isConfigured, let current = session.inputs.first as? AVCaptureDeviceInput else { return }
+        let device = Self.device(prefersDepth: prefersDepth)
+        guard let device, device != current.device, let input = try? AVCaptureDeviceInput(device: device) else {
+            return
+        }
+        _ = setTorch(false)
+        session.beginConfiguration()
+        session.removeInput(current)
+        if session.canAddInput(input) {
+            session.addInput(input)
+            use(device)
+        } else {
+            session.addInput(current)
+        }
+        session.commitConfiguration()
     }
 
     /// Configures the session once and starts it. Returns whether the camera has a torch.
@@ -296,7 +324,7 @@ actor CaptureService {
     // MARK: Configuration
 
     private func configure() throws(StartError) {
-        guard let device = (prefersDepth ? Self.depthCamera() : nil) ?? Self.backCamera() else { throw .unavailable }
+        guard let device = Self.device(prefersDepth: prefersDepth) else { throw .unavailable }
         guard let input = try? AVCaptureDeviceInput(device: device) else { throw .configurationFailed }
 
         session.beginConfiguration()
@@ -308,11 +336,15 @@ actor CaptureService {
         session.addOutput(photoOutput)
         session.addOutput(metadataOutput)
         photoOutput.maxPhotoQualityPrioritization = .balanced
-        if device.deviceType == .builtInLiDARDepthCamera, photoOutput.isDepthDataDeliverySupported {
-            photoOutput.isDepthDataDeliveryEnabled = true
-            deliversDepth = true
-        }
+        use(device)
+        isConfigured = true
+        applyBarcodeTypes()
+    }
 
+    /// Sets up a newly added input's device: depth delivery, zoom and focus.
+    private func use(_ device: AVCaptureDevice) {
+        deliversDepth = device.deviceType == .builtInLiDARDepthCamera && photoOutput.isDepthDataDeliverySupported
+        photoOutput.isDepthDataDeliveryEnabled = deliversDepth
         if (try? device.lockForConfiguration()) != nil {
             // A virtual camera starts on its widest lens; begin at the main lens's framing.
             if let mainLens = device.virtualDeviceSwitchOverVideoZoomFactors.first {
@@ -323,8 +355,6 @@ actor CaptureService {
         }
         configureContinuousFocus(device, center: false)
         self.device = device
-        isConfigured = true
-        applyBarcodeTypes()
     }
 
     private func configureContinuousFocus(_ device: AVCaptureDevice, center: Bool) {
@@ -351,8 +381,9 @@ actor CaptureService {
         metadataOutput.metadataObjectTypes = wanted.filter(metadataOutput.availableMetadataObjectTypes.contains)
     }
 
-    private static func depthCamera() -> AVCaptureDevice? {
-        AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back)
+    private static func device(prefersDepth: Bool) -> AVCaptureDevice? {
+        (prefersDepth ? AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back) : nil)
+            ?? backCamera()
     }
 
     private static func backCamera() -> AVCaptureDevice? {

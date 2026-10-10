@@ -180,7 +180,10 @@ struct AppDependencies {
             productLookup: openFoodFacts(),
             labelReader: VisionNutritionLabelReader(),
             descriptionParser: FoundationModelsDescriptionParser(catalog: foodCatalog),
-            catalog: foodCatalog
+            catalog: foodCatalog,
+            photoRecognizer: foodCatalog.map {
+                OnDevicePhotoRecognizer(catalog: $0, models: Bundle.main.url(forResource: "CLIP", withExtension: nil))
+            }
         )
     }
 

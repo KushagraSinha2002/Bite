@@ -7,6 +7,13 @@ import Foundation
 public protocol MealAnalyzing: Sendable {
     /// Analyses `input`. Cancelling the calling task throws ``AnalysisError/cancelled``.
     func analyze(_ input: MealInput) async throws(AnalysisError) -> MealDraft
+    /// Gets ready for a photo, for example when the camera opens, so analysing it is faster.
+    func prewarm()
+}
+
+extension MealAnalyzing {
+    /// Does nothing: most analyzers have nothing to prepare.
+    public func prewarm() {}
 }
 
 /// A packaged product found in a database.

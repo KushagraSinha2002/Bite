@@ -263,6 +263,8 @@ flowchart LR
     Calibrate --> Draft[MealDraft]
 ```
 
+`OnDevicePhotoRecognizer` picks the stage per photo, because Apple Intelligence can change while the app runs; when nothing can run, `LiveMealAnalyzer` falls back to the stub. Opening the capture sheet prewarms the Foundation Models session. The CLIP model is specialized for the device in the background at launch, so a photo taken before it is ready skips CLIP instead of waiting. In Photo mode the camera switches to the LiDAR camera on Pro iPhones; Barcode and Label switch back for the macro lens. Depth sets the portion only when the photo holds one uncounted food: `DepthMap` fits the table plane and measures the volume above it, and a fill factor the benchmark refits turns that into grams.
+
 - Recognizers return `RecognizedFood`: a catalog `Food`, servings, where the portion came from, and an uncalibrated identity score. `ConfidenceCalibrator` maps scores to `Confidence` per recognizer; overall confidence is the calorie-weighted item confidence.
 - `FoodCatalog` ([ADR-010](../decisions/ADR-010-nutrition-source.md)) is the only source of values. Models choose from its dish names through a guided-generation schema, so they can't invent foods or numbers.
 - Core AI exists only in the device SDK, so `CLIPFoodClassifier` is compiled under `#if canImport(CoreAI)`. The other types build everywhere.

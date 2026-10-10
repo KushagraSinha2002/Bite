@@ -16,15 +16,26 @@ public struct RecognitionPhotoAnalyzer: Sendable {
     /// A draft for `photo` with recognised items, prepared like ``StubPhotoAnalyzer`` does.
     ///
     /// Throws ``AnalysisError/noFoodDetected`` when nothing on the photo is a catalog food.
+    /// A LiDAR depth map in the original photo sets the portion of a single food.
     public func draft(for photo: DraftPhoto, source: MealSource, now: Date) async throws(AnalysisError) -> MealDraft {
+        async let volume = Self.volume(in: photo.data)
         var draft = try StubPhotoAnalyzer().draft(for: photo, source: source, now: now)
         guard let prepared = draft.newPhotos.first else { throw .imageUnreadable }
         let image = try ImageDownsampler.cgImage(
             from: prepared.data, maxPixelSize: FoundationModelsPlateReader.maxPixelSize)
-        let foods = try await recognizer.recognize(image)
+        var foods = try await recognizer.recognize(image)
         guard !foods.isEmpty else { throw .noFoodDetected }
+        if let volume = await volume {
+            foods = DepthPortion.apply(volume: volume, to: foods)
+        }
         Self.fill(&draft, with: foods, calibrator: calibrator)
         return draft
+    }
+
+    /// Millilitres of food in `photo`'s depth map. Downsampling drops the map, so this reads
+    /// the original.
+    private static func volume(in photo: Data) async -> Double? {
+        DepthMap.read(from: photo)?.volumeAboveTable()
     }
 
     static func fill(_ draft: inout MealDraft, with foods: [RecognizedFood], calibrator: ConfidenceCalibrator) {
@@ -40,5 +51,25 @@ public struct RecognitionPhotoAnalyzer: Sendable {
                 per100Unit: food.food.per100Unit, per100: food.food.per100, servingAmount: food.serving.amount,
                 servingLabel: food.serving.label)
         }
+    }
+}
+
+/// Turns a measured volume into a portion.
+enum DepthPortion {
+    /// Grams per measured millilitre. The volume above the table includes bowl walls and the
+    /// air in a heap, so this is under 1; the benchmark refits it (ADR-009).
+    static let fillFactor = 0.8
+    /// Servings outside this range mean the measurement caught something else.
+    static let plausibleServings = 0.25...5.0
+
+    /// `foods` with the portion of a single uncounted food set from `volume` millilitres.
+    /// Depth can't tell several foods apart, and a count beats a volume.
+    static func apply(volume: Double, to foods: [RecognizedFood]) -> [RecognizedFood] {
+        guard foods.count == 1, var food = foods.first, food.portionSource != .count else { return foods }
+        let servings = (volume * fillFactor / food.serving.amount * 4).rounded() / 4
+        guard plausibleServings.contains(servings) else { return foods }
+        food.servings = servings
+        food.portionSource = .depth
+        return [food]
     }
 }

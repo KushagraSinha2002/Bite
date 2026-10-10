@@ -6,7 +6,8 @@ import SwiftUI
 /// The capture sheet (PRD CAP-1 to CAP-8): every way to log a meal, in one sheet.
 ///
 /// It opens in the mode of the entry point that presented it. One camera session serves
-/// Photo, Barcode and Label, so switching between them is instant; the camera stops in
+/// Photo, Barcode and Label, so switching between them is instant (Photo swaps to the LiDAR
+/// camera on Pro iPhones, for depth); the camera stops in
 /// Describe and Recent, when a draft is being confirmed, in the background, and when the
 /// sheet closes.
 struct CaptureView: View {
@@ -30,6 +31,7 @@ struct CaptureView: View {
             guard model == nil else { return }
             model = CaptureViewModel(mode: initialMode, analyzer: analyzer)
             camera = cameraFactory.make()
+            analyzer.prewarm()
         }
         .accessibilityIdentifier("capture-sheet")
     }
@@ -73,10 +75,14 @@ private struct CaptureContent: View {
             if camera.access == .notDetermined {
                 await camera.requestAccess()
             }
+            await camera.setPrefersDepth(model.mode == .photo)
             await camera.start()
         }
         .onAppear { FlowSignpost.end(.captureOpen) }
-        .onChange(of: model.mode) { FlowSignpost.end(.modeSwitch) }
+        .onChange(of: model.mode) { _, mode in
+            FlowSignpost.end(.modeSwitch)
+            Task { await camera.setPrefersDepth(mode == .photo) }
+        }
         .onDisappear {
             model.cancelAnalysis()
             loader.cancel()
