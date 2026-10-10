@@ -78,7 +78,7 @@ struct AppDependencies {
         let base = try inMemory(defaultsSuiteName: "com.kushagrasinha.Bite.uiTesting")
         base.preferences.reduceBiteAnimations = true
         let mealStore = base.mealStore
-        let samples = seedSampleMeals ? Meal.previewSamples(now: .now) : []
+        let samples = (seedSampleMeals ? Meal.previewSamples(now: .now) : []) + scannedProductSample()
         let draftFolder = URL.temporaryDirectory.appending(path: "Bite-UITesting-Drafts", directoryHint: .isDirectory)
         if !LaunchArgument.isPresent(LaunchArgument.restoreDraft) {
             try? FileManager.default.removeItem(at: draftFolder)
@@ -89,7 +89,7 @@ struct AppDependencies {
             photoStore: base.photoStore,
             draftStore: FileDraftStore(folder: draftFolder),
             mealAnalyzer: uiTestingAnalyzer(mealStore: mealStore),
-            speechTranscriber: base.speechTranscriber,
+            speechTranscriber: uiTestingTranscriber() ?? base.speechTranscriber,
             cameraFactory: testCamera(
                 barcode: LaunchArgument.value(after: LaunchArgument.fakeBarcode).flatMap { Barcode($0) },
                 accessDenied: LaunchArgument.isPresent(LaunchArgument.cameraDenied)
@@ -131,7 +131,8 @@ struct AppDependencies {
             }
             let productLookup: any ProductLookup =
                 LaunchArgument.isPresent(LaunchArgument.liveProductLookup)
-                ? openFoodFacts() : UITestingServices.ProductLookup()
+                ? openFoodFacts()
+                : UITestingServices.ProductLookup(isOffline: LaunchArgument.isPresent(LaunchArgument.offline))
             return LiveMealAnalyzer(
                 mealStore: mealStore,
                 productLookup: productLookup,
@@ -139,6 +140,27 @@ struct AppDependencies {
             )
         #else
             return makeAnalyzer(mealStore: mealStore)
+        #endif
+    }
+
+    /// The Parle-G meal ``LaunchArgument/seedScannedProduct`` asks for, in Debug builds.
+    private static func scannedProductSample() -> [Meal] {
+        #if DEBUG
+            LaunchArgument.isPresent(LaunchArgument.seedScannedProduct)
+                ? [UITestingServices.scannedProductMeal(now: .now)] : []
+        #else
+            []
+        #endif
+    }
+
+    /// A transcriber that hears ``LaunchArgument/fakeTranscript`` in Debug builds, if given.
+    private static func uiTestingTranscriber() -> (any SpeechTranscribing)? {
+        #if DEBUG
+            LaunchArgument.value(after: LaunchArgument.fakeTranscript).map {
+                UITestingServices.SpeechTranscriber(transcript: $0)
+            }
+        #else
+            nil
         #endif
     }
 

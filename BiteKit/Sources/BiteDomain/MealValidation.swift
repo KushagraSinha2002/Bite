@@ -64,11 +64,11 @@ public enum MealValidation {
         return String(collapsed.prefix(maximumNameLength))
     }
 
-    /// `meal` ready to save: names normalised (an empty dish name makes it Unknown),
-    /// notes trimmed and capped, duplicate tags removed, and item positions renumbered from 0.
+    /// `meal` ready to save: names normalised, notes trimmed and capped, duplicate tags removed,
+    /// and item positions renumbered from 0. An empty dish name becomes the item names, as
+    /// "Chikki" or "Rice and dal"; with no named items either, the meal is Unknown.
     public static func normalized(_ meal: Meal) -> Meal {
         var meal = meal
-        meal.name = normalizedName(meal.name)
         meal.notes = String(meal.notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maximumNotesLength))
         var seenTags = Set<String>()
         meal.tags = meal.tags.compactMap(normalizedName).filter { seenTags.insert($0.lowercased()).inserted }
@@ -78,6 +78,10 @@ public enum MealValidation {
             item.name = normalizedName(item.name) ?? item.name
             return item
         }
+        let itemNames = meal.items.compactMap { normalizedName($0.name) }
+        meal.name =
+            normalizedName(meal.name)
+            ?? (itemNames.isEmpty ? nil : normalizedName(itemNames.formatted(.list(type: .and))))
         return meal
     }
 }

@@ -12,6 +12,13 @@ enum LaunchArgument {
     /// With ``uiTesting``: look barcodes up in Open Food Facts instead of the fixed product
     /// database, to check real products end to end. Needs the network.
     static let liveProductLookup = "-live-product-lookup"
+    /// With ``uiTesting``: the product database can't be reached, as in Airplane Mode.
+    /// Barcodes logged before still come from history.
+    static let offline = "-offline"
+    /// With ``uiTesting``: a Parle-G pack scanned yesterday is in history.
+    static let seedScannedProduct = "-seed-scanned-product"
+    /// With ``uiTesting``: dictation hears the next argument instead of the microphone.
+    static let fakeTranscript = "-fake-transcript"
     /// With ``uiTesting``: the fake camera behaves as if access was denied.
     static let cameraDenied = "-camera-denied"
     /// With ``uiTesting``: every analysis fails with the `AnalysisError` case named by the
