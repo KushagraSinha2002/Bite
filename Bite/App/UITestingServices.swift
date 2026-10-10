@@ -1,9 +1,12 @@
 #if DEBUG
     import BiteDomain
+    import BiteServices
+    import CoreGraphics
     import Foundation
+    import Synchronization
 
     /// Analysis services with fixed answers, so UI tests never touch the network or depend on
-    /// what Vision makes of a drawn photo. Debug builds only.
+    /// what Vision or Foundation Models make of a drawn photo. Debug builds only.
     nonisolated enum UITestingServices {
         /// The one barcode the fake product database knows: Parle-G, as recorded from Open Food Facts.
         static let knownBarcode = "8901719134845"
@@ -101,6 +104,74 @@
                 try? await Task.sleep(for: .milliseconds(300))
                 throw error
             }
+        }
+
+        /// Recognises every photo as a scenario's foods, with raw scores as confidence.
+        final class PhotoRecognizer: PhotoRecognizing {
+            enum Scenario: String {
+                /// Roti (counted, sure), dal (in a katori, fairly sure) and rice (a guess):
+                /// the selection step, badges and "least sure about the rice".
+                case plate
+                /// One katori of dal measured by depth: grams shown, nothing to confirm.
+                case sure
+                /// Rice Bite can barely name: the low-confidence confirmation and another
+                /// angle, which the second photo answers with a depth-measured portion.
+                case unsure
+            }
+
+            private let scenario: Scenario
+            private let catalog: FoodCatalog
+            private let photos = Mutex(0)
+
+            init(scenario: Scenario, catalog: FoodCatalog) {
+                self.scenario = scenario
+                self.catalog = catalog
+            }
+
+            func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
+                try? await Task.sleep(for: .milliseconds(300))
+                let photo = photos.withLock { count in
+                    count += 1
+                    return count
+                }
+                switch scenario {
+                case .plate:
+                    return [
+                        food("roti", servings: 2, source: .count, score: 0.92, region: (0.08, 0.15, 0.4, 0.35)),
+                        food("dal", source: .container, score: 0.72, region: (0.55, 0.2, 0.35, 0.35)),
+                        food("rice", source: .typical, score: 0.45, region: (0.25, 0.55, 0.5, 0.35)),
+                    ]
+                case .sure:
+                    return [food("dal", servings: 1, source: .depth, score: 0.9, region: (0.3, 0.3, 0.4, 0.4))]
+                case .unsure:
+                    let source: RecognizedFood.PortionSource = photo == 1 ? .typical : .depth
+                    return [food("rice", source: source, score: photo == 1 ? 0.3 : 0.85, region: (0.3, 0.3, 0.4, 0.4))]
+                }
+            }
+
+            private func food(
+                _ id: String, servings: Double = 1, source: RecognizedFood.PortionSource, score: Double,
+                region: (x: Double, y: Double, width: Double, height: Double)
+            ) -> RecognizedFood {
+                guard let food = catalog.food(id: id) else { preconditionFailure("\(id) is in the catalog") }
+                let serving =
+                    source == .container
+                    ? food.servings.first { $0.label.contains("katori") } ?? food.typicalServing : food.typicalServing
+                return RecognizedFood(
+                    food: food, servings: servings, serving: serving, portionSource: source, identityScore: score,
+                    recognizer: .onDeviceModel,
+                    region: DraftRecognition.Box(x: region.x, y: region.y, width: region.width, height: region.height))
+            }
+        }
+
+        /// The recognizer for ``LaunchArgument/fakeRecognition``, if given.
+        @MainActor static func photoRecognizer(
+            catalog: FoodCatalog?, in arguments: [String] = ProcessInfo.processInfo.arguments
+        ) -> PhotoRecognizer? {
+            guard let catalog, let name = LaunchArgument.value(after: LaunchArgument.fakeRecognition, in: arguments),
+                let scenario = PhotoRecognizer.Scenario(rawValue: name)
+            else { return nil }
+            return PhotoRecognizer(scenario: scenario, catalog: catalog)
         }
 
         /// The error named by ``LaunchArgument/analysisFailure``, such as `imageUnreadable`.

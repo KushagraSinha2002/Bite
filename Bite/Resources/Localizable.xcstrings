@@ -493,6 +493,78 @@
         }
       }
     },
+    "confidenceIdentityHigh" : {
+      "comment" : "Badge on a recognised item: Bite is sure what it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High identity"
+          }
+        }
+      }
+    },
+    "confidenceIdentityLow" : {
+      "comment" : "Badge on a recognised item: Bite is unsure what it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low identity"
+          }
+        }
+      }
+    },
+    "confidenceIdentityMedium" : {
+      "comment" : "Badge on a recognised item: Bite is fairly sure what it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium identity"
+          }
+        }
+      }
+    },
+    "confidencePortionHigh" : {
+      "comment" : "Badge on a recognised item: Bite is sure how much there is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High portion"
+          }
+        }
+      }
+    },
+    "confidencePortionLow" : {
+      "comment" : "Badge on a recognised item: Bite is unsure how much there is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low portion"
+          }
+        }
+      }
+    },
+    "confidencePortionMedium" : {
+      "comment" : "Badge on a recognised item: Bite is fairly sure how much there is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium portion"
+          }
+        }
+      }
+    },
     "deleteMealFailedMessage" : {
       "comment" : "Alert message when deleting a meal failed.",
       "extractionState" : "manual",
@@ -1585,6 +1657,54 @@
         }
       }
     },
+    "lowConfidenceMessage" : {
+      "comment" : "Message of the low-confidence confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the items and portions before saving."
+          }
+        }
+      }
+    },
+    "lowConfidenceReview" : {
+      "comment" : "Goes back to check a meal Bite is unsure about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        }
+      }
+    },
+    "lowConfidenceSave" : {
+      "comment" : "Saves a meal Bite is unsure about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Anyway"
+          }
+        }
+      }
+    },
+    "lowConfidenceTitle" : {
+      "comment" : "Title of the confirmation before saving a meal Bite is unsure about (PRD CON-2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite isn't sure about this meal"
+          }
+        }
+      }
+    },
     "mascotAccessibilityLabel" : {
       "comment" : "VoiceOver label for the Bite mascot.",
       "extractionState" : "manual",
@@ -1801,6 +1921,18 @@
         }
       }
     },
+    "portionAbout" : {
+      "comment" : "A portion Bite isn't sure of (PRD REC-6). %@ is the portion, for example \"1 katori\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@"
+          }
+        }
+      }
+    },
     "portionAmountLabel" : {
       "comment" : "Label of the portion amount field.",
       "extractionState" : "manual",
@@ -1921,6 +2053,18 @@
         }
       }
     },
+    "portionWithWeight" : {
+      "comment" : "A portion Bite is sure of, with its weight (PRD REC-6). The first %@ is the portion, the second the weight, for example \"150 g\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "provenanceDatabase" : {
       "comment" : "Badge on a nutrition value from the Open Food Facts database. Product name; do not translate.",
       "extractionState" : "manual",
@@ -1989,6 +2133,162 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing recent yet"
+          }
+        }
+      }
+    },
+    "recognitionAllSure" : {
+      "comment" : "Under the meal photo when every confidence is high.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm fairly sure about everything here."
+          }
+        }
+      }
+    },
+    "recognitionAngleAnalyzing" : {
+      "comment" : "Shown while another angle is analysed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking again…"
+          }
+        }
+      }
+    },
+    "recognitionAngleFailed" : {
+      "comment" : "Shown when another angle couldn't be analysed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite couldn't read that photo. Your estimate hasn't changed."
+          }
+        }
+      }
+    },
+    "recognitionAngleMerge" : {
+      "comment" : "Choice after another angle: combine both photos' estimates.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge with Estimate"
+          }
+        }
+      }
+    },
+    "recognitionAngleReplace" : {
+      "comment" : "Choice after another angle: use only the new photo's estimate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace Estimate"
+          }
+        }
+      }
+    },
+    "recognitionAngleTitle" : {
+      "comment" : "Title of the camera screen for another angle of the meal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Angle"
+          }
+        }
+      }
+    },
+    "recognitionAngleUseTitle" : {
+      "comment" : "Title of the choice after taking another angle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the new photo how?"
+          }
+        }
+      }
+    },
+    "recognitionAnotherAngle" : {
+      "comment" : "Button under the meal photo that takes another photo of the meal (PRD REC-5).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take Another Angle"
+          }
+        }
+      }
+    },
+    "recognitionAnotherAngleHint" : {
+      "comment" : "Why another angle is offered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A photo from another side could make this estimate more certain."
+          }
+        }
+      }
+    },
+    "recognitionLeastSureIdentity" : {
+      "comment" : "Under the meal photo when Bite is least sure what one food is. %@ is the food's name, for example \"rice\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm least sure what the %@ is."
+          }
+        }
+      }
+    },
+    "recognitionLeastSurePortion" : {
+      "comment" : "Under the meal photo when Bite is least sure how much of one food there is. %@ is the food's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm least sure how much %@ there is."
+          }
+        }
+      }
+    },
+    "recognitionLeastSureUnnamed" : {
+      "comment" : "Under the meal photo when Bite is least sure about an item that has no name yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm least sure about one of the items."
+          }
+        }
+      }
+    },
+    "recognitionPhotoLabel" : {
+      "comment" : "Accessibility label of the meal photo with recognised foods tinted by confidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meal photo with the foods Bite recognised highlighted"
           }
         }
       }
@@ -2109,6 +2409,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename Favourite"
+          }
+        }
+      }
+    },
+    "selectionAddMissed" : {
+      "comment" : "Button that adds a food Bite missed, without tapping the photo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Food Bite Missed"
+          }
+        }
+      }
+    },
+    "selectionHint" : {
+      "comment" : "Under the photo in the food selection step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untick anything you didn't eat. Tap the photo where Bite missed a food to add it."
+          }
+        }
+      }
+    },
+    "selectionNewItem" : {
+      "comment" : "Name of a food the user added by tapping the photo, before they name it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New item"
+          }
+        }
+      }
+    },
+    "selectionTitle" : {
+      "comment" : "Title of the step that lists the foods found in a photo (PRD REC-4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Did You Eat?"
           }
         }
       }

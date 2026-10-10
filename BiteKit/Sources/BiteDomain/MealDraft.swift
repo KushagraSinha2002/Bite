@@ -34,18 +34,22 @@ public struct MealDraft: Hashable, Sendable {
     public var isTimeFromPhoto: Bool
     /// Pack or database facts per item, so servings can be rescaled while editing.
     public var facts: [MealItem.ID: NutritionFacts]
+    /// Regions and suggestions from photo recognition; `nil` for every other draft.
+    public var recognition: DraftRecognition?
 
     /// Creates a draft.
     public init(
         meal: Meal,
         newPhotos: [DraftPhoto] = [],
         isTimeFromPhoto: Bool = false,
-        facts: [MealItem.ID: NutritionFacts] = [:]
+        facts: [MealItem.ID: NutritionFacts] = [:],
+        recognition: DraftRecognition? = nil
     ) {
         self.meal = meal
         self.newPhotos = newPhotos
         self.isTimeFromPhoto = isTimeFromPhoto
         self.facts = facts
+        self.recognition = recognition
     }
 
     /// How far back a library photo's capture time is trusted as the meal time.

@@ -54,6 +54,8 @@ public struct RecognizedFood: Hashable, Sendable {
     public var identityScore: Double
     /// Who named the food.
     public var recognizer: Recognizer
+    /// Where the food is in the photo, when a classifier placed it.
+    public var region: DraftRecognition.Box?
 
     /// Creates a recognised food.
     public init(
@@ -62,7 +64,8 @@ public struct RecognizedFood: Hashable, Sendable {
         serving: Food.Serving,
         portionSource: PortionSource,
         identityScore: Double,
-        recognizer: Recognizer
+        recognizer: Recognizer,
+        region: DraftRecognition.Box? = nil
     ) {
         self.food = food
         self.servings = servings
@@ -70,6 +73,7 @@ public struct RecognizedFood: Hashable, Sendable {
         self.portionSource = portionSource
         self.identityScore = min(max(identityScore, 0), 1)
         self.recognizer = recognizer
+        self.region = region
     }
 
     /// The amount eaten in the food's ``Food/per100Unit``.

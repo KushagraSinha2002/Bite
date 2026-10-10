@@ -77,17 +77,23 @@ struct RecognitionTests {
     }
 
     @Test func fusionBlendsAgreementAndAddsConfidentMisses() {
+        let plate = DraftRecognition.Box(x: 0.1, y: 0.1, width: 0.4, height: 0.4)
+        let bowl = DraftRecognition.Box(x: 0.6, y: 0.5, width: 0.3, height: 0.3)
         let regions = [
-            FusedPhotoRecognizer.Region(probabilities: ["roti": 0.8, "rice": 0.1], top: (roti, 0.8)),
-            FusedPhotoRecognizer.Region(probabilities: ["rice": 0.7], top: (rice, 0.7)),
+            FusedPhotoRecognizer.Region(probabilities: ["roti": 0.8, "rice": 0.1], top: (roti, 0.8), box: plate),
+            FusedPhotoRecognizer.Region(probabilities: ["rice": 0.7], top: (rice, 0.7), box: bowl),
         ]
 
-        let fused = FusedPhotoRecognizer.fuse(named: [recognized(roti, score: 0.5)], regions: regions)
+        let fused = FusedPhotoRecognizer.fuse(
+            named: [recognized(roti, score: 0.5), recognized(dal, score: 0.7)], regions: regions)
 
-        #expect(fused.map(\.food.id) == ["roti", "rice"])
+        #expect(fused.map(\.food.id) == ["roti", "dal", "rice"])
         #expect(abs(fused[0].identityScore - (0.6 * 0.5 + 0.4 * 0.8)) < 1e-9)
-        #expect(fused[1].recognizer == .clip)
-        #expect(abs(fused[1].identityScore - 0.6 * 0.7) < 1e-9)
+        #expect(fused[0].region == plate)
+        #expect(fused[1].region == nil)
+        #expect(fused[2].recognizer == .clip)
+        #expect(fused[2].region == bowl)
+        #expect(abs(fused[2].identityScore - 0.6 * 0.7) < 1e-9)
     }
 
     @Test func fusionIgnoresUnsureClassifierTops() {
@@ -152,6 +158,20 @@ struct RecognitionTests {
         #expect(abs((draft.meal.overallConfidence?.value ?? 0) - expected) < 1e-6)
         #expect(draft.facts.count == 2)
         #expect(draft.newPhotos.count == 1)
+        #expect(draft.meal.name == "Roti and Dal")
+        #expect(draft.recognition?.suggestsAnotherAngle == true)
+    }
+
+    @Test func anotherAngleOnlyWhenSomethingIsUncertain() {
+        func suggests(_ foods: [RecognizedFood]) -> Bool {
+            var draft = MealDraft(meal: Meal())
+            RecognitionPhotoAnalyzer.fill(&draft, with: foods, calibrator: ConfidenceCalibrator())
+            return draft.recognition?.suggestsAnotherAngle ?? false
+        }
+        #expect(!suggests([recognized(roti, servings: 2, source: .count)]))
+        #expect(!suggests([recognized(dal, source: .depth)]))
+        #expect(suggests([recognized(dal, source: .typical)]))
+        #expect(suggests([recognized(roti, source: .count, score: 0.3)]))
     }
 
     @Test func analyzerThrowsWhenNothingIsRecognised() async throws {

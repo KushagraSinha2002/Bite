@@ -27,6 +27,9 @@ enum LaunchArgument {
     /// With ``uiTesting``: keep the recovery draft from the previous launch instead of
     /// starting clean, to test unsaved-meal recovery.
     static let restoreDraft = "-restore-draft"
+    /// With ``uiTesting``: photos are recognised as the fixed foods of the scenario named by
+    /// the next argument (`plate`, `sure` or `unsure`), as in `UITestingServices.PhotoRecognizer`.
+    static let fakeRecognition = "-fake-recognition"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {

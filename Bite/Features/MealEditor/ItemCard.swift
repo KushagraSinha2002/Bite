@@ -2,8 +2,8 @@ import BiteDesignSystem
 import BiteDomain
 import SwiftUI
 
-/// One item in the confirmation sheet: name, where its values came from, how much, and
-/// its calories and macros (PRD CON-1, CON-2, CON-7).
+/// One item in the confirmation sheet: name, where its values came from, how sure Bite is,
+/// how much, and its calories and macros (PRD CON-1, CON-2, CON-7, REC-3).
 struct ItemCard: View {
     @Binding var item: MealItem
     let facts: NutritionFacts?
@@ -26,9 +26,17 @@ struct ItemCard: View {
                 ValidationMessage(text: Text(.itemNameMissing))
             }
 
-            if !item.valueProvenances.isEmpty {
+            if !item.valueProvenances.isEmpty || item.identityConfidence != nil || item.portionConfidence != nil {
                 ChipFlowLayout {
                     ForEach(item.valueProvenances, id: \.self) { ProvenanceBadge(provenance: $0) }
+                    if let identity = item.identityConfidence {
+                        ConfidenceBadge(aspect: .identity, confidence: identity)
+                            .accessibilityIdentifier("item-identity-confidence-\(position)")
+                    }
+                    if let portion = item.portionConfidence {
+                        ConfidenceBadge(aspect: .portion, confidence: portion)
+                            .accessibilityIdentifier("item-portion-confidence-\(position)")
+                    }
                 }
             }
 

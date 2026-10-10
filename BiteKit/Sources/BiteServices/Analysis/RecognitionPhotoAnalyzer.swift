@@ -45,11 +45,24 @@ public struct RecognitionPhotoAnalyzer: Sendable {
                 portion: calibrator.portionConfidence(of: food))
         }
         draft.meal.items = items
+        draft.meal.name = Meal.recognisedName(of: items)
         draft.meal.overallConfidence = Meal.overallConfidence(of: items)
+        var recognition = DraftRecognition(suggestsAnotherAngle: suggestsAnotherAngle(items: items, foods: foods))
         for (item, food) in zip(items, foods) {
             draft.facts[item.id] = NutritionFacts(
                 per100Unit: food.food.per100Unit, per100: food.food.per100, servingAmount: food.serving.amount,
                 servingLabel: food.serving.label)
+            recognition.regions[item.id] = food.region
+        }
+        draft.recognition = recognition
+    }
+
+    /// Whether another angle could help (REC-5): some food is hard to name, or its portion is
+    /// a guess that depth didn't measure. A second view shows a plate's height and hidden sides.
+    static func suggestsAnotherAngle(items: [MealItem], foods: [RecognizedFood]) -> Bool {
+        zip(items, foods).contains { item, food in
+            item.identityConfidence?.level == .low
+                || (item.portionConfidence?.level == .low && food.portionSource != .depth)
         }
     }
 }

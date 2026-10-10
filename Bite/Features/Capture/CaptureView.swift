@@ -51,7 +51,7 @@ private struct CaptureContent: View {
         guard model.mode.usesCamera else { return false }
         switch model.phase {
         case .capturing, .analyzing: return true
-        case .confirming, .failed: return false
+        case .selecting, .confirming, .failed: return false
         }
     }
 
@@ -63,6 +63,8 @@ private struct CaptureContent: View {
         Group {
             if case .confirming(let draft) = model.phase {
                 MealEditorHost(mode: .create, draft: draft, onFinish: onFinish)
+            } else if case .selecting(let draft) = model.phase {
+                RecognitionSelectionView(draft: draft) { model.confirmSelection($0) }
             } else {
                 capture
             }
@@ -138,7 +140,7 @@ private struct CaptureContent: View {
                 capturing
             case .analyzing(let input):
                 AnalyzingView(message: input.progressMessage) { model.cancelAnalysis() }
-            case .confirming:
+            case .selecting, .confirming:
                 EmptyView()
             case .failed(let failure):
                 CaptureFailureView(content: failure) { action in

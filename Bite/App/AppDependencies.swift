@@ -121,9 +121,10 @@ struct AppDependencies {
         #endif
     }
 
-    /// Fixed product and label answers in Debug builds, or a failure named by
-    /// ``LaunchArgument/analysisFailure``; the live analyzer otherwise. With
-    /// ``LaunchArgument/liveProductLookup``, barcodes go to Open Food Facts.
+    /// Fixed product, label and (with ``LaunchArgument/fakeRecognition``) photo answers in
+    /// Debug builds, or a failure named by ``LaunchArgument/analysisFailure``; the live
+    /// analyzer otherwise. With ``LaunchArgument/liveProductLookup``, barcodes go to Open
+    /// Food Facts.
     private static func uiTestingAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
         #if DEBUG
             if let error = UITestingServices.analysisFailure() {
@@ -136,7 +137,8 @@ struct AppDependencies {
             return LiveMealAnalyzer(
                 mealStore: mealStore,
                 productLookup: productLookup,
-                labelReader: UITestingServices.LabelReader()
+                labelReader: UITestingServices.LabelReader(),
+                photoRecognizer: UITestingServices.photoRecognizer(catalog: foodCatalog)
             )
         #else
             return makeAnalyzer(mealStore: mealStore)
