@@ -72,17 +72,9 @@ public struct MealPrediction: Hashable, Sendable, Codable {
     }
 
     private static func grams(of portion: Portion, food: Food) -> Double? {
-        switch portion.unit {
-        case .gram:
-            return portion.amount
-        case .milliliter:
-            return portion.amount.map { $0 * food.density }
-        case .serving:
-            let label = FoodCatalog.normalized(portion.baseLabel)
-            let serving = food.servings.first { FoodCatalog.normalized($0.label) == label } ?? food.typicalServing
-            let amount = (portion.amount ?? 1) * serving.amount
-            return food.per100Unit == .milliliter ? amount * food.density : amount
-        }
+        guard portion.unit == .serving || portion.amount != nil else { return nil }
+        let amount = food.amount(of: portion)
+        return food.per100Unit == .milliliter ? amount * food.density : amount
     }
 }
 

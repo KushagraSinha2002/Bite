@@ -86,4 +86,18 @@ public struct Meal: Identifiable, Hashable, Sendable, Codable {
     public var primaryPhoto: MealPhoto? {
         photos.first { $0.role == .primary } ?? photos.first
     }
+
+    /// The calorie-weighted mean of each item's lower confidence, so a big uncertain item
+    /// counts for more than a small one. Items without identity confidence don't count;
+    /// `nil` when none has it.
+    public static func overallConfidence(of items: [MealItem]) -> Confidence? {
+        let weighted = items.compactMap { item -> (weight: Double, value: Double)? in
+            guard let identity = item.identityConfidence?.value else { return nil }
+            let value = min(identity, item.portionConfidence?.value ?? identity)
+            return (max(item.nutrition?.calories ?? 0, 1), value)
+        }
+        let total = weighted.reduce(0) { $0 + $1.weight }
+        guard total > 0 else { return nil }
+        return Confidence(weighted.reduce(0) { $0 + $1.weight * $1.value } / total)
+    }
 }

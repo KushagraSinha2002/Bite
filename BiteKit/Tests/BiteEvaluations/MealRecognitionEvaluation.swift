@@ -26,7 +26,7 @@ struct MealRecognitionEvaluation: Evaluation {
     let samples: [BenchmarkSample]
     let analyzer: any MealAnalyzing
     let catalog: FoodCatalog
-    let rows: RowCollector
+    let rows: Collector<BenchmarkRow>
 
     var dataset: ArrayLoader<BenchmarkSample> {
         ArrayLoader(samples: samples)
@@ -75,11 +75,11 @@ struct MealRecognitionEvaluation: Evaluation {
     }
 }
 
-/// Collects scored rows while the evaluation runs, for the per-cuisine report.
-actor RowCollector {
-    private(set) var rows: [BenchmarkRow] = []
+/// Collects values while an evaluation runs, for reports the Evaluations result doesn't give.
+actor Collector<Value: Sendable> {
+    private(set) var values: [Value] = []
 
-    func append(_ row: BenchmarkRow) {
-        rows.append(row)
+    func append(_ value: Value) {
+        values.append(value)
     }
 }

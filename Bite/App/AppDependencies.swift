@@ -178,9 +178,22 @@ struct AppDependencies {
         LiveMealAnalyzer(
             mealStore: mealStore,
             productLookup: openFoodFacts(),
-            labelReader: VisionNutritionLabelReader()
+            labelReader: VisionNutritionLabelReader(),
+            descriptionParser: FoundationModelsDescriptionParser(catalog: foodCatalog),
+            catalog: foodCatalog
         )
     }
+
+    /// The bundled food catalog (ADR-010); `nil` only if the resource is missing, which
+    /// `FoodCatalogTests` guards against.
+    private static let foodCatalog: FoodCatalog? = {
+        do {
+            return try FoodCatalog.bundled()
+        } catch {
+            Log.app.fault("Food catalog failed to load: \(error)")
+            return nil
+        }
+    }()
 
     /// Benchmark meals in `Documents/Benchmark`, shared through the Files app in Debug builds.
     static let benchmarkStore: any BenchmarkStoring = benchmarkLibrary

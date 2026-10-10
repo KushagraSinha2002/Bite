@@ -1,18 +1,20 @@
 import BiteDomain
 import Foundation
 
-/// Phase 1's ``MealAnalyzing``: routes each input to an honest, non-AI stage.
+/// The app's ``MealAnalyzing``: routes each input to its stage.
 ///
 /// | Input | Stage |
 /// |---|---|
 /// | Photo | ``StubPhotoAnalyzer``: the photo, no items |
-/// | Text, voice | ``MealDescriptionParser``: items with quantities, no values |
+/// | Text, voice | a ``DescriptionParsing``, then catalog values when a ``FoodCatalog`` is given |
 /// | Barcode | local history, then ``ProductLookup`` |
 /// | Label | ``NutritionLabelReading`` |
 public struct LiveMealAnalyzer: MealAnalyzing {
     private let mealStore: any MealStoring
     private let productLookup: any ProductLookup
     private let labelReader: any NutritionLabelReading
+    private let descriptionParser: any DescriptionParsing
+    private let catalog: FoodCatalog?
     private let photoAnalyzer: StubPhotoAnalyzer
     private let now: @Sendable () -> Date
 
@@ -22,16 +24,22 @@ public struct LiveMealAnalyzer: MealAnalyzing {
     ///   - mealStore: Barcode history, so a product logged before works offline.
     ///   - productLookup: The product database.
     ///   - labelReader: Reads nutrition label photos.
+    ///   - descriptionParser: Splits typed and spoken descriptions into items.
+    ///   - catalog: Gives described items values; without it they have none.
     ///   - now: The clock for new meals.
     public init(
         mealStore: any MealStoring,
         productLookup: any ProductLookup,
         labelReader: any NutritionLabelReading,
+        descriptionParser: any DescriptionParsing = DeterministicDescriptionParser(),
+        catalog: FoodCatalog? = nil,
         now: @escaping @Sendable () -> Date = { .now }
     ) {
         self.mealStore = mealStore
         self.productLookup = productLookup
         self.labelReader = labelReader
+        self.descriptionParser = descriptionParser
+        self.catalog = catalog
         self.photoAnalyzer = StubPhotoAnalyzer()
         self.now = now
     }
@@ -44,9 +52,9 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         case .photo(let photo, let source):
             draft = try photoAnalyzer.draft(for: photo, source: source, now: now())
         case .text(let text):
-            draft = try describedDraft(text, source: .text)
+            draft = try await describedDraft(text, source: .text)
         case .voice(let text):
-            draft = try describedDraft(text, source: .voice)
+            draft = try await describedDraft(text, source: .voice)
         case .barcode(let barcode):
             draft = try await barcodeDraft(barcode)
         case .label(let imageData, let barcode):
@@ -59,13 +67,22 @@ public struct LiveMealAnalyzer: MealAnalyzing {
 
     // MARK: Stages
 
-    private func describedDraft(_ text: String, source: MealSource) throws(AnalysisError) -> MealDraft {
-        let items = MealDescriptionParser.items(from: text)
+    private func describedDraft(_ text: String, source: MealSource) async throws(AnalysisError) -> MealDraft {
+        var items = await descriptionParser.items(from: text)
         guard !items.isEmpty else { throw .noFoodDetected }
+        var facts: [MealItem.ID: NutritionFacts] = [:]
+        if let catalog {
+            for index in items.indices {
+                guard let resolved = catalog.resolve(items[index]) else { continue }
+                items[index] = resolved.item
+                facts[resolved.item.id] = resolved.facts
+            }
+        }
         let date = now()
         let name = items.map(\.name).formatted(.list(type: .and))
-        return MealDraft(
-            meal: Meal(loggedAt: date, name: name, source: source, items: items, createdAt: date, updatedAt: date))
+        var meal = Meal(loggedAt: date, name: name, source: source, items: items, createdAt: date, updatedAt: date)
+        meal.overallConfidence = Meal.overallConfidence(of: items)
+        return MealDraft(meal: meal, facts: facts)
     }
 
     private func barcodeDraft(_ barcode: Barcode) async throws(AnalysisError) -> MealDraft {

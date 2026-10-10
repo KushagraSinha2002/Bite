@@ -19,14 +19,14 @@ struct MealRecognitionEvaluations {
         let catalog = try FoodCatalog.bundled()
         let samples = try environment.samples(catalog: catalog)
         try #require(!samples.isEmpty, "No meals with a \(environment.angle) photo in \(environment.directory.path())")
-        let rows = RowCollector()
+        let rows = Collector<BenchmarkRow>()
         let analyzer = try await BenchmarkVariants.analyzer(
             named: environment.variant, catalog: catalog, models: environment.models)
         let evaluation = MealRecognitionEvaluation(samples: samples, analyzer: analyzer, catalog: catalog, rows: rows)
 
         let result = try await evaluation.run(info: ["variant": environment.variant, "angle": environment.angle])
 
-        let report = BenchmarkReport(variant: environment.variant, device: environment.device, rows: await rows.rows)
+        let report = BenchmarkReport(variant: environment.variant, device: environment.device, rows: await rows.values)
         try environment.write(result: result, report: report)
         print(report.markdown)
         #expect(!result.errors.hasFailures, "\(result.errors)")

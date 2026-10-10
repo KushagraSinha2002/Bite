@@ -34,24 +34,11 @@ public struct RecognitionPhotoAnalyzer: Sendable {
                 portion: calibrator.portionConfidence(of: food))
         }
         draft.meal.items = items
-        draft.meal.overallConfidence = overallConfidence(of: items)
+        draft.meal.overallConfidence = Meal.overallConfidence(of: items)
         for (item, food) in zip(items, foods) {
             draft.facts[item.id] = NutritionFacts(
                 per100Unit: food.food.per100Unit, per100: food.food.per100, servingAmount: food.serving.amount,
                 servingLabel: food.serving.label)
         }
-    }
-
-    /// The calorie-weighted mean of each item's lower confidence, so a big uncertain item
-    /// counts for more than a small one.
-    static func overallConfidence(of items: [MealItem]) -> Confidence? {
-        let weighted = items.compactMap { item -> (weight: Double, value: Double)? in
-            guard let identity = item.identityConfidence?.value else { return nil }
-            let value = min(identity, item.portionConfidence?.value ?? identity)
-            return (max(item.nutrition?.calories ?? 0, 1), value)
-        }
-        let total = weighted.reduce(0) { $0 + $1.weight }
-        guard total > 0 else { return nil }
-        return Confidence(weighted.reduce(0) { $0 + $1.weight * $1.value } / total)
     }
 }

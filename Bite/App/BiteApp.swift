@@ -1,5 +1,6 @@
 import OSLog
 import SwiftUI
+import UIKit
 
 @main
 struct BiteApp: App {
@@ -30,6 +31,9 @@ enum AppLaunch {
     ) -> AppLaunch {
         do {
             if LaunchArgument.isPresent(LaunchArgument.uiTesting, in: arguments) {
+                // XCUITest waits up to 60 s per step for an animations-finished signal that a
+                // stalled simulator never sends, which overruns the test time allowance.
+                UIView.setAnimationsEnabled(false)
                 let seed = LaunchArgument.isPresent(LaunchArgument.seedSampleMeals, in: arguments)
                 return .ready(try .uiTesting(seedSampleMeals: seed))
             }
