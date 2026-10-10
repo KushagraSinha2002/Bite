@@ -22,6 +22,10 @@ struct AppSheetView: View {
             NavigationStack {
                 EditMealSheet(mealID: mealID) { dismiss() }
             }
+        case .settings:
+            NavigationStack {
+                SettingsView { dismiss() }
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ final class AppPreferences {
         case hideCalories
         case healthSyncEnabled
         case reduceBiteAnimations
+        case privateCloudComputeEnabled
     }
 
     /// Whether the user has finished their first scan (PRD STO-5).
@@ -34,6 +35,19 @@ final class AppPreferences {
         didSet { defaults.set(reduceBiteAnimations, forKey: Key.reduceBiteAnimations.rawValue) }
     }
 
+    /// Let a low-confidence photo get a second look from Private Cloud Compute (ADR-009).
+    /// Off by default.
+    var privateCloudComputeEnabled: Bool {
+        didSet { defaults.set(privateCloudComputeEnabled, forKey: Key.privateCloudComputeEnabled.rawValue) }
+    }
+
+    /// Reads ``privateCloudComputeEnabled`` from any thread, so analysis checks it for each photo.
+    var privateCloudComputeSetting: @Sendable () -> Bool {
+        let defaults = DefaultsBox(defaults: defaults)
+        let key = Key.privateCloudComputeEnabled.rawValue
+        return { defaults.defaults.bool(forKey: key) }
+    }
+
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults) {
@@ -42,5 +56,11 @@ final class AppPreferences {
         hideCalories = defaults.bool(forKey: Key.hideCalories.rawValue)
         healthSyncEnabled = defaults.bool(forKey: Key.healthSyncEnabled.rawValue)
         reduceBiteAnimations = defaults.bool(forKey: Key.reduceBiteAnimations.rawValue)
+        privateCloudComputeEnabled = defaults.bool(forKey: Key.privateCloudComputeEnabled.rawValue)
     }
+}
+
+/// `UserDefaults` is thread-safe but not marked `Sendable`.
+private nonisolated struct DefaultsBox: @unchecked Sendable {
+    let defaults: UserDefaults
 }

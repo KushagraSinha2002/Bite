@@ -14,10 +14,31 @@ final class RecognitionFlowTests: XCTestCase {
     private func takePhoto(scenario: String) -> XCUIApplication {
         let app = XCUIApplication.bite(["-fake-recognition", scenario])
         app.launch()
+        takePhoto(in: app)
+        return app
+    }
+
+    @MainActor
+    private func takePhoto(in app: XCUIApplication) {
         app.buttons["home-capture-photo"].tap()
         let shutter = app.buttons["capture-shutter"]
         XCTAssertTrue(shutter.waitForExistence(timeout: timeout))
         shutter.tap()
+    }
+
+    /// Launches with Private Cloud Compute answering `answer` and turns it on in Settings,
+    /// where it starts off.
+    @MainActor
+    private func optInToPrivateCloudCompute(answer: String) -> XCUIApplication {
+        let app = XCUIApplication.bite(["-fake-recognition", "unsure", "-fake-private-cloud-compute", answer])
+        app.launch()
+        app.buttons["home-settings"].tap()
+        let toggle = app.switches["settings-private-cloud-compute"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: timeout))
+        XCTAssertEqual(toggle.value as? String, "0", "Off until the user opts in")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        app.buttons["settings-close"].tap()
         return app
     }
 
@@ -107,5 +128,38 @@ final class RecognitionFlowTests: XCTestCase {
         save.tap()
         XCTAssertFalse(app.buttons["low-confidence-save"].waitForExistence(timeout: 1))
         XCTAssertTrue(app.newestTodayMeal().waitForExistence(timeout: timeout))
+    }
+
+    @MainActor
+    func testPrivateCloudComputeChecksUnsureFoodsAfterOptingIn() throws {
+        let app = optInToPrivateCloudCompute(answer: "checked")
+        takePhoto(in: app)
+
+        let badge = app.element("item-cloud-checked-0")
+        XCTAssertTrue(badge.waitForExistence(timeout: timeout))
+        XCTAssertEqual(badge.label, "Checked with Private Cloud Compute")
+        XCTAssertEqual(app.element("item-identity-confidence-0").label, "High identity")
+        XCTAssertFalse(app.staticTexts["recognition-cloud-limit"].exists)
+    }
+
+    @MainActor
+    func testPrivateCloudComputeDailyLimitKeepsTheDeviceEstimate() throws {
+        let app = optInToPrivateCloudCompute(answer: "limit")
+        takePhoto(in: app)
+
+        let note = app.staticTexts["recognition-cloud-limit"]
+        XCTAssertTrue(note.waitForExistence(timeout: timeout))
+        XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Rice")
+        XCTAssertEqual(app.element("item-identity-confidence-0").label, "Low identity")
+        XCTAssertFalse(app.element("item-cloud-checked-0").exists)
+    }
+
+    @MainActor
+    func testSettingsHidesPrivateCloudComputeWithoutTheEntitlement() throws {
+        let app = XCUIApplication.bite()
+        app.launch()
+        app.buttons["home-settings"].tap()
+        XCTAssertTrue(app.switches["settings-hide-calories"].waitForExistence(timeout: timeout))
+        XCTAssertFalse(app.switches["settings-private-cloud-compute"].exists)
     }
 }

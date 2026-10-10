@@ -30,6 +30,10 @@ enum LaunchArgument {
     /// With ``uiTesting``: photos are recognised as the fixed foods of the scenario named by
     /// the next argument (`plate`, `sure` or `unsure`), as in `UITestingServices.PhotoRecognizer`.
     static let fakeRecognition = "-fake-recognition"
+    /// With ``uiTesting``: Settings offers Private Cloud Compute, and its second look gives
+    /// the answer named by the next argument (`checked` or `limit`), as in
+    /// `UITestingServices.SecondLook`.
+    static let fakePrivateCloudCompute = "-fake-private-cloud-compute"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {

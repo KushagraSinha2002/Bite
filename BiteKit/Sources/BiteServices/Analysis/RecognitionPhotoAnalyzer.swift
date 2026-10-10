@@ -6,17 +6,23 @@ import Foundation
 public struct RecognitionPhotoAnalyzer: Sendable {
     private let recognizer: any PhotoRecognizing
     private let calibrator: ConfidenceCalibrator
+    private let secondLook: (any SecondLooking)?
 
-    /// Creates the analyzer.
-    public init(recognizer: any PhotoRecognizing, calibrator: ConfidenceCalibrator = ConfidenceCalibrator()) {
+    /// Creates the analyzer. `secondLook` is asked about photos with low overall confidence.
+    public init(
+        recognizer: any PhotoRecognizing, calibrator: ConfidenceCalibrator = ConfidenceCalibrator(),
+        secondLook: (any SecondLooking)? = nil
+    ) {
         self.recognizer = recognizer
         self.calibrator = calibrator
+        self.secondLook = secondLook
     }
 
     /// A draft for `photo` with recognised items, prepared like ``StubPhotoAnalyzer`` does.
     ///
     /// Throws ``AnalysisError/noFoodDetected`` when nothing on the photo is a catalog food.
-    /// A LiDAR depth map in the original photo sets the portion of a single food.
+    /// A LiDAR depth map in the original photo sets the portion of a single food. When overall
+    /// confidence is low, the second look's names and counts are merged in.
     public func draft(for photo: DraftPhoto, source: MealSource, now: Date) async throws(AnalysisError) -> MealDraft {
         async let volume = Self.volume(in: photo.data)
         var draft = try StubPhotoAnalyzer().draft(for: photo, source: source, now: now)
@@ -29,7 +35,47 @@ public struct RecognitionPhotoAnalyzer: Sendable {
             foods = DepthPortion.apply(volume: volume, to: foods)
         }
         Self.fill(&draft, with: foods, calibrator: calibrator)
+        guard let secondLook, draft.meal.overallConfidence?.level == .low else { return draft }
+        switch await secondLook.secondLook(at: image) {
+        case .foods(let named) where !named.isEmpty:
+            let merged = Self.merge(named, into: foods, calibrator: calibrator)
+            Self.fill(&draft, with: merged, calibrator: calibrator)
+            let namedIDs = Set(named.map(\.food.id))
+            let checked = zip(draft.meal.items, merged).filter { namedIDs.contains($1.food.id) }.map(\.0.id)
+            draft.recognition?.cloudCheck = .checked(Set(checked))
+        case .limitReached:
+            draft.recognition?.cloudCheck = .limitReached
+        case .foods, .unavailable:
+            break
+        }
         return draft
+    }
+
+    /// `foods` with a second look's names and counts: a food both name keeps the more
+    /// confident identity, and takes the count when the device didn't measure or count it.
+    /// Foods only the second look named are added.
+    static func merge(
+        _ named: [RecognizedFood], into foods: [RecognizedFood], calibrator: ConfidenceCalibrator
+    ) -> [RecognizedFood] {
+        var merged = foods
+        for food in named {
+            guard let index = merged.firstIndex(where: { $0.food.id == food.food.id }) else {
+                merged.append(food)
+                continue
+            }
+            if calibrator.identityConfidence(of: food) > calibrator.identityConfidence(of: merged[index]) {
+                merged[index].identityScore = food.identityScore
+                merged[index].recognizer = food.recognizer
+            }
+            if food.portionSource == .count, merged[index].portionSource != .depth,
+                merged[index].portionSource != .count
+            {
+                merged[index].servings = food.servings
+                merged[index].serving = food.serving
+                merged[index].portionSource = .count
+            }
+        }
+        return merged
     }
 
     /// Millilitres of food in `photo`'s depth map. Downsampling drops the map, so this reads

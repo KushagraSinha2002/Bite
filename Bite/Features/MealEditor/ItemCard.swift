@@ -26,7 +26,10 @@ struct ItemCard: View {
                 ValidationMessage(text: Text(.itemNameMissing))
             }
 
-            if !item.valueProvenances.isEmpty || item.identityConfidence != nil || item.portionConfidence != nil {
+            let isCheckedInCloud = model.draft.recognition?.isCheckedInCloud(item.id) == true
+            if !item.valueProvenances.isEmpty || item.identityConfidence != nil || item.portionConfidence != nil
+                || isCheckedInCloud
+            {
                 ChipFlowLayout {
                     ForEach(item.valueProvenances, id: \.self) { ProvenanceBadge(provenance: $0) }
                     if let identity = item.identityConfidence {
@@ -36,6 +39,10 @@ struct ItemCard: View {
                     if let portion = item.portionConfidence {
                         ConfidenceBadge(aspect: .portion, confidence: portion)
                             .accessibilityIdentifier("item-portion-confidence-\(position)")
+                    }
+                    if isCheckedInCloud {
+                        BiteBadge(Text(.recognitionCloudChecked), systemImage: "lock.icloud")
+                            .accessibilityIdentifier("item-cloud-checked-\(position)")
                     }
                 }
             }

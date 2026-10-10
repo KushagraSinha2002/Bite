@@ -21,6 +21,8 @@ extension EnvironmentValues {
     @Entry var benchmarkStore: any BenchmarkStoring = UnconfiguredService()
     /// Runs recognizer variants over the benchmark on this device. Set by `dependencies(_:)`.
     @Entry var benchmarkRunner: any BenchmarkRunning = UnconfiguredService()
+    /// Whether Settings offers the Private Cloud Compute second look. Set by `dependencies(_:)`.
+    @Entry var offersPrivateCloudCompute = false
 }
 
 /// Makes a camera for each capture sheet, so previews and UI tests can use a fake.
@@ -40,6 +42,7 @@ extension View {
             .environment(\.cameraFactory, dependencies.cameraFactory)
             .environment(\.benchmarkStore, AppDependencies.benchmarkStore)
             .environment(\.benchmarkRunner, AppDependencies.benchmarkRunner)
+            .environment(\.offersPrivateCloudCompute, dependencies.offersPrivateCloudCompute)
             .environment(dependencies.preferences)
     }
 }

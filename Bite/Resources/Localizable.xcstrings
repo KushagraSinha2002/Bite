@@ -1489,6 +1489,18 @@
         }
       }
     },
+    "homeSettings" : {
+      "comment" : "Accessibility label for the Settings button on Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "homeTodayEmptyMessage" : {
       "comment" : "Message shown on Home when nothing has been logged today.",
       "extractionState" : "manual",
@@ -2245,6 +2257,30 @@
         }
       }
     },
+    "recognitionCloudChecked" : {
+      "comment" : "Badge on an item that Private Cloud Compute named too.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked with Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "recognitionCloudLimit" : {
+      "comment" : "Shown under the photo when Private Cloud Compute's daily limit stopped a second look.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute's daily limit is reached, so this estimate is from your iPhone alone."
+          }
+        }
+      }
+    },
     "recognitionLeastSureIdentity" : {
       "comment" : "Under the meal photo when Bite is least sure what one food is. %@ is the food's name, for example \"rice\".",
       "extractionState" : "manual",
@@ -2505,6 +2541,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 serving is %@"
+          }
+        }
+      }
+    },
+    "settingsDisplayFooter" : {
+      "comment" : "Footer under the Display settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiding calories shows meals with their foods and macros only. Reducing animations keeps Bite still, even when Reduce Motion is off."
+          }
+        }
+      }
+    },
+    "settingsDisplayHeader" : {
+      "comment" : "Settings section title for how meals and Bite are shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        }
+      }
+    },
+    "settingsHideCalories" : {
+      "comment" : "Settings toggle that hides calorie numbers everywhere (PRD MIN-1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide calories"
+          }
+        }
+      }
+    },
+    "settingsPrivateCloudCompute" : {
+      "comment" : "Settings toggle for Apple's Private Cloud Compute second look at unsure photos. Keep the product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "settingsPrivateCloudComputeFooter" : {
+      "comment" : "Privacy explanation under the Private Cloud Compute toggle: what leaves the device and what comes back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default. When Bite isn't sure about a photo, it can ask a larger Apple model on Private Cloud Compute to take a second look while you're online. The photo is sent to Apple's servers only for that request: it isn't stored, and Apple can't see it. Only food names and counts come back; nutrition still comes from Bite's food catalog. Items it checks are marked, and there's a daily limit."
+          }
+        }
+      }
+    },
+    "settingsRecognitionHeader" : {
+      "comment" : "Settings section title for photo recognition.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo recognition"
+          }
+        }
+      }
+    },
+    "settingsReduceAnimations" : {
+      "comment" : "Settings toggle that stops the mascot's ambient motion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce Bite's animations"
+          }
+        }
+      }
+    },
+    "settingsTitle" : {
+      "comment" : "Title of the Settings screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         }
       }

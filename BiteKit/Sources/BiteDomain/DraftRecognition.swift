@@ -38,16 +38,42 @@ public struct DraftRecognition: Hashable, Sendable, Codable {
         case merge
     }
 
+    /// What the opt-in Private Cloud Compute second look did with a low-confidence photo
+    /// (ADR-009).
+    public enum CloudCheck: Hashable, Sendable, Codable {
+        /// It looked again and named these items too.
+        case checked(Set<MealItem.ID>)
+        /// Today's limit was reached, so the estimate is the device's alone.
+        case limitReached
+    }
+
     /// Where each recognised item is in the primary photo. Items recognition couldn't place
     /// have none.
     public var regions: [MealItem.ID: Box]
     /// Whether another angle could raise confidence, so the sheet offers one (REC-5).
     public var suggestsAnotherAngle: Bool
+    /// The Private Cloud Compute second look; `nil` when there was none.
+    public var cloudCheck: CloudCheck?
 
     /// Creates recognition details.
-    public init(regions: [MealItem.ID: Box] = [:], suggestsAnotherAngle: Bool = false) {
+    public init(regions: [MealItem.ID: Box] = [:], suggestsAnotherAngle: Bool = false, cloudCheck: CloudCheck? = nil) {
         self.regions = regions
         self.suggestsAnotherAngle = suggestsAnotherAngle
+        self.cloudCheck = cloudCheck
+    }
+
+    /// Whether Private Cloud Compute named `itemID` too.
+    public func isCheckedInCloud(_ itemID: MealItem.ID) -> Bool {
+        guard case .checked(let items) = cloudCheck else { return false }
+        return items.contains(itemID)
+    }
+
+    fileprivate mutating func markCheckedInCloud(_ itemID: MealItem.ID) {
+        guard case .checked(let items) = cloudCheck else {
+            cloudCheck = .checked([itemID])
+            return
+        }
+        cloudCheck = .checked(items.union([itemID]))
     }
 }
 
@@ -91,14 +117,18 @@ extension MealDraft {
             draft.meal.items = angle.meal.items
             draft.facts = angle.facts
             draft.recognition?.regions = [:]
+            draft.recognition?.cloudCheck = angle.recognition?.cloudCheck
         case .merge:
             for item in angle.meal.items {
+                let checkedInCloud = angle.recognition?.isCheckedInCloud(item.id) == true
                 guard let index = draft.meal.items.firstIndex(where: { $0.matchesName(of: item) }) else {
                     draft.meal.items.append(item)
                     draft.facts[item.id] = angle.facts[item.id]
+                    if checkedInCloud { draft.recognition?.markCheckedInCloud(item.id) }
                     continue
                 }
                 let existing = draft.meal.items[index]
+                if checkedInCloud { draft.recognition?.markCheckedInCloud(existing.id) }
                 let identity = [existing.identityConfidence, item.identityConfidence].compactMap(\.self).max()
                 guard (item.portionConfidence ?? Confidence(0)) > (existing.portionConfidence ?? Confidence(0)) else {
                     draft.meal.items[index].identityConfidence = identity

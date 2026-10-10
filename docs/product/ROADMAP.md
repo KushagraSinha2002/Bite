@@ -93,7 +93,7 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
   - Choose a nutrition composition source with acceptable licensing and Indian dish coverage.
   - Record the outcome in [ADR-009](../decisions/ADR-009-recognition-stack.md) (recognition stack, amends ADR-001) and [ADR-010](../decisions/ADR-010-nutrition-source.md) (nutrition source).
 - Production pipeline behind `MealAnalyzing`: Foundation Models vision and Core AI recognition, Vision regions, portion estimation (LiDAR depth where available, counts, containers and natural portions otherwise), deterministic lookup in the food catalog.
-- Private Cloud Compute as an opt-in second look for low-confidence photos (names and counts only, off by default).
+- Private Cloud Compute as an opt-in second look for low-confidence photos (names and counts only, off by default), with a first Settings screen for the toggle, calorie hiding and Bite's animations.
 - Foundation Models text parsing for text and voice descriptions (never generates nutrition numbers).
 - Confidence model: per-item identity and portion confidence, overall confidence.
 - Segmentation overlay tinted by confidence; Bite's "least certain about..." summary.

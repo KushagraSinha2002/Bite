@@ -164,6 +164,46 @@
             }
         }
 
+        /// Private Cloud Compute, once the user opts in: names rice with certainty, or has
+        /// reached today's limit.
+        struct SecondLook: SecondLooking {
+            enum Answer: String {
+                case checked
+                case limit
+            }
+
+            let answer: Answer
+            let catalog: FoodCatalog
+            let isOptedIn: @Sendable () -> Bool
+
+            func secondLook(at image: CGImage) async -> SecondLookResult {
+                guard isOptedIn() else { return .unavailable }
+                switch answer {
+                case .checked:
+                    guard let rice = catalog.food(id: "rice") else { return .unavailable }
+                    return .foods([
+                        RecognizedFood(
+                            food: rice, servings: 1, serving: rice.typicalServing, portionSource: .typical,
+                            identityScore: 0.9, recognizer: .privateCloudCompute)
+                    ])
+                case .limit:
+                    return .limitReached
+                }
+            }
+        }
+
+        /// The second look for ``LaunchArgument/fakePrivateCloudCompute``, if given.
+        @MainActor static func secondLook(
+            catalog: FoodCatalog?, isOptedIn: @escaping @Sendable () -> Bool,
+            in arguments: [String] = ProcessInfo.processInfo.arguments
+        ) -> SecondLook? {
+            guard let catalog,
+                let name = LaunchArgument.value(after: LaunchArgument.fakePrivateCloudCompute, in: arguments),
+                let answer = SecondLook.Answer(rawValue: name)
+            else { return nil }
+            return SecondLook(answer: answer, catalog: catalog, isOptedIn: isOptedIn)
+        }
+
         /// The recognizer for ``LaunchArgument/fakeRecognition``, if given.
         @MainActor static func photoRecognizer(
             catalog: FoodCatalog?, in arguments: [String] = ProcessInfo.processInfo.arguments

@@ -89,6 +89,12 @@ struct RecognitionSummarySection: View {
                     .font(.biteBody)
                     .foregroundStyle(.biteTextPrimary)
                     .accessibilityIdentifier("recognition-summary")
+                if recognition.cloudCheck == .limitReached {
+                    Text(.recognitionCloudLimit)
+                        .font(.biteCaption)
+                        .foregroundStyle(.biteTextSecondary)
+                        .accessibilityIdentifier("recognition-cloud-limit")
+                }
                 if recognition.suggestsAnotherAngle {
                     Text(.recognitionAnotherAngleHint)
                         .font(.biteCaption)

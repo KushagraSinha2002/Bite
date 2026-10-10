@@ -36,6 +36,10 @@ Each runs on the weighed-meal benchmark (`RecognitionVariant` in BiteServices, [
 - **Nutrition values come from the food catalog** ([ADR-010](ADR-010-nutrition-source.md)), never from a model. This part of ADR-001 is unchanged.
 - **Confidence is calibrated** with Platt scaling fitted on the benchmark, per recognizer. Overall confidence is the calorie-weighted item confidence.
 - **Private Cloud Compute is an opt-in fallback.** It's off by default; when the user turns it on in Settings, a low-confidence photo gets a second look while online. It returns names and counts only, values still come from the catalog, and the item is marked "Checked with Private Cloud Compute". This amends ADR-001's "all analysis runs on the device".
+  - Only the downsampled photo is sent, and only when overall confidence is low. The setting is read for each photo, so turning it off applies at once.
+  - When the daily limit is reached (`quotaUsage.isLimitReached` or a `quotaLimitReached` error), the device's estimate is kept and the sheet says why. Offline or other failures keep the device's estimate silently.
+  - If the Private Cloud Compute model can't read images, the second look doesn't run. A text-only refinement is possible but not built, because the pilot must first show the image path helps.
+  - To turn it on: add the Private Cloud Compute capability and entitlement, then set `AppDependencies.hasPrivateCloudCompute` to `true`. Until then Settings doesn't show the toggle.
 - **Everything stays behind `MealAnalyzing`.** Phase 1's `MealDescriptionParser` and the barcode and label paths keep working without Apple Intelligence.
 - **Core AI assets** are exported with `scripts/models/export_clip.py` (based on Apple's recipe), bundled if all models total under about 100 MB so REC-1 works offline from first launch, otherwise downloaded with Background Assets. Specialization never runs during capture.
 

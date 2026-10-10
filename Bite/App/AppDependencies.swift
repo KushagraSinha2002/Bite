@@ -17,6 +17,8 @@ struct AppDependencies {
     let speechTranscriber: any SpeechTranscribing
     let cameraFactory: CameraFactory
     let preferences: AppPreferences
+    /// Whether Settings offers the Private Cloud Compute second look.
+    let offersPrivateCloudCompute: Bool
     /// Work to run once after launch, such as the photo orphan sweep.
     let startupMaintenance: @Sendable () async -> Void
 
@@ -25,15 +27,17 @@ struct AppDependencies {
         let photoStore = FilePhotoStore()
         let container = try BiteStore.makeContainer(.onDisk(BiteStore.defaultURL()))
         let mealStore = SwiftDataMealStore(container: container, photoStore: photoStore)
+        let preferences = AppPreferences(defaults: .standard)
         return AppDependencies(
             mealStore: mealStore,
             savedMealStore: mealStore,
             photoStore: photoStore,
             draftStore: FileDraftStore(),
-            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore, preferences: preferences),
             speechTranscriber: OnDeviceSpeechTranscriber(),
             cameraFactory: liveCamera,
-            preferences: AppPreferences(defaults: .standard),
+            preferences: preferences,
+            offersPrivateCloudCompute: hasPrivateCloudCompute,
             startupMaintenance: {
                 do {
                     try await mealStore.removeOrphanedPhotos()
@@ -56,15 +60,17 @@ struct AppDependencies {
         let mealStore = SwiftDataMealStore(container: try BiteStore.makeContainer(.inMemory), photoStore: photoStore)
         let defaults = UserDefaults(suiteName: defaultsSuiteName) ?? .standard
         defaults.removePersistentDomain(forName: defaultsSuiteName)
+        let preferences = AppPreferences(defaults: defaults)
         return AppDependencies(
             mealStore: mealStore,
             savedMealStore: mealStore,
             photoStore: photoStore,
             draftStore: FileDraftStore(folder: folder.appending(path: "Drafts", directoryHint: .isDirectory)),
-            mealAnalyzer: makeAnalyzer(mealStore: mealStore),
+            mealAnalyzer: makeAnalyzer(mealStore: mealStore, preferences: preferences),
             speechTranscriber: OnDeviceSpeechTranscriber(),
             cameraFactory: testCamera(),
-            preferences: AppPreferences(defaults: defaults),
+            preferences: preferences,
+            offersPrivateCloudCompute: hasPrivateCloudCompute,
             startupMaintenance: {}
         )
     }
@@ -83,18 +89,21 @@ struct AppDependencies {
         if !LaunchArgument.isPresent(LaunchArgument.restoreDraft) {
             try? FileManager.default.removeItem(at: draftFolder)
         }
+        let secondLook = uiTestingSecondLook(preferences: base.preferences)
         return AppDependencies(
             mealStore: mealStore,
             savedMealStore: base.savedMealStore,
             photoStore: base.photoStore,
             draftStore: FileDraftStore(folder: draftFolder),
-            mealAnalyzer: uiTestingAnalyzer(mealStore: mealStore),
+            mealAnalyzer: uiTestingAnalyzer(
+                mealStore: mealStore, preferences: base.preferences, secondLook: secondLook),
             speechTranscriber: uiTestingTranscriber() ?? base.speechTranscriber,
             cameraFactory: testCamera(
                 barcode: LaunchArgument.value(after: LaunchArgument.fakeBarcode).flatMap { Barcode($0) },
                 accessDenied: LaunchArgument.isPresent(LaunchArgument.cameraDenied)
             ),
             preferences: base.preferences,
+            offersPrivateCloudCompute: hasPrivateCloudCompute || secondLook != nil,
             startupMaintenance: {
                 for meal in samples {
                     _ = try? await mealStore.save(meal)
@@ -125,7 +134,9 @@ struct AppDependencies {
     /// Debug builds, or a failure named by ``LaunchArgument/analysisFailure``; the live
     /// analyzer otherwise. With ``LaunchArgument/liveProductLookup``, barcodes go to Open
     /// Food Facts.
-    private static func uiTestingAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+    private static func uiTestingAnalyzer(
+        mealStore: any MealStoring, preferences: AppPreferences, secondLook: (any SecondLooking)?
+    ) -> any MealAnalyzing {
         #if DEBUG
             if let error = UITestingServices.analysisFailure() {
                 return UITestingServices.FailingAnalyzer(error: error)
@@ -138,10 +149,20 @@ struct AppDependencies {
                 mealStore: mealStore,
                 productLookup: productLookup,
                 labelReader: UITestingServices.LabelReader(),
-                photoRecognizer: UITestingServices.photoRecognizer(catalog: foodCatalog)
+                photoRecognizer: UITestingServices.photoRecognizer(catalog: foodCatalog),
+                secondLook: secondLook
             )
         #else
-            return makeAnalyzer(mealStore: mealStore)
+            return makeAnalyzer(mealStore: mealStore, preferences: preferences)
+        #endif
+    }
+
+    /// The fake second look ``LaunchArgument/fakePrivateCloudCompute`` asks for, in Debug builds.
+    private static func uiTestingSecondLook(preferences: AppPreferences) -> (any SecondLooking)? {
+        #if DEBUG
+            UITestingServices.secondLook(catalog: foodCatalog, isOptedIn: preferences.privateCloudComputeSetting)
+        #else
+            nil
         #endif
     }
 
@@ -176,7 +197,7 @@ struct AppDependencies {
         )
     }
 
-    private static func makeAnalyzer(mealStore: any MealStoring) -> any MealAnalyzing {
+    private static func makeAnalyzer(mealStore: any MealStoring, preferences: AppPreferences) -> any MealAnalyzing {
         LiveMealAnalyzer(
             mealStore: mealStore,
             productLookup: openFoodFacts(),
@@ -186,8 +207,18 @@ struct AppDependencies {
             photoRecognizer: foodCatalog.map {
                 OnDevicePhotoRecognizer(catalog: $0, models: Bundle.main.url(forResource: "CLIP", withExtension: nil))
             },
-            calibrator: calibrator
+            calibrator: calibrator,
+            secondLook: privateCloudSecondLook(preferences: preferences)
         )
+    }
+
+    /// Whether the app has the Private Cloud Compute entitlement. Without it, Foundation
+    /// Models stops the process when code touches Private Cloud Compute (ADR-009).
+    static let hasPrivateCloudCompute = false
+
+    private static func privateCloudSecondLook(preferences: AppPreferences) -> (any SecondLooking)? {
+        guard hasPrivateCloudCompute, let foodCatalog else { return nil }
+        return PrivateCloudSecondLook(catalog: foodCatalog, isOptedIn: preferences.privateCloudComputeSetting)
     }
 
     /// The fitted confidence curves; raw scores if the resource is missing, which
@@ -218,7 +249,7 @@ struct AppDependencies {
     /// Runs recognizer variants over ``benchmarkStore``'s meals; the CLIP model for V2 and V3
     /// goes in `Documents/Benchmark/models`.
     static let benchmarkRunner: any BenchmarkRunning = BenchmarkRunner(
-        library: benchmarkLibrary, hasPrivateCloudCompute: false)
+        library: benchmarkLibrary, hasPrivateCloudCompute: hasPrivateCloudCompute)
 
     private static let benchmarkLibrary = BenchmarkLibrary(
         root: URL.documentsDirectory.appending(path: "Benchmark", directoryHint: .isDirectory))

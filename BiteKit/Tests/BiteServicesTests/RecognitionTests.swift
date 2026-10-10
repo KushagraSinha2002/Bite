@@ -174,6 +174,50 @@ struct RecognitionTests {
         #expect(suggests([recognized(roti, source: .count, score: 0.3)]))
     }
 
+    @Test func secondLookMergesNamesAndCountsIntoLowConfidencePhotos() async throws {
+        let unsure = [recognized(roti, source: .typical, score: 0.3), recognized(rice, score: 0.3)]
+        let named = [
+            recognized(roti, servings: 3, source: .count, score: 0.9, recognizer: .privateCloudCompute),
+            recognized(dal, score: 0.7, recognizer: .privateCloudCompute),
+        ]
+        let analyzer = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: unsure), secondLook: FixedSecondLook(result: .foods(named)))
+
+        let draft = try await analyzer.draft(for: DraftPhoto(data: TestImages.jpeg()), source: .camera, now: .now)
+
+        #expect(draft.meal.items.map(\.name) == ["Roti", "Rice", "Dal"])
+        #expect(draft.meal.items[0].portion == .servings(3, each: "1 roti"))
+        #expect(draft.meal.items[0].identityConfidence == Confidence(0.9))
+        #expect(draft.meal.items[1].identityConfidence == Confidence(0.3))
+        let checked = draft.meal.items.map { draft.recognition?.isCheckedInCloud($0.id) == true }
+        #expect(checked == [true, false, true])
+    }
+
+    @Test func secondLookIsOnlyAskedAboutLowConfidenceAndReportsTheLimit() async throws {
+        let photo = DraftPhoto(data: try TestImages.jpeg())
+        let sure = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: [recognized(dal, source: .depth)]),
+            secondLook: FixedSecondLook(result: .limitReached))
+        #expect(try await sure.draft(for: photo, source: .camera, now: .now).recognition?.cloudCheck == nil)
+
+        let unsure = RecognitionPhotoAnalyzer(
+            recognizer: FixedRecognizer(foods: [recognized(rice, score: 0.3)]),
+            secondLook: FixedSecondLook(result: .limitReached))
+        let limited = try await unsure.draft(for: photo, source: .camera, now: .now)
+        #expect(limited.recognition?.cloudCheck == .limitReached)
+        #expect(limited.meal.items.map(\.name) == ["Rice"])
+    }
+
+    @Test func plateReaderAsksForNamesAndCountsOnlyWhenTold() throws {
+        let names = catalog.foods.map(\.name)
+        let full = try FoundationModelsPlateReader.schema(names: names).debugDescription
+        let brief = try FoundationModelsPlateReader.schema(names: names, namesAndCountsOnly: true).debugDescription
+        #expect(full.contains("container"))
+        #expect(!brief.contains("container"))
+        #expect(!brief.contains("Size"))
+        #expect(brief.contains("count"))
+    }
+
     @Test func analyzerThrowsWhenNothingIsRecognised() async throws {
         let analyzer = RecognitionPhotoAnalyzer(recognizer: FixedRecognizer(foods: []))
         await #expect(throws: AnalysisError.noFoodDetected) {
@@ -255,6 +299,14 @@ private struct FixedRecognizer: PhotoRecognizing {
 
     func recognize(_ image: CGImage) async throws(AnalysisError) -> [RecognizedFood] {
         foods
+    }
+}
+
+private struct FixedSecondLook: SecondLooking {
+    let result: SecondLookResult
+
+    func secondLook(at image: CGImage) async -> SecondLookResult {
+        result
     }
 }
 

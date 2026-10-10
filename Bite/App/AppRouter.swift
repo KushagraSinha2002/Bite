@@ -20,12 +20,15 @@ enum AppSheet: Hashable, Identifiable {
     case confirm(MealDraft)
     /// The editor changing a saved meal.
     case edit(Meal.ID)
+    /// Settings.
+    case settings
 
     var id: String {
         switch self {
         case .capture: "capture"
         case .confirm(let draft): "confirm-\(draft.meal.id)"
         case .edit(let mealID): "edit-\(mealID)"
+        case .settings: "settings"
         }
     }
 }

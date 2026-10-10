@@ -88,6 +88,20 @@ struct DraftRecognitionTests {
         #expect(replaced.recognition?.regions.isEmpty == true)
         #expect(replaced.newPhotos.count == 2)
     }
+
+    @Test func angleKeepsWhatPrivateCloudComputeChecked() {
+        let dal = item("Dal", identity: 0.4)
+        var base = draft([dal, item("Rice")])
+        base.recognition?.cloudCheck = .limitReached
+        var angle = draft([item("Dal"), item("Papad")])
+        angle.recognition?.cloudCheck = .checked(Set(angle.meal.items.map(\.id)))
+
+        let merged = base.addingAngle(angle, use: .merge)
+        #expect(merged.meal.items.map { merged.recognition?.isCheckedInCloud($0.id) == true } == [true, false, true])
+
+        let replaced = base.addingAngle(draft([item("Sambar")]), use: .replace)
+        #expect(replaced.recognition?.cloudCheck == nil)
+    }
 }
 
 extension Double {
