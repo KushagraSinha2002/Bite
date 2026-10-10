@@ -143,6 +143,30 @@ even straight) · ⚠️ some values wrong, with the warning shown · ❌ wrong 
 serving at 384 kcal (the per-100 g column): its header split over two lines. Fixed by
 merging split header lines and checking the column order against the serving size.
 
+## Scenarios (automated)
+
+UI tests in `BiteUITests/CaptureFlowTests.swift`, with the fake camera and product database.
+`-offline` makes the product database unreachable while history still works,
+`-seed-scanned-product` puts a Parle-G scanned yesterday in history, and `-fake-transcript`
+stands in for the microphone.
+
+**Run:** 2026-10-10, iPhone 17 and iPhone SE (3rd generation) simulators, iOS 27.0. Each new
+test passed 3 times in a row on iPhone SE, with retries off.
+
+| Scenario | Test | Checks | Result |
+|---|---|---|---|
+| B3 Hard labels | `HardLabelTests` | 24 bad photos read right or warned (table above) | ✅ |
+| B4 Not found | `testNotFoundBarcodeTakesTypedValues` | Enter Values, type name and values, save; Home shows "Local chikki, 250 kcal" | ✅ (was "Unknown meal": a blank meal name now takes the item names) |
+| B5 Portions | `testPackPortionScalesWithServingsAndGrams` | 1 serving 67 kcal → 2 servings 134 → Grams 15 g 67 → 30 g 134 → row "30 g" | ✅ |
+| B6 Save, edit, delete | `testEditingAPackPortionUpdatesTheSavedMeal`, `testCaptureConfirmSaveEditAndDelete` | Edit a saved pack to 2 servings shows 134 kcal; delete empties Home and the Diary | ✅ |
+| B7 Repeat meal | `testRepeatMealConfirmsQuickly` | Repeat card to saved, 5 times, each under 15 s | ✅ |
+| B8 Offline, known | `testOfflineKnownProductComesFromHistory` | Parle-G from history, 67 kcal, no failure screen | ✅ |
+| B8 Offline, new | `testOfflineUnknownProductExplainsItself` | "You're offline, and I haven't seen this product before" + Scan the Label, Enter Values | ✅ |
+| B9 Dictation | `testDictatedMealBecomesThreeItems` | Start, Stop; field holds the transcript; items Rotis (2 servings), Dal, Lassi (1 glass) | ✅ |
+
+Still on a phone: real packs at an angle, in dim light and on a bottle (B3); real Airplane
+Mode (B8); real speech and the vibration on Start and Stop (B9).
+
 ## Results
 
 - Barcode on device: __ / 21 products correct (plus the unknown barcode behaves as expected)

@@ -62,6 +62,15 @@ struct MealDescriptionParserTests {
         #expect(MealDescriptionParser.items(from: "2 cups").isEmpty)
     }
 
+    /// The phrase the Phase 1 checklist dictates.
+    @Test func checklistDictation() {
+        let items = parse("two rotis, dal and a glass of lassi")
+        #expect(items.count == 3)
+        #expect(items[0] == ("Rotis", Portion(amount: 2, unit: .serving)))
+        #expect(items[1] == ("Dal", Portion()))
+        #expect(items[2] == ("Lassi", Portion(amount: 1, unit: .serving, label: "1 glass")))
+    }
+
     @Test func spokenFillersAreDropped() {
         let items = parse("Two routies, and the.")
         #expect(items.count == 1)

@@ -273,6 +273,154 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertEqual(portion.value as? String, "1 serving")
     }
 
+    // MARK: Phase 1 checklist, Part B
+
+    /// B4: a product no database knows, logged by typing its values.
+    @MainActor
+    func testNotFoundBarcodeTakesTypedValues() throws {
+        let app = XCUIApplication.bite(["-fake-barcode", unknownBarcode])
+        app.launch()
+
+        app.buttons["home-capture-barcode"].tap()
+        let enterValues = app.buttons["failure-action-enterValues"]
+        XCTAssertTrue(enterValues.waitForExistence(timeout: timeout))
+        enterValues.tap()
+
+        let save = app.buttons["editor-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        app.textFields["item-name-0"].tap()
+        app.typeText("Local chikki")
+        for (field, value) in [("calories", "250"), ("protein", "6"), ("carbohydrates", "30"), ("fat", "12")] {
+            app.textFields["item-\(field)"].firstMatch.tap()
+            app.typeText(value)
+        }
+        XCTAssertEqual(app.fieldValue("item-calories"), "250")
+        save.tap()
+
+        let row = app.newestTodayMeal()
+        XCTAssertTrue(row.waitForExistence(timeout: timeout))
+        XCTAssertTrue(row.label.contains("Local chikki"), row.label)
+        XCTAssertTrue(row.label.contains("250"), row.label)
+    }
+
+    /// B5: a pack's values follow the wheel in servings and in grams.
+    @MainActor
+    func testPackPortionScalesWithServingsAndGrams() throws {
+        let app = XCUIApplication.bite(["-fake-barcode", knownBarcode])
+        app.launch()
+
+        app.buttons["home-capture-barcode"].tap()
+        XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
+        XCTAssertEqual(app.fieldValue("item-calories"), "67")
+
+        app.buttons["item-portion-0"].tap()
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: timeout))
+        wheel.adjust(toPickerWheelValue: "2 servings")
+        XCTAssertTrue(app.waitForFieldValue("item-calories", "134"))
+
+        app.segmentedControls.buttons["Grams"].tap()
+        XCTAssertTrue(app.waitForFieldValue("item-calories", "67"))
+        wheel.adjust(toPickerWheelValue: "30 g")
+        XCTAssertTrue(app.waitForFieldValue("item-calories", "134"))
+
+        app.buttons["portion-done"].tap()
+        XCTAssertTrue(app.buttons["portion-done"].waitForNonExistence(timeout: timeout))
+        XCTAssertEqual(app.buttons["item-portion-0"].value as? String, "30 g")
+    }
+
+    /// B6: editing a saved pack's portion updates its values; deleting it empties Home and the Diary.
+    @MainActor
+    func testEditingAPackPortionUpdatesTheSavedMeal() throws {
+        let app = XCUIApplication.bite(["-fake-barcode", knownBarcode])
+        app.launch()
+
+        app.buttons["home-capture-barcode"].tap()
+        let save = app.buttons["editor-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        save.tap()
+        let row = app.newestTodayMeal()
+        XCTAssertTrue(row.waitForExistence(timeout: timeout))
+        row.tap()
+
+        XCTAssertTrue(app.staticTexts["detail-name"].waitForExistence(timeout: timeout))
+        app.buttons["detail-edit"].tap()
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        app.buttons["item-portion-0"].tap()
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: timeout))
+        wheel.adjust(toPickerWheelValue: "2 servings")
+        app.buttons["portion-done"].tap()
+        XCTAssertTrue(app.waitForFieldValue("item-calories", "134"))
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: timeout))
+        let doubled = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "134")).firstMatch
+        XCTAssertTrue(doubled.waitForExistence(timeout: timeout))
+
+        app.buttons["detail-delete"].tap()
+        let confirm = app.buttons["confirm-delete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Nothing logged today"].waitForExistence(timeout: timeout))
+        app.showTab("Diary")
+        XCTAssertTrue(app.element("diary-empty-state").waitForExistence(timeout: timeout))
+    }
+
+    /// B8: offline, a product logged before comes back from history with its values.
+    @MainActor
+    func testOfflineKnownProductComesFromHistory() throws {
+        let app = XCUIApplication.bite(["-offline", "-seed-scanned-product", "-fake-barcode", knownBarcode])
+        app.launch()
+
+        app.buttons["home-capture-barcode"].tap()
+        XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
+        XCTAssertFalse(app.element("capture-failure").exists)
+        XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Parle-G Biscuit")
+        XCTAssertEqual(app.fieldValue("item-calories"), "67")
+    }
+
+    /// B8: offline, a new product says why it can't be found and offers the label or typing.
+    @MainActor
+    func testOfflineUnknownProductExplainsItself() throws {
+        let app = XCUIApplication.bite(["-offline", "-fake-barcode", unknownBarcode])
+        app.launch()
+
+        app.buttons["home-capture-barcode"].tap()
+        XCTAssertTrue(app.element("capture-failure").waitForExistence(timeout: timeout))
+        let offline = NSPredicate(format: "label BEGINSWITH %@", "You're offline")
+        let message = app.staticTexts.containing(offline).firstMatch
+        XCTAssertTrue(message.exists)
+        XCTAssertTrue(app.buttons["failure-action-scanLabel"].exists)
+        XCTAssertTrue(app.buttons["failure-action-enterValues"].exists)
+    }
+
+    /// B9: a dictated meal becomes one item per food, with spoken quantities.
+    @MainActor
+    func testDictatedMealBecomesThreeItems() throws {
+        let transcript = "two rotis, dal and a glass of lassi"
+        let app = XCUIApplication.bite(["-fake-transcript", transcript])
+        app.launch()
+
+        app.buttons["home-capture-describe"].tap()
+        let microphone = app.buttons["describe-microphone"]
+        XCTAssertTrue(microphone.waitForExistence(timeout: timeout))
+        microphone.tap()
+        let stop = app.buttons["describe-stop"]
+        XCTAssertTrue(stop.waitForExistence(timeout: timeout))
+        // The button's frame spans the whole dock with the waveform; the button is at its end.
+        stop.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertTrue(microphone.waitForExistence(timeout: timeout))
+        XCTAssertEqual(app.element("describe-field").value as? String, transcript)
+
+        app.buttons["describe-continue"].tap()
+        XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
+        XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Rotis")
+        XCTAssertEqual(app.textFields["item-name-1"].value as? String, "Dal")
+        XCTAssertEqual(app.textFields["item-name-2"].value as? String, "Lassi")
+        XCTAssertEqual(app.buttons["item-portion-0"].value as? String, "2 servings")
+        XCTAssertTrue((app.buttons["item-portion-2"].value as? String ?? "").contains("glass"))
+    }
+
     // MARK: Steps
 
     @MainActor
@@ -322,10 +470,38 @@ extension XCUIApplication {
         return row
     }
 
+    /// Opens the tab named `name`. Scrolling Home on a small screen minimises the tab bar, so
+    /// this scrolls back up first when the tab isn't shown.
+    @MainActor
+    func showTab(_ name: String) {
+        let tab = tabBars.buttons[name]
+        for _ in 0..<4 where !tab.waitForExistence(timeout: 2) {
+            collectionViews.firstMatch.swipeDown()
+        }
+        tab.tap()
+    }
+
     /// Any element with `identifier`, whatever its type.
     @MainActor
     func element(_ identifier: String) -> XCUIElement {
         descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// The number in the first field with `identifier`: "67" when it reads "67 kilocalories".
+    @MainActor
+    func fieldValue(_ identifier: String) -> String {
+        let value = textFields[identifier].firstMatch.value as? String ?? ""
+        return value.split(separator: " ").first.map(String.init) ?? ""
+    }
+
+    /// Waits for the first field with `identifier` to show the number `expected`, as values
+    /// follow a wheel.
+    @MainActor
+    func waitForFieldValue(_ identifier: String, _ expected: String, timeout: TimeInterval = 5) -> Bool {
+        let field = textFields[identifier].firstMatch
+        let predicate = NSPredicate(format: "value == %@ OR value BEGINSWITH %@", expected, "\(expected) ")
+        let match = XCTNSPredicateExpectation(predicate: predicate, object: field)
+        return XCTWaiter.wait(for: [match], timeout: timeout) == .completed
     }
 
     /// Clears a text field and types `text`.

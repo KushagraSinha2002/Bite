@@ -146,6 +146,13 @@ struct MealValidationTests {
         #expect(normalized.items.first?.name == "Rice")
     }
 
+    @Test func emptyNameTakesTheItemNames() {
+        #expect(MealValidation.normalized(Meal(items: [MealItem(name: " Local  chikki ")])).name == "Local chikki")
+        let twoItems = Meal(name: " ", items: [MealItem(name: "Rice"), MealItem(name: "Dal")])
+        #expect(MealValidation.normalized(twoItems).name == "Rice and Dal")
+        #expect(MealValidation.normalized(Meal(items: [MealItem(name: " ")])).isUnknown)
+    }
+
     @Test func whitespaceOnlyNameBecomesUnknownAndLongNamesAreCapped() {
         #expect(MealValidation.normalized(Meal(name: " \n ")).isUnknown)
         let long = String(repeating: "a", count: 300)
