@@ -23,6 +23,31 @@ struct NutritionLabelParserTests {
         #expect(facts.missingFields.isEmpty)
     }
 
+    /// A label photographed at an angle: the header's right end sits higher, so it reads first.
+    @Test func headerSplitOverTwoLinesKeepsBothColumns() throws {
+        let facts = try #require(
+            NutritionLabelParser.parse([
+                "Per serve (70 g) %RDA*",
+                "Nutrients Per 100 g",
+                "Energy (kcal) 384 269 13.5",
+                "Protein (g) 8.2 5.7",
+                "Carbohydrate (g) 59.4 41.6",
+                "Total Fat (g) 12.5 8.8 13.1",
+            ]))
+        #expect(facts.per100 == Nutrition(calories: 384, protein: 8.2, carbohydrates: 59.4, fat: 12.5))
+        #expect(facts.perServing == Nutrition(calories: 269, protein: 5.7, carbohydrates: 41.6, fat: 8.8))
+        #expect(facts.servingAmount == 70)
+    }
+
+    @Test func columnsThatDisagreeWithTheServingSizeAreSwapped() throws {
+        let facts = try #require(
+            NutritionLabelParser.parse([
+                "Per 100 g", "Per serve (25 g)", "Energy (kcal) 120 480", "Protein (g) 2 8",
+            ]))
+        #expect(facts.per100?.calories == 480)
+        #expect(facts.perServing?.calories == 120)
+    }
+
     @Test func ocrSlipsInNumbersAreFixed() throws {
         let facts = try #require(
             NutritionLabelParser.parse([

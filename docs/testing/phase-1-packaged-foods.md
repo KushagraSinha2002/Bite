@@ -120,6 +120,29 @@ Values compared per default serving (per 100 × serving size), ±2%.
 **Live lookup:** 22 / 22 correct after the fixes in `test/live-barcode-scan` (first run: 21 / 22,
 with #15's calories wrong, "1 serving (1 portion (70 g))" on #6, #17 and #19, and "ml" next to "mL").
 
+## Hard labels (automated)
+
+`HardLabelTests` turns four label fixtures into bad photos (upside down, tilted 20°, shot at
+an angle, curved like a bottle, dim and noisy, blurred) and reads them with real Vision OCR.
+A bad photo may be unreadable or miss fields, but a value it reads must be right or trip the
+"These numbers don't add up" warning.
+
+**Run:** 2026-10-10, iPhone 17 simulator, iOS 27.0.
+
+| Label | Upside down | Tilted | Angled | Curved | Dim | Blurred |
+|---|---|---|---|---|---|---|
+| 01 Glucose biscuit (FSSAI) | ✅ | ⚠️ warned | ✅ | ✅ | ✅ | ✅ |
+| 06 Cola per 100 mL | ◐ | ⚠️ warned | ◐ | ◐ | ◐ | ◐ |
+| 15 Buttermilk (Hindi + English) | ✅ | ✅ | ◐ | ⚠️ warned | ✅ | ✅ |
+| 20 Masala noodles (full panel) | ✅ | ✅ | ✅ (was ❌) | ✅ | ✅ | ✅ |
+
+✅ read right · ◐ right, with fields left blank for the user (cola's lone "0"s are never read,
+even straight) · ⚠️ some values wrong, with the warning shown · ❌ wrong values, no warning.
+
+**Hard labels:** 24 / 24 safe, 0 silently wrong. The angled noodles photo used to log a 70 g
+serving at 384 kcal (the per-100 g column): its header split over two lines. Fixed by
+merging split header lines and checking the column order against the serving size.
+
 ## Results
 
 - Barcode on device: __ / 21 products correct (plus the unknown barcode behaves as expected)
