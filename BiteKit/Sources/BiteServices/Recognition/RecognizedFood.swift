@@ -21,7 +21,7 @@ extension PhotoRecognizing {
 /// calibrated confidence.
 public struct RecognizedFood: Hashable, Sendable {
     /// Where the portion came from, most to least reliable.
-    public enum PortionSource: String, Hashable, Sendable, Codable {
+    public enum PortionSource: String, Hashable, Sendable, Codable, CodingKeyRepresentable {
         /// Measured from LiDAR depth.
         case depth
         /// A count of pieces, such as 2 rotis.
@@ -33,7 +33,7 @@ public struct RecognizedFood: Hashable, Sendable {
     }
 
     /// Who named the food.
-    public enum Recognizer: String, Hashable, Sendable, Codable {
+    public enum Recognizer: String, Hashable, Sendable, Codable, CodingKeyRepresentable {
         /// Apple's on-device Foundation Model.
         case onDeviceModel
         /// Apple's Private Cloud Compute model, after the user opted in.

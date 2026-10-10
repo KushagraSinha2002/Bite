@@ -16,6 +16,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
     private let descriptionParser: any DescriptionParsing
     private let catalog: FoodCatalog?
     private let photoRecognizer: (any PhotoRecognizing)?
+    private let calibrator: ConfidenceCalibrator
     private let now: @Sendable () -> Date
 
     /// Creates the analyzer.
@@ -27,6 +28,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
     ///   - descriptionParser: Splits typed and spoken descriptions into items.
     ///   - catalog: Gives described items values; without it they have none.
     ///   - photoRecognizer: Names the foods in photos.
+    ///   - calibrator: Turns recognizer scores into confidence.
     ///   - now: The clock for new meals.
     public init(
         mealStore: any MealStoring,
@@ -35,6 +37,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         descriptionParser: any DescriptionParsing = DeterministicDescriptionParser(),
         catalog: FoodCatalog? = nil,
         photoRecognizer: (any PhotoRecognizing)? = nil,
+        calibrator: ConfidenceCalibrator = ConfidenceCalibrator(),
         now: @escaping @Sendable () -> Date = { .now }
     ) {
         self.mealStore = mealStore
@@ -43,6 +46,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         self.descriptionParser = descriptionParser
         self.catalog = catalog
         self.photoRecognizer = photoRecognizer
+        self.calibrator = calibrator
         self.now = now
     }
 
@@ -78,7 +82,7 @@ public struct LiveMealAnalyzer: MealAnalyzing {
         let date = now()
         if let photoRecognizer {
             do {
-                return try await RecognitionPhotoAnalyzer(recognizer: photoRecognizer).draft(
+                return try await RecognitionPhotoAnalyzer(recognizer: photoRecognizer, calibrator: calibrator).draft(
                     for: photo, source: source, now: date)
             } catch .serviceUnavailable {}
         }

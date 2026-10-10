@@ -122,6 +122,20 @@ struct RecognitionTests {
         #expect(calibrator.portionConfidence(of: recognized(roti, source: .typical)).value == 0.35)
     }
 
+    @Test func bundledCalibrationLoadsAndKeysByName() throws {
+        let bundled = try ConfidenceCalibrator.bundled()
+        #expect(bundled.portion[.depth] != nil)
+
+        let fitted = ConfidenceCalibrator(
+            version: 3, fittedOn: "v1-fm-vision-top", identity: [.onDeviceModel: .init(a: -6, b: 3)])
+        let json = try #require(String(data: JSONEncoder().encode(fitted), encoding: .utf8))
+        #expect(json.contains("\"onDeviceModel\":{"))
+        #expect(try JSONDecoder().decode(ConfidenceCalibrator.self, from: Data(json.utf8)) == fitted)
+        #expect(abs(fitted.identityConfidence(of: recognized(dal, score: 0.5)).value - 0.5) < 1e-9)
+        #expect(fitted.identityConfidence(of: recognized(dal, score: 0.9)).value > 0.9)
+        #expect(fitted.identityConfidence(of: recognized(dal, score: 0.9, recognizer: .clip)).value == 0.9)
+    }
+
     @Test func analyzerFillsItemsFactsAndCalorieWeightedConfidence() async throws {
         let foods = [recognized(roti, servings: 2, source: .count, score: 0.9), recognized(dal, score: 0.6)]
         let analyzer = RecognitionPhotoAnalyzer(recognizer: FixedRecognizer(foods: foods))

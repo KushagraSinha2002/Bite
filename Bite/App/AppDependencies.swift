@@ -183,9 +183,21 @@ struct AppDependencies {
             catalog: foodCatalog,
             photoRecognizer: foodCatalog.map {
                 OnDevicePhotoRecognizer(catalog: $0, models: Bundle.main.url(forResource: "CLIP", withExtension: nil))
-            }
+            },
+            calibrator: calibrator
         )
     }
+
+    /// The fitted confidence curves; raw scores if the resource is missing, which
+    /// `RecognitionTests` guards against.
+    private static let calibrator: ConfidenceCalibrator = {
+        do {
+            return try ConfidenceCalibrator.bundled()
+        } catch {
+            Log.app.fault("Confidence calibration failed to load: \(error)")
+            return ConfidenceCalibrator()
+        }
+    }()
 
     /// The bundled food catalog (ADR-010); `nil` only if the resource is missing, which
     /// `FoodCatalogTests` guards against.
