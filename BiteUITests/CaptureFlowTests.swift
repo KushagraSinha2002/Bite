@@ -11,6 +11,8 @@ final class CaptureFlowTests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        // Xcode Cloud's simulators have run single flows here past the test plan's 3 minutes.
+        executionTimeAllowance = 360
     }
 
     // MARK: Exit gate: capture, confirm, save, edit and delete
