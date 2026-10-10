@@ -105,7 +105,7 @@ Reuse removes drift; forced reuse creates components nobody can change. These ru
 | Services | HealthKit sample mapping, storage, deduplication (with fakes) | Swift Testing |
 | View models | State transitions per user intent | Swift Testing |
 | Critical flows | First scan, save, edit, delete, HealthKit toggle, Mindful Mode | XCUITest |
-| Recognition | Accuracy against the weighed-meal benchmark | Offline evaluation script |
+| Recognition | Accuracy against the weighed-meal benchmark | Evaluations framework (`BiteEvaluations`, `scripts/evaluate.sh`; not in the test plan) |
 
 Rules:
 
