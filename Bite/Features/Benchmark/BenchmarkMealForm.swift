@@ -1,7 +1,6 @@
 #if DEBUG
     import BiteDesignSystem
     import BiteDomain
-    import BiteServices
     import SwiftUI
 
     /// Photographs one meal from the top and at 45 degrees, then records each weighed item.
@@ -14,9 +13,9 @@
         @State private var deliversDepth = false
         @State private var saveError: String?
 
-        private let library: BenchmarkLibrary
+        private let library: any BenchmarkStoring
 
-        init(meal: BenchmarkMeal, library: BenchmarkLibrary) {
+        init(meal: BenchmarkMeal, library: any BenchmarkStoring) {
             _meal = State(initialValue: meal)
             _rows = State(initialValue: meal.items.map(ItemRow.init) + (meal.items.isEmpty ? [ItemRow()] : []))
             self.library = library
