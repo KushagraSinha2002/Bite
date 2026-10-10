@@ -39,7 +39,7 @@ public enum NutritionLabelParser {
     public static func parse(_ rows: [String]) -> NutritionFacts? {
         let lines = rows.map(clean).filter { !$0.isEmpty }
         let wholeText = lines.joined(separator: "\n")
-        let header = lines.lazy.compactMap(columns(inHeader:)).first
+        let header = header(in: lines)
         let columns = header?.columns ?? defaultColumns(for: wholeText)
         let valueColumns = columns.filter { $0 != .dailyValue }
 
@@ -96,6 +96,11 @@ public enum NutritionLabelParser {
         guard per100 != nil || perServing != nil else { return nil }
 
         let serving = servingSize(in: lines) ?? header?.serving
+        if let serving, let first = per100, let second = perServing,
+            looksSwapped(per100: first, perServing: second, servingAmount: serving.amount)
+        {
+            (per100, perServing) = (second, first)
+        }
         return NutritionFacts(
             per100Unit: wholeText.contains(/100\s*ml/) ? .milliliter : .gram,
             per100: per100,
@@ -151,6 +156,35 @@ public enum NutritionLabelParser {
     }
 
     // MARK: Columns
+
+    /// The column header. A photo taken at an angle can split it over several lines, such as
+    /// "per serve (70 g) %rda" above "nutrients per 100 g", so every header line above the
+    /// first value row counts. Split headers lose their left-to-right order: their value
+    /// columns are taken as per 100 then per serving, which ``looksSwapped`` checks.
+    private static func header(in lines: [String]) -> (
+        columns: [Column], serving: (amount: Double, label: String)?
+    )? {
+        let aboveValues = lines.prefix { line in
+            let (label, numbers) = tokenize(line)
+            return row(forLabel: label) == nil || numbers.isEmpty
+        }
+        let headers = aboveValues.compactMap(columns(inHeader:))
+        guard headers.count > 1 else { return headers.first ?? lines.lazy.compactMap(columns(inHeader:)).first }
+        let found = Set(headers.flatMap(\.columns))
+        let columns = [Column.per100, .perServing, .dailyValue].filter(found.contains)
+        return (columns, headers.lazy.compactMap(\.serving).first)
+    }
+
+    /// Whether the per-serving values look like the per-100 ones and the other way round:
+    /// a serving of `servingAmount` should hold `servingAmount / 100` of the per-100 energy.
+    private static func looksSwapped(per100: Nutrition, perServing: Nutrition, servingAmount: Double) -> Bool {
+        guard per100.calories > 0, perServing.calories > 0, servingAmount > 0, servingAmount != 100 else {
+            return false
+        }
+        let expected = servingAmount / 100
+        func near(_ ratio: Double) -> Bool { abs(ratio - expected) <= expected * 0.15 }
+        return !near(perServing.calories / per100.calories) && near(per100.calories / perServing.calories)
+    }
 
     private static func columns(inHeader line: String) -> (
         columns: [Column], serving: (amount: Double, label: String)?
