@@ -51,8 +51,16 @@ BITE_BENCHMARK_DIR=~/BiteBenchmark BITE_VARIANT=stub scripts/evaluate.sh
 
 This runs the `BiteEvaluations` test target (Apple's Evaluations framework) on a simulator. It is not part of `Bite.xctestplan`, so CI never needs the photos.
 
-- `BITE_VARIANT` picks the recognizer; the names are listed in `BiteKit/Tests/BiteEvaluations/BenchmarkVariants.swift`. `stub` is Phase 1's behaviour and scores zero, as a floor.
+- `BITE_VARIANT` picks the recognizer (`RecognitionVariant` in BiteServices). `stub` is Phase 1's behaviour and scores zero, as a floor; `v1-fm-vision` is the on-device Foundation Model. The simulator can run only these two.
 - `BITE_ANGLE` is `top` (default) or `angled`.
 - Each run writes `results/<variant>-<angle>-<time>/` in the benchmark folder: `report.md`, `rows.json` (every meal's prediction and score, used to fit confidence calibration) and an `.xcevalresult` that Xcode opens.
 
 The report shows identity recall and precision, calorie error (mean and median), portion error over correctly named foods, latency p50 and p90 per cuisine group, and a confidence calibration table. Food matching uses the catalog: an item's `foodID`, or else its name or alias. Simulator latency is not the exit-gate number; that is measured on the iPhone 15 Pro Max. Results go in [phase-2-benchmark.md](phase-2-benchmark.md).
+
+## Running on the device
+
+The Debug benchmark screen's **Run a recognizer** runs any variant over the meals on the phone and saves the same `report.md` and `rows.json` under `Benchmark/results`. Use it for:
+
+- **Latency for the exit gate**, on the iPhone 15 Pro Max.
+- **`v2-fm-clip` and `v3-clip`**, which need Core AI; the simulator SDK doesn't have it. Export the model first with `scripts/models/export_clip.py` (needs `uv`), then copy `build/models/clip/` into **Bite, Benchmark, models** in the Files app.
+- **`pcc`**, the Private Cloud Compute upper bound, once the app has the Private Cloud Compute entitlement. Without it Foundation Models stops the process, so the variant is hidden until then.

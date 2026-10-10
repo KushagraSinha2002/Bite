@@ -33,24 +33,11 @@ struct MealRecognitionEvaluation: Evaluation {
     }
 
     func subject(from sample: BenchmarkSample) async throws -> ModelSubject<MealPrediction> {
-        let data = try Data(contentsOf: URL(filePath: sample.photoPath))
-        let clock = ContinuousClock()
-        let start = clock.now
-        let draft: MealDraft?
-        do {
-            draft = try await analyzer.analyze(.photo(DraftPhoto(data: data), source: .camera))
-        } catch .noFoodDetected {
-            draft = nil
-        }
-        let latency = (clock.now - start) / .seconds(1)
-        let prediction =
-            draft.map { MealPrediction(draft: $0, latency: latency, catalog: catalog) }
-            ?? MealPrediction(items: [], calories: nil, latency: latency)
-        await rows.append(
-            BenchmarkRow(
-                mealID: sample.meal.id, cuisine: sample.meal.cuisine, prediction: prediction,
-                score: BenchmarkScore(prediction: prediction, reference: sample.reference)))
-        return ModelSubject(value: prediction)
+        let row = try await BenchmarkRow.measure(
+            analyzer, photo: Data(contentsOf: URL(filePath: sample.photoPath)), meal: sample.meal,
+            reference: sample.reference, catalog: catalog)
+        await rows.append(row)
+        return ModelSubject(value: row.prediction)
     }
 
     var evaluators: Evaluators {

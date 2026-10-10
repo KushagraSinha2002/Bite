@@ -131,6 +131,18 @@ public struct BenchmarkReport: Sendable {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    /// Writes `rows.json` and `report.md` into a new `<variant>-<angle>-<time>` folder in
+    /// `results`, and returns the folder.
+    public func write(to results: URL, angle: String) throws -> URL {
+        let stamp = Date.now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
+            .replacing(":", with: "")
+        let folder = results.appending(path: "\(variant)-\(angle)-\(stamp)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try BenchmarkLibrary.encoder.encode(rows).write(to: folder.appending(path: "rows.json"))
+        try Data(markdown.utf8).write(to: folder.appending(path: "report.md"))
+        return folder
+    }
+
     private static func percent(_ value: Double?) -> String {
         value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"
     }

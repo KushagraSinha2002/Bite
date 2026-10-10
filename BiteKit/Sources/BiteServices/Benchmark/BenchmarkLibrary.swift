@@ -36,6 +36,13 @@ public struct BenchmarkLibrary: BenchmarkStoring {
         .sorted { $0.meal.capturedAt < $1.meal.capturedAt }
     }
 
+    /// Every meal with a photo at `angle`, oldest first, with that photo's file.
+    public func photos(at angle: BenchmarkMeal.Angle) throws -> [(meal: BenchmarkMeal, photo: URL)] {
+        try mealFolders().compactMap { meal, folder in
+            meal.photos.first { $0.angle == angle }.map { (meal, folder.appending(path: $0.file)) }
+        }
+    }
+
     /// Every meal in the library, oldest first.
     public func meals() throws -> [BenchmarkMeal] {
         try mealFolders().map(\.meal)

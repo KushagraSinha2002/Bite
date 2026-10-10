@@ -112,3 +112,17 @@ public protocol BenchmarkStoring: Sendable {
     /// Writes `manifest.json`, listing every meal record, and returns its location.
     func writeManifest() throws -> URL
 }
+
+/// Runs a recognizer variant over the stored benchmark on this device, for latency and for
+/// variants the simulator can't run.
+public protocol BenchmarkRunning: Sendable {
+    /// The variant names, for example "v1-fm-vision".
+    var variants: [String] { get }
+    /// Runs `variant` on every meal's `angle` photo, calling `progress` with meals done and
+    /// total. Saves the report, labelled with `device`, next to the meals and returns it as
+    /// Markdown.
+    func run(
+        variant: String, angle: BenchmarkMeal.Angle, device: String,
+        progress: @escaping @Sendable (Int, Int) -> Void
+    ) async throws -> String
+}

@@ -19,6 +19,8 @@ extension EnvironmentValues {
     @Entry var cameraFactory = CameraFactory { CameraController() }
     /// Stores weighed benchmark meals for the Debug benchmark screen. Set by `dependencies(_:)`.
     @Entry var benchmarkStore: any BenchmarkStoring = UnconfiguredService()
+    /// Runs recognizer variants over the benchmark on this device. Set by `dependencies(_:)`.
+    @Entry var benchmarkRunner: any BenchmarkRunning = UnconfiguredService()
 }
 
 /// Makes a camera for each capture sheet, so previews and UI tests can use a fake.
@@ -37,6 +39,7 @@ extension View {
             .environment(\.speechTranscriber, dependencies.speechTranscriber)
             .environment(\.cameraFactory, dependencies.cameraFactory)
             .environment(\.benchmarkStore, AppDependencies.benchmarkStore)
+            .environment(\.benchmarkRunner, AppDependencies.benchmarkRunner)
             .environment(dependencies.preferences)
     }
 }
@@ -102,6 +105,14 @@ nonisolated extension UnconfiguredService: BenchmarkStoring {
     func save(_ meal: BenchmarkMeal, photos: [String: Data]) throws { try fail() as Void }
     func delete(_ mealID: BenchmarkMeal.ID) throws { try fail() as Void }
     func writeManifest() throws -> URL { try fail() }
+}
+
+nonisolated extension UnconfiguredService: BenchmarkRunning {
+    var variants: [String] { [] }
+    func run(
+        variant: String, angle: BenchmarkMeal.Angle, device: String,
+        progress: @escaping @Sendable (Int, Int) -> Void
+    ) async throws -> String { try fail() }
 }
 
 nonisolated extension UnconfiguredService: SpeechTranscribing {
