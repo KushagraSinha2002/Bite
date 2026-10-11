@@ -149,6 +149,7 @@ struct AppDependencies {
                 mealStore: mealStore,
                 productLookup: productLookup,
                 labelReader: UITestingServices.LabelReader(),
+                catalog: foodCatalog,
                 photoRecognizer: UITestingServices.photoRecognizer(catalog: foodCatalog),
                 secondLook: secondLook
             )
