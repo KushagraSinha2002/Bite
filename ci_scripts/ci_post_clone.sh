@@ -5,4 +5,8 @@ set -euo pipefail
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:-$(dirname "$0")/..}"
 
+if [[ ! -f Config.xcconfig ]]; then
+    cp Config.example.xcconfig Config.xcconfig
+fi
+
 ./scripts/lint.sh

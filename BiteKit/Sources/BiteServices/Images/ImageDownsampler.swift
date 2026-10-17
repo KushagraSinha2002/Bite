@@ -40,6 +40,24 @@ public enum ImageDownsampler {
         try thumbnail(of: imageSource(data), maxPixelSize: maxPixelSize)
     }
 
+    /// JPEG bytes of `image`, without metadata.
+    ///
+    /// Throws ``AnalysisError/imageUnreadable`` when encoding fails.
+    public static func jpegData(from image: CGImage, quality: Double = 0.85) throws(AnalysisError) -> Data {
+        let output = NSMutableData()
+        guard
+            let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil)
+        else {
+            throw .imageUnreadable
+        }
+        CGImageDestinationAddImage(
+            destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else {
+            throw .imageUnreadable
+        }
+        return output as Data
+    }
+
     private static func imageSource(_ data: Data) throws(AnalysisError) -> CGImageSource {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else {
             throw .imageUnreadable

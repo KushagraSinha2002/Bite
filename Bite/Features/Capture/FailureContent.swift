@@ -71,6 +71,12 @@ struct FailureContent: Hashable {
             expression = .empathy
             message = .failureServiceUnavailable
             actions = [.tryAgain, .scanLabel, .enterValues]
+        case .dailyLimitReached:
+            expression = .empathy
+            message = .failureDailyLimit
+            actions =
+                input == .photo(fromLibrary: true) || input == .photo(fromLibrary: false)
+                ? [.describeMeal, .saveAsUnknown] : [.tryAgain, .enterValues]
         }
     }
 

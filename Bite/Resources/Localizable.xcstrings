@@ -1297,6 +1297,18 @@
         }
       }
     },
+    "failureDailyLimit" : {
+      "comment" : "Bite's message when today's Gemini photo-recognition limit is reached.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's all the photo looks I can do today. Describe the meal, or save it as unknown and try again tomorrow."
+          }
+        }
+      }
+    },
     "failureImageUnreadable" : {
       "comment" : "Bite's message when a photo can't be used.",
       "extractionState" : "manual",
@@ -1377,6 +1389,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The product database isn't answering right now. Try again in a moment, or scan the label."
+          }
+        }
+      }
+    },
+    "geminiConsentAllow" : {
+      "comment" : "Consent sheet button that allows sending meal photos to Gemini.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        }
+      }
+    },
+    "geminiConsentBody" : {
+      "comment" : "Consent sheet explanation of Gemini photo recognition and Google's free-tier training.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite sends meal photos to Google Gemini to name the food. Google may use them to improve its models. Barcode, labels and typing still work without this. You can turn it off later in Settings."
+          }
+        }
+      }
+    },
+    "geminiConsentNotNow" : {
+      "comment" : "Consent sheet button that declines Gemini photo recognition for now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "geminiConsentTitle" : {
+      "comment" : "Consent sheet title before the first photo is sent to Gemini.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognise this photo?"
           }
         }
       }
@@ -2101,6 +2161,18 @@
         }
       }
     },
+    "provenanceModelEstimate" : {
+      "comment" : "Badge on nutrition values guessed by Gemini, not from the food catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI estimate"
+          }
+        }
+      }
+    },
     "provenanceLabel" : {
       "comment" : "Badge on a nutrition value read from the package's nutrition label.",
       "extractionState" : "manual",
@@ -2565,6 +2637,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Display"
+          }
+        }
+      }
+    },
+    "settingsCloudRecognition" : {
+      "comment" : "Settings toggle for sending meal photos to Gemini.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognise photos with Gemini"
+          }
+        }
+      }
+    },
+    "settingsCloudRecognitionFooter" : {
+      "comment" : "Privacy explanation under the Gemini photo-recognition toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off until you allow it. A copy of the meal photo is sent to Google Gemini to name foods and portions. On Gemini's free tier, Google may use those photos to improve its models. Nutrition still comes from Bite's catalog when the food is known. There is a daily limit."
+          }
+        }
+      }
+    },
+    "settingsRecognitionFooterWithPrivateCloud" : {
+      "comment" : "Privacy explanation when both Gemini and Private Cloud Compute toggles are shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini names foods from meal photos, sent to Google. Private Cloud Compute is an extra Apple second look for unsure photos. Nutrition still comes from Bite's catalog when the food is known."
           }
         }
       }

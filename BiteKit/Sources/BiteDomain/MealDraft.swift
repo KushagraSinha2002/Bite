@@ -150,6 +150,8 @@ public enum AnalysisError: Error, Hashable, Sendable, CaseIterable {
     case offline
     /// The database timed out, rate-limited the request or is down.
     case serviceUnavailable
+    /// Today's photo-recognition limit is reached.
+    case dailyLimitReached
     /// The user cancelled.
     case cancelled
 }

@@ -1,6 +1,6 @@
 # ADR-001: On-device AI first
 
-- Status: Accepted, amended by [ADR-009](ADR-009-recognition-stack.md) (Foundation Models vision and Core AI instead of a converted Core ML model; Private Cloud Compute as an opt-in fallback)
+- Status: Accepted, amended by [ADR-009](ADR-009-recognition-stack.md) and [ADR-011](ADR-011-cloud-recognition.md) (Gemini Flash as the default photo recognizer for the MVP)
 - Date: 2026-10-09
 
 ## Context

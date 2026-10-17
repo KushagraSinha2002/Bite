@@ -19,6 +19,9 @@ struct AppPreferencesTests {
         #expect(!preferences.healthSyncEnabled)
         #expect(!preferences.reduceBiteAnimations)
         #expect(!preferences.privateCloudComputeEnabled)
+        #expect(!preferences.cloudRecognitionEnabled)
+        #expect(!preferences.cloudRecognitionPrompted)
+        #expect(!preferences.installID.isEmpty)
     }
 
     @Test func changesPersistAcrossInstances() throws {
@@ -31,6 +34,15 @@ struct AppPreferencesTests {
         #expect(reloaded.hideCalories)
         #expect(reloaded.healthSyncEnabled)
         #expect(!reloaded.firstScanCompleted)
+        #expect(reloaded.installID == preferences.installID)
+    }
+
+    @Test func cloudRecognitionSettingReadsTheCurrentValue() throws {
+        let preferences = AppPreferences(defaults: try makeDefaults())
+        let setting = preferences.cloudRecognitionSetting
+        #expect(!setting())
+        preferences.cloudRecognitionEnabled = true
+        #expect(setting())
     }
 
     @Test func privateCloudComputeSettingReadsTheCurrentValue() throws {

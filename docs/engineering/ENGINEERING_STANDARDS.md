@@ -181,11 +181,11 @@ The template lives in [`.github/pull_request_template.md`](../../.github/pull_re
 
 ## 12. CI
 
-Xcode Cloud (Apple-only tooling, 25 compute hours a month included with the Apple Developer Program):
+Checks run on this Mac, not on every PR:
 
-- **PR workflow:** every pull request into `main` or `phase/*`. `ci_post_clone.sh` runs `scripts/lint.sh`, then the Test action runs the `Bite` test plan on one iPhone simulator.
-- **Release workflow:** every push to `main`. Test, then Archive, then TestFlight (Internal Testing).
-- Locally: `xcodebuild test -scheme Bite -testPlan Bite -destination 'platform=iOS Simulator,name=<iPhone>'`.
+- `scripts/lint.sh` and `scripts/test.sh` before merging (see `.cursor/rules/merge-and-release.mdc`).
+- `scripts/release.sh` archives and uploads to TestFlight using the Apple ID signed in to Xcode.
+- Xcode Cloud is optional: start the **Release** workflow by hand only when a TestFlight build is needed without this Mac. Keep the Pull Requests workflow off.
 
 ## 13. Documentation
 

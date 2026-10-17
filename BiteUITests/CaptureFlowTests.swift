@@ -263,7 +263,7 @@ final class CaptureFlowTests: XCTestCase {
         let app = XCUIApplication.bite()
         app.launch()
 
-        try openDescribedMeal(in: app, text: "pav bhaji")
+        try openDescribedMeal(in: app, text: "mystery stew")
         let portion = app.buttons["item-portion-0"]
         XCTAssertTrue(portion.waitForExistence(timeout: timeout))
         XCTAssertEqual(portion.value as? String ?? "", "")
@@ -416,10 +416,10 @@ final class CaptureFlowTests: XCTestCase {
 
         app.buttons["describe-continue"].tap()
         XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
-        XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Rotis")
+        XCTAssertEqual(app.textFields["item-name-0"].value as? String, "Roti")
         XCTAssertEqual(app.textFields["item-name-1"].value as? String, "Dal")
-        XCTAssertEqual(app.textFields["item-name-2"].value as? String, "Lassi")
-        XCTAssertEqual(app.buttons["item-portion-0"].value as? String, "2 servings")
+        XCTAssertEqual(app.textFields["item-name-2"].value as? String, "Sweet lassi")
+        XCTAssertEqual(app.buttons["item-portion-0"].value as? String, "About 2 servings (1 roti each)")
         XCTAssertTrue((app.buttons["item-portion-2"].value as? String ?? "").contains("glass"))
     }
 

@@ -81,19 +81,18 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
 
 **Branch:** `phase/2-intelligence`
 
-**Goal:** honest on-device recognition for the launch cuisine set.
+**Goal:** honest photo recognition for the launch cuisine set, without a kitchen scale.
 
 **PRD:** REC-1 to REC-7, REC-9, CON-2, CAP-3 (structured parsing).
 
 **Deliverables**
 
 - **Spike first (can begin during Phase 0):**
-  - Build the weighed-meal benchmark: a 40-meal pilot, then at least 150 photographed meals across Indian, Continental, salads, and coffee, with weights and reference nutrition ([protocol](../testing/phase-2-benchmark-protocol.md)).
-  - Compare recognizers on the pilot with the Evaluations framework: Foundation Models vision, Foundation Models plus CLIP on Core AI, CLIP alone, and Private Cloud Compute as an upper bound (accuracy, size, latency on the iPhone 15 Pro Max).
-  - Choose a nutrition composition source with acceptable licensing and Indian dish coverage.
-  - Record the outcome in [ADR-009](../decisions/ADR-009-recognition-stack.md) (recognition stack, amends ADR-001) and [ADR-010](../decisions/ADR-010-nutrition-source.md) (nutrition source).
-- Production pipeline behind `MealAnalyzing`: Foundation Models vision and Core AI recognition, Vision regions, portion estimation (LiDAR depth where available, counts, containers and natural portions otherwise), deterministic lookup in the food catalog.
-- Private Cloud Compute as an opt-in second look for low-confidence photos (names and counts only, off by default), with a first Settings screen for the toggle, calorie hiding and Bite's animations.
+  - Choose a nutrition composition source with acceptable licensing and Indian dish coverage ([ADR-010](../decisions/ADR-010-nutrition-source.md)).
+  - Record the recognition stack in [ADR-009](../decisions/ADR-009-recognition-stack.md) and [ADR-011](../decisions/ADR-011-cloud-recognition.md).
+  - The weighed-meal benchmark ([protocol](../testing/phase-2-benchmark-protocol.md)) is optional after TestFlight, not an MVP gate.
+- Production pipeline behind `MealAnalyzing`: Gemini Flash through a Supabase Edge Function as the default photo recognizer, with on-device Foundation Models as fallback; Vision regions; portion estimation (LiDAR depth where available, counts, containers, Gemini grams and natural portions otherwise); deterministic lookup in the food catalog, else Gemini's per-100 g estimate.
+- Settings: Gemini photo recognition (off until consent), calorie hiding and Bite's animations. Private Cloud Compute stays in the code, off until the entitlement is added.
 - Foundation Models text parsing for text and voice descriptions (never generates nutrition numbers).
 - Confidence model: per-item identity and portion confidence, overall confidence.
 - Segmentation overlay tinted by confidence; Bite's "least certain about..." summary.
@@ -103,9 +102,9 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
 
 **Exit gate**
 
-- Benchmark report published internally: identification accuracy and calorie error by cuisine group.
-- p90 analysis latency under 3 seconds on the oldest supported device.
-- Confidence is calibrated: low-confidence items have measurably higher error than high-confidence ones.
+- A week of real use on the iPhone 15 Pro Max with photo recognition, at an edit rate the owner is happy with.
+- p90 analysis latency under 5 seconds on Wi-Fi.
+- The weighed benchmark remains available after TestFlight; it is not required to merge.
 
 ---
 
@@ -197,7 +196,7 @@ Each phase lists its branch, PRD requirement IDs, deliverables, and an exit gate
 In rough priority order, informed by TestFlight feedback:
 
 1. Bite accounts, multi-device sync, recovery.
-2. Cloud AI fallback via a Bite backend.
+2. Weighed-meal benchmark and App Attest for the Gemini function.
 3. Monetization (StoreKit) with honest pricing.
 4. Siri and App Intents, widgets, Live Activities.
 5. Micronutrients.

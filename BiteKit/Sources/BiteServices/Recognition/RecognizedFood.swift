@@ -40,6 +40,8 @@ public struct RecognizedFood: Hashable, Sendable {
         case privateCloudCompute
         /// The on-device Core AI CLIP classifier.
         case clip
+        /// Google Gemini, through Bite's Edge Function.
+        case gemini
     }
 
     /// The catalog food.
@@ -56,6 +58,8 @@ public struct RecognizedFood: Hashable, Sendable {
     public var recognizer: Recognizer
     /// Where the food is in the photo, when a classifier placed it.
     public var region: DraftRecognition.Box?
+    /// Whether ``food`` is from Bite's catalog. Ad-hoc Gemini foods are not.
+    public var isCatalogFood: Bool
 
     /// Creates a recognised food.
     public init(
@@ -65,7 +69,8 @@ public struct RecognizedFood: Hashable, Sendable {
         portionSource: PortionSource,
         identityScore: Double,
         recognizer: Recognizer,
-        region: DraftRecognition.Box? = nil
+        region: DraftRecognition.Box? = nil,
+        isCatalogFood: Bool = true
     ) {
         self.food = food
         self.servings = servings
@@ -74,6 +79,7 @@ public struct RecognizedFood: Hashable, Sendable {
         self.identityScore = min(max(identityScore, 0), 1)
         self.recognizer = recognizer
         self.region = region
+        self.isCatalogFood = isCatalogFood
     }
 
     /// The amount eaten in the food's ``Food/per100Unit``.
@@ -131,7 +137,7 @@ extension MealItem {
             estimatedNutrition: nutrition,
             identityConfidence: identity,
             portionConfidence: portion,
-            provenance: .estimate
+            provenance: recognized.isCatalogFood ? .estimate : .modelEstimate
         )
     }
 }

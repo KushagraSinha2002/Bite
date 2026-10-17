@@ -6,6 +6,7 @@ import SwiftUI
 struct PhotoModeView: View {
     let camera: any CameraControlling
     let model: CaptureViewModel
+    var onPhoto: (DraftPhoto, MealSource) -> Void
 
     var body: some View {
         VStack {
@@ -26,7 +27,7 @@ struct PhotoModeView: View {
         Task {
             do {
                 let data = try await camera.capturePhoto()
-                model.analyze(.photo(DraftPhoto(data: data), source: .camera))
+                onPhoto(DraftPhoto(data: data), .camera)
             } catch {
                 model.fail(.imageUnreadable, input: .photo(fromLibrary: false))
             }

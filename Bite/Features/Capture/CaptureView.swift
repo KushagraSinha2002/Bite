@@ -46,6 +46,9 @@ private struct CaptureContent: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var pickedItem: PhotosPickerItem?
     @State private var loader = LibraryPhotoLoader()
+    @Environment(AppPreferences.self) private var preferences
+    @State private var showsGeminiConsent = false
+    @State private var pendingPhoto: (DraftPhoto, MealSource)?
 
     private var showsCamera: Bool {
         guard model.mode.usesCamera else { return false }
@@ -102,6 +105,32 @@ private struct CaptureContent: View {
             Task { await loadLibraryPhoto(item) }
         }
         .sensoryFeedback(.success, trigger: model.barcodeConfirmations)
+        .sheet(isPresented: $showsGeminiConsent) {
+            GeminiConsentView(
+                onAllow: { answerGeminiConsent(enabled: true) },
+                onNotNow: {
+                    answerGeminiConsent(enabled: false)
+                })
+        }
+    }
+
+    private func submitPhoto(_ photo: DraftPhoto, source: MealSource) {
+        if !preferences.cloudRecognitionPrompted {
+            pendingPhoto = (photo, source)
+            showsGeminiConsent = true
+        } else {
+            model.analyze(.photo(photo, source: source))
+        }
+    }
+
+    private func answerGeminiConsent(enabled: Bool) {
+        preferences.cloudRecognitionPrompted = true
+        preferences.cloudRecognitionEnabled = enabled
+        showsGeminiConsent = false
+        if let pending = pendingPhoto {
+            pendingPhoto = nil
+            model.analyze(.photo(pending.0, source: pending.1))
+        }
     }
 
     private var capture: some View {
@@ -159,7 +188,7 @@ private struct CaptureContent: View {
             )
         } else {
             switch model.mode {
-            case .photo: PhotoModeView(camera: camera, model: model)
+            case .photo: PhotoModeView(camera: camera, model: model, onPhoto: submitPhoto)
             case .barcode: BarcodeModeView(camera: camera, model: model)
             case .label: LabelModeView(camera: camera, model: model)
             case .describe: DescribeModeView(model: model)
@@ -180,7 +209,7 @@ private struct CaptureContent: View {
         if isLabel {
             model.analyze(.label(imageData: data, barcode: model.pendingBarcode))
         } else {
-            model.analyze(.photo(DraftPhoto(data: data), source: .library))
+            submitPhoto(DraftPhoto(data: data), source: .library)
         }
     }
 }
