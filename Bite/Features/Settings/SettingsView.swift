@@ -27,8 +27,15 @@ struct SettingsView: View {
                 Text(.settingsDisplayFooter)
             }
 
-            if offersPrivateCloudCompute {
-                Section {
+            Section {
+                Toggle(isOn: $preferences.cloudRecognitionEnabled) {
+                    Text(.settingsCloudRecognition)
+                }
+                .accessibilityIdentifier("settings-cloud-recognition")
+                .onChange(of: preferences.cloudRecognitionEnabled) { _, enabled in
+                    if enabled { preferences.cloudRecognitionPrompted = true }
+                }
+                if offersPrivateCloudCompute {
                     Toggle(isOn: $preferences.privateCloudComputeEnabled) {
                         Label {
                             Text(.settingsPrivateCloudCompute)
@@ -37,10 +44,14 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings-private-cloud-compute")
-                } header: {
-                    Text(.settingsRecognitionHeader)
-                } footer: {
-                    Text(.settingsPrivateCloudComputeFooter)
+                }
+            } header: {
+                Text(.settingsRecognitionHeader)
+            } footer: {
+                if offersPrivateCloudCompute {
+                    Text(.settingsRecognitionFooterWithPrivateCloud)
+                } else {
+                    Text(.settingsCloudRecognitionFooter)
                 }
             }
         }

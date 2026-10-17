@@ -53,6 +53,8 @@ public enum Provenance: String, Sendable, Codable, CaseIterable {
     case database
     /// Estimated from a photo or description.
     case estimate
+    /// Calories and macros guessed by a cloud model, not the food catalog.
+    case modelEstimate
     /// Entered or edited by the user.
     case user
 }

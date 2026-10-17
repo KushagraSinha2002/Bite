@@ -11,6 +11,7 @@ struct ProvenanceBadge: View {
         case .label: BiteBadge(Text(.provenanceLabel), systemImage: "doc.text.viewfinder")
         case .database: BiteBadge(Text(.provenanceDatabase), systemImage: "barcode")
         case .estimate: BiteBadge(Text(.provenanceEstimate), systemImage: "sparkles")
+        case .modelEstimate: BiteBadge(Text(.provenanceModelEstimate), systemImage: "sparkles")
         case .user: BiteBadge(Text(.provenanceUser), systemImage: "person.fill")
         }
     }

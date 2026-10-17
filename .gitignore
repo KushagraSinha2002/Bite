@@ -23,3 +23,6 @@ Package.resolved.bak
 # Tooling
 *.log
 node_modules/
+
+# Local secrets (copy Config.example.xcconfig)
+Config.xcconfig

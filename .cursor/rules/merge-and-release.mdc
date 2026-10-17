@@ -1,40 +1,26 @@
 ---
-description: How to merge PRs into main so the Xcode Cloud Release workflow starts, and what to do when it doesn't
+description: How to merge into main, run local checks, and upload TestFlight. Xcode Cloud is manual only.
 alwaysApply: true
 ---
 
-# Merging into main and the Release build
+# Merging and releasing Bite
 
-Every push to `main` should start the Xcode Cloud **Release** workflow (archive, then TestFlight internal testing). Xcode Cloud has skipped one of two builds when a PR was opened and merged within about 30 seconds: PR #29 ran Release but no PR check; PR #30 ran the PR check but no Release.
-
-Follow these steps every time. Only skip or change them when the user explicitly asks to, or when you ask and the user says yes.
+Xcode Cloud is not used for PR checks. TestFlight uploads normally come from this Mac. Use Xcode Cloud **Release** only when the owner asks, typically to archive remotely without the MacBook.
 
 ## 1. Before merging
 
-- Run `scripts/lint.sh` (the same `swift-format lint --strict` Xcode Cloud runs) and `scripts/test.sh`.
-- Open the PR, then wait until its **Pull Requests** check has finished before merging:
+- Run `scripts/lint.sh` and `scripts/test.sh` on this Mac. Do not merge if either fails.
+- There is no Xcode Cloud Pull Requests check to wait for. Do not block a merge on `Bite | Pull Requests | Bite - iOS`.
+- Work still goes through a GitHub PR into the phase branch, then a PR from the phase branch into `main` after that phase’s exit gate.
 
-```bash
-gh pr view <n> --json statusCheckRollup --jq '.statusCheckRollup[] | "\(.name): \(.status) \(.conclusion)"'
-```
+## 2. After merging to main
 
-  Merge only when `Bite | Pull Requests | Bite - iOS` is `COMPLETED SUCCESS`. If it fails, fix that first.
+- Do not wait for `Bite | Release | Archive - iOS`. That workflow is manual.
+- From this Mac, upload with `scripts/release.sh` when the owner wants a TestFlight build. The script lints, bumps `scripts/build-number`, archives, and uploads using the Apple ID signed in to Xcode.
+- If Xcode Cloud was used recently, set its “Next build number” above the value in `scripts/build-number` before a cloud archive, so App Store Connect does not reject a duplicate.
 
-## 2. After merging
+## 3. When the owner is away from the Mac
 
-Within about 10 minutes, check that a Release run appears on the merge commit:
+Start a cloud archive by hand only if asked: App Store Connect, then Xcode Cloud, then Bite, then **Start Build**, workflow **Release**, branch **main**. In Xcode, right-click Release in the Cloud tab and choose **Start Build**.
 
-```bash
-gh api repos/KushagraSinha2002/Bite/commits/<merge-sha>/check-runs \
-  --jq '.check_runs[] | "\(.name): \(.status) \(.conclusion)"'
-```
-
-Expect `Bite | Release | Archive - iOS`. Build numbers are shared across workflows, so a new build number in App Store Connect may be the PR check, not Release.
-
-## 3. If no Release run appears
-
-Tell the user straight away. Don't wait for them to notice. Include:
-
-- A comparison of recent `main` commits and their Xcode Cloud runs, showing when each PR was opened and merged, whether its Pull Requests check ran, and whether Release ran. Build it with the `check-runs` call above for each of the last ~15 commits on `main`.
-- The likely cause, judged from that comparison (for example, merged before the PR check started, or superseded by a newer merge a minute later, which is normal).
-- A request to start it by hand: App Store Connect, then Xcode Cloud, then Bite, then **Start Build**, choosing workflow **Release** and branch **main**. In Xcode, right-click Release in the Cloud tab and choose **Start Build**.
+The owner should keep the Pull Requests workflow off and Release set to start manually in App Store Connect.

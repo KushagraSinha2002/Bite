@@ -83,6 +83,9 @@ struct AppDependencies {
     static func uiTesting(seedSampleMeals: Bool) throws -> AppDependencies {
         let base = try inMemory(defaultsSuiteName: "com.kushagrasinha.Bite.uiTesting")
         base.preferences.reduceBiteAnimations = true
+        if !LaunchArgument.isPresent(LaunchArgument.showGeminiConsent) {
+            base.preferences.cloudRecognitionPrompted = true
+        }
         let mealStore = base.mealStore
         let samples = (seedSampleMeals ? Meal.previewSamples(now: .now) : []) + scannedProductSample()
         let draftFolder = URL.temporaryDirectory.appending(path: "Bite-UITesting-Drafts", directoryHint: .isDirectory)
@@ -205,11 +208,37 @@ struct AppDependencies {
             labelReader: VisionNutritionLabelReader(),
             descriptionParser: FoundationModelsDescriptionParser(catalog: foodCatalog),
             catalog: foodCatalog,
-            photoRecognizer: foodCatalog.map {
-                OnDevicePhotoRecognizer(catalog: $0, models: Bundle.main.url(forResource: "CLIP", withExtension: nil))
-            },
+            photoRecognizer: photoRecognizer(catalog: foodCatalog, preferences: preferences),
             calibrator: calibrator,
-            secondLook: privateCloudSecondLook(preferences: preferences)
+            secondLook: nil
+        )
+    }
+
+    /// Gemini when configured and allowed, then on-device Apple Intelligence, then a draft.
+    private static func photoRecognizer(catalog: FoodCatalog?, preferences: AppPreferences) -> (any PhotoRecognizing)? {
+        guard let catalog else { return nil }
+        let gemini = geminiRecognizer(catalog: catalog, preferences: preferences)
+        let onDevice = OnDevicePhotoRecognizer(
+            catalog: catalog, models: Bundle.main.url(forResource: "CLIP", withExtension: nil))
+        return FallbackPhotoRecognizer(
+            primary: gemini, fallback: onDevice, isPrimaryEnabled: preferences.cloudRecognitionSetting)
+    }
+
+    private static func geminiRecognizer(catalog: FoodCatalog, preferences: AppPreferences) -> GeminiPhotoRecognizer? {
+        guard let urlString = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String,
+            let projectURL = URL(string: urlString), !urlString.isEmpty,
+            let key = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_PUBLISHABLE_KEY") as? String, !key.isEmpty
+        else {
+            return nil
+        }
+        return GeminiPhotoRecognizer(
+            catalog: catalog,
+            configuration: GeminiPhotoRecognizer.Configuration(
+                functionURL: GeminiPhotoRecognizer.Configuration.functionURL(projectURL: projectURL),
+                publishableKey: key,
+                installID: preferences.installID
+            ),
+            isEnabled: preferences.cloudRecognitionSetting
         )
     }
 

@@ -1,6 +1,6 @@
 # ADR-009: Recognition stack on iOS 27
 
-- Status: Accepted, provisional until the 40-meal pilot results are recorded below. Amends [ADR-001](ADR-001-on-device-ai.md).
+- Status: Accepted, amended by [ADR-011](ADR-011-cloud-recognition.md) for the MVP (Gemini first; the weighed pilot is optional after TestFlight). Amends [ADR-001](ADR-001-on-device-ai.md).
 - Date: 2026-10-10
 
 ## Context

@@ -1,0 +1,5 @@
+# Bite's Supabase project. JWT verification is off because publishable keys
+# (`sb_publishable_...`) are not JWTs; recognize-meal checks the apikey header.
+
+[functions.recognize-meal]
+verify_jwt = false

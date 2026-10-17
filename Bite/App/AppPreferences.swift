@@ -13,6 +13,9 @@ final class AppPreferences {
         case healthSyncEnabled
         case reduceBiteAnimations
         case privateCloudComputeEnabled
+        case cloudRecognitionEnabled
+        case cloudRecognitionPrompted
+        case installID
     }
 
     /// Whether the user has finished their first scan (PRD STO-5).
@@ -41,10 +44,30 @@ final class AppPreferences {
         didSet { defaults.set(privateCloudComputeEnabled, forKey: Key.privateCloudComputeEnabled.rawValue) }
     }
 
+    /// Let Gemini name foods in meal photos (ADR-011). Off until the user allows it.
+    var cloudRecognitionEnabled: Bool {
+        didSet { defaults.set(cloudRecognitionEnabled, forKey: Key.cloudRecognitionEnabled.rawValue) }
+    }
+
+    /// Whether the Gemini consent sheet has been answered.
+    var cloudRecognitionPrompted: Bool {
+        didSet { defaults.set(cloudRecognitionPrompted, forKey: Key.cloudRecognitionPrompted.rawValue) }
+    }
+
+    /// A stable id for this install, used for the daily Gemini cap.
+    let installID: String
+
     /// Reads ``privateCloudComputeEnabled`` from any thread, so analysis checks it for each photo.
     var privateCloudComputeSetting: @Sendable () -> Bool {
         let defaults = DefaultsBox(defaults: defaults)
         let key = Key.privateCloudComputeEnabled.rawValue
+        return { defaults.defaults.bool(forKey: key) }
+    }
+
+    /// Reads ``cloudRecognitionEnabled`` from any thread, so analysis checks it for each photo.
+    var cloudRecognitionSetting: @Sendable () -> Bool {
+        let defaults = DefaultsBox(defaults: defaults)
+        let key = Key.cloudRecognitionEnabled.rawValue
         return { defaults.defaults.bool(forKey: key) }
     }
 
@@ -57,6 +80,15 @@ final class AppPreferences {
         healthSyncEnabled = defaults.bool(forKey: Key.healthSyncEnabled.rawValue)
         reduceBiteAnimations = defaults.bool(forKey: Key.reduceBiteAnimations.rawValue)
         privateCloudComputeEnabled = defaults.bool(forKey: Key.privateCloudComputeEnabled.rawValue)
+        cloudRecognitionEnabled = defaults.bool(forKey: Key.cloudRecognitionEnabled.rawValue)
+        cloudRecognitionPrompted = defaults.bool(forKey: Key.cloudRecognitionPrompted.rawValue)
+        if let existing = defaults.string(forKey: Key.installID.rawValue), !existing.isEmpty {
+            installID = existing
+        } else {
+            let id = UUID().uuidString
+            defaults.set(id, forKey: Key.installID.rawValue)
+            installID = id
+        }
     }
 }
 

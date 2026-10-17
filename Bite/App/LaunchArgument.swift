@@ -34,6 +34,9 @@ enum LaunchArgument {
     /// the answer named by the next argument (`checked` or `limit`), as in
     /// `UITestingServices.SecondLook`.
     static let fakePrivateCloudCompute = "-fake-private-cloud-compute"
+    /// With ``uiTesting``: show the Gemini consent sheet on the first photo, instead of
+    /// skipping it so other UI tests can take photos.
+    static let showGeminiConsent = "-show-gemini-consent"
 
     /// Whether the app was launched with `argument`.
     static func isPresent(_ argument: String, in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {

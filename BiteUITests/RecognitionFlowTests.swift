@@ -160,6 +160,17 @@ final class RecognitionFlowTests: XCTestCase {
         app.launch()
         app.buttons["home-settings"].tap()
         XCTAssertTrue(app.switches["settings-hide-calories"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.switches["settings-cloud-recognition"].exists)
         XCTAssertFalse(app.switches["settings-private-cloud-compute"].exists)
+    }
+
+    @MainActor
+    func testFirstPhotoAsksBeforeSendingToGemini() throws {
+        let app = XCUIApplication.bite(["-show-gemini-consent"])
+        app.launch()
+        takePhoto(in: app)
+        XCTAssertTrue(app.descendants(matching: .any)["gemini-consent"].waitForExistence(timeout: timeout))
+        app.buttons["gemini-consent-not-now"].tap()
+        XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
     }
 }

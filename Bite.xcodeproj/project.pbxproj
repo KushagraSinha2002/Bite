@@ -36,6 +36,7 @@
 		B17E000000000000000000B1 /* BiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E000000000000000000B2 /* BiteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BiteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B17E00000000000000009701 /* BiteKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BiteKit; sourceTree = "<group>"; };
+		B17E0000000000000000CF01 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -93,6 +94,7 @@
 				AF7653C42F0825AD00A78091 /* Bite */,
 				B17E000000000000000000C1 /* BiteTests */,
 				B17E000000000000000000C2 /* BiteUITests */,
+				B17E0000000000000000CF01 /* Config.xcconfig */,
 				AF7653C32F0825AD00A78091 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -427,6 +429,7 @@
 		};
 		AF7653CE2F0825AE00A78091 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = B17E0000000000000000CF01 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -439,7 +442,9 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. Photos stay on your iPhone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. If you allow photo recognition, a copy of the meal photo is sent to Google Gemini.";
+				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Bite listens while you hold the microphone button, so you can describe a meal by voice. Audio is never saved.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Bite turns what you say into text on your iPhone when you describe a meal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -467,6 +472,7 @@
 		};
 		AF7653CF2F0825AE00A78091 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = B17E0000000000000000CF01 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -478,7 +484,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Bite;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. Photos stay on your iPhone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bite uses the camera to photograph your meals and scan barcodes and nutrition labels. If you allow photo recognition, a copy of the meal photo is sent to Google Gemini.";
+				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Bite listens while you hold the microphone button, so you can describe a meal by voice. Audio is never saved.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Bite turns what you say into text on your iPhone when you describe a meal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

@@ -162,6 +162,12 @@ struct FailureContentTests {
     @Test func busyDatabaseOffersTryAgainFirst() {
         #expect(FailureContent(error: .serviceUnavailable, input: .barcode)?.actions.first == .tryAgain)
     }
+
+    @Test func dailyLimitOnAPhotoOffersDescribeOrUnknown() {
+        #expect(
+            FailureContent(error: .dailyLimitReached, input: .photo(fromLibrary: false))?.actions
+                == [.describeMeal, .saveAsUnknown])
+    }
 }
 
 struct BarcodeConfirmerTests {
