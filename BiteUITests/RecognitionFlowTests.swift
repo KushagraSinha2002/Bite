@@ -173,4 +173,40 @@ final class RecognitionFlowTests: XCTestCase {
         app.buttons["gemini-consent-not-now"].tap()
         XCTAssertTrue(app.buttons["editor-save"].waitForExistence(timeout: timeout))
     }
+
+    @MainActor
+    func testSettingsShowsVersionAndCameraGeminiToggleMatches() throws {
+        let app = XCUIApplication.bite()
+        app.launch()
+        app.buttons["home-settings"].tap()
+        let version = app.staticTexts["settings-version"]
+        XCTAssertTrue(version.waitForExistence(timeout: timeout))
+        XCTAssertTrue(version.label.hasPrefix("Bite "), version.label)
+        XCTAssertTrue(version.label.contains("("), version.label)
+
+        let settingsToggle = app.switches["settings-cloud-recognition"]
+        XCTAssertEqual(settingsToggle.value as? String, "0")
+        settingsToggle.switches.firstMatch.tap()
+        XCTAssertEqual(settingsToggle.value as? String, "1")
+        app.buttons["settings-close"].tap()
+
+        app.buttons["home-capture-photo"].tap()
+        let cameraToggle = app.switches["capture-cloud-recognition"]
+        XCTAssertTrue(cameraToggle.waitForExistence(timeout: timeout))
+        XCTAssertEqual(cameraToggle.value as? String, "1")
+    }
+
+    @MainActor
+    func testCameraGeminiToggleAsksForConsentTheFirstTime() throws {
+        let app = XCUIApplication.bite(["-show-gemini-consent"])
+        app.launch()
+        app.buttons["home-capture-photo"].tap()
+        let cameraToggle = app.switches["capture-cloud-recognition"]
+        XCTAssertTrue(cameraToggle.waitForExistence(timeout: timeout))
+        cameraToggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["gemini-consent"].waitForExistence(timeout: timeout))
+        app.buttons["gemini-consent-not-now"].tap()
+        XCTAssertTrue(cameraToggle.waitForExistence(timeout: timeout))
+        XCTAssertEqual(cameraToggle.value as? String, "0")
+    }
 }

@@ -193,6 +193,66 @@
         }
       }
     },
+    "captureAnalyzingCatalog" : {
+      "comment" : "Second analysing line when Gemini is off: matching the food catalog. Not a live model stage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matching Bite's food catalog…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingGeminiNaming" : {
+      "comment" : "Second analysing line while Gemini is on: naming foods. Not a live model stage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naming what's on the plate…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingGeminiPortions" : {
+      "comment" : "Second analysing line while Gemini is on: estimating portions. Not a live model stage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimating portions…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingGeminiSend" : {
+      "comment" : "First analysing line while Gemini is on: the photo is sent to Gemini.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending photo to Gemini…"
+          }
+        }
+      }
+    },
+    "captureAnalyzingOnDevice" : {
+      "comment" : "First analysing line when Gemini is off: recognition stays on the iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognising on this iPhone…"
+          }
+        }
+      }
+    },
     "captureAnalyzingPhoto" : {
       "comment" : "Progress message while a meal photo is prepared.",
       "extractionState" : "manual",
@@ -201,6 +261,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Looking at your photo…"
+          }
+        }
+      }
+    },
+    "captureCloudRecognition" : {
+      "comment" : "Short camera toggle for sending meal photos to Gemini. Keep the product name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini"
           }
         }
       }
@@ -2745,6 +2817,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settingsVersion" : {
+      "comment" : "Marketing version and build number. First %@ is 0.2.0, second is 102.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite %@ (%@)"
           }
         }
       }

@@ -200,6 +200,26 @@ struct BarcodeConfirmerTests {
         _ = confirmer.read("8901063093522", symbology: .ean13)
         #expect(confirmer.read("8901063093522", symbology: .ean13) != nil)
     }
+
+    @Test func photoAnalysingDetailsNameGeminiThenPortions() {
+        let steps = CaptureInput.photo(fromLibrary: false).progressDetails(cloudEnabled: true)
+        #expect(
+            steps.map { String(localized: $0) } == [
+                "Sending photo to Gemini…",
+                "Naming what's on the plate…",
+                "Estimating portions…",
+            ])
+        #expect(CaptureInput.barcode.progressDetails(cloudEnabled: true).isEmpty)
+    }
+
+    @Test func photoAnalysingDetailsNameOnDeviceWhenGeminiIsOff() {
+        let steps = CaptureInput.photo(fromLibrary: true).progressDetails(cloudEnabled: false)
+        #expect(
+            steps.map { String(localized: $0) } == [
+                "Recognising on this iPhone…",
+                "Matching Bite's food catalog…",
+            ])
+    }
 }
 
 private actor Counter {

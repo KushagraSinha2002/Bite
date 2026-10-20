@@ -7,7 +7,12 @@ struct AnalyzingView: View {
     let message: LocalizedStringResource
     /// Determinate progress from 0 to 1, or `nil` for a spinner.
     var progress: Double?
+    /// Extra lines rotated on a timer. Honest status copy, not live model stages.
+    var detailSteps: [LocalizedStringResource] = []
     let onCancel: () -> Void
+
+    @Environment(AppPreferences.self) private var preferences
+    @State private var step = 0
 
     var body: some View {
         VStack(spacing: BiteSpacing.medium) {
@@ -21,6 +26,13 @@ struct AnalyzingView: View {
             Text(message)
                 .font(.biteHeadline)
                 .multilineTextAlignment(.center)
+            if let detail {
+                Text(detail)
+                    .font(.biteCallout)
+                    .foregroundStyle(.biteTextSecondary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("capture-analyzing-detail")
+            }
             Button(role: .cancel, action: onCancel) {
                 Text(.commonCancel)
                     .frame(minWidth: 120, minHeight: 44)
@@ -33,6 +45,19 @@ struct AnalyzingView: View {
         .padding(BiteSpacing.large)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture-analyzing")
+        .task(id: detailSteps.count) {
+            guard detailSteps.count > 1, !preferences.reduceBiteAnimations else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(1_400))
+                guard !Task.isCancelled else { return }
+                step = (step + 1) % detailSteps.count
+            }
+        }
+    }
+
+    private var detail: LocalizedStringResource? {
+        guard !detailSteps.isEmpty else { return nil }
+        return detailSteps[min(step, detailSteps.count - 1)]
     }
 }
 
@@ -45,6 +70,17 @@ extension CaptureInput {
         case .barcode: .captureAnalyzingBarcode
         case .label: .captureAnalyzingLabel
         }
+    }
+
+    /// Timed analysing lines for a photo; empty for other inputs.
+    func progressDetails(cloudEnabled: Bool) -> [LocalizedStringResource] {
+        guard case .photo = self else { return [] }
+        if cloudEnabled {
+            return [
+                .captureAnalyzingGeminiSend, .captureAnalyzingGeminiNaming, .captureAnalyzingGeminiPortions,
+            ]
+        }
+        return [.captureAnalyzingOnDevice, .captureAnalyzingCatalog]
     }
 }
 

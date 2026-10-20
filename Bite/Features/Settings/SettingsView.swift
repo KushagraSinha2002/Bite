@@ -48,10 +48,17 @@ struct SettingsView: View {
             } header: {
                 Text(.settingsRecognitionHeader)
             } footer: {
-                if offersPrivateCloudCompute {
-                    Text(.settingsRecognitionFooterWithPrivateCloud)
-                } else {
-                    Text(.settingsCloudRecognitionFooter)
+                VStack(alignment: .leading, spacing: BiteSpacing.small) {
+                    if offersPrivateCloudCompute {
+                        Text(.settingsRecognitionFooterWithPrivateCloud)
+                    } else {
+                        Text(.settingsCloudRecognitionFooter)
+                    }
+                    Text(.settingsVersion(marketingVersion, buildNumber))
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, BiteSpacing.xSmall)
+                        .accessibilityIdentifier("settings-version")
                 }
             }
         }
@@ -64,6 +71,14 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings-close")
             }
         }
+    }
+
+    private var marketingVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    private var buildNumber: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
     }
 }
 

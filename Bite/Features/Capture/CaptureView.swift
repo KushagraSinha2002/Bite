@@ -168,7 +168,10 @@ private struct CaptureContent: View {
             case .capturing:
                 capturing
             case .analyzing(let input):
-                AnalyzingView(message: input.progressMessage) { model.cancelAnalysis() }
+                AnalyzingView(
+                    message: input.progressMessage,
+                    detailSteps: input.progressDetails(cloudEnabled: preferences.cloudRecognitionEnabled)
+                ) { model.cancelAnalysis() }
             case .selecting, .confirming:
                 EmptyView()
             case .failed(let failure):
@@ -188,7 +191,10 @@ private struct CaptureContent: View {
             )
         } else {
             switch model.mode {
-            case .photo: PhotoModeView(camera: camera, model: model, onPhoto: submitPhoto)
+            case .photo:
+                PhotoModeView(
+                    camera: camera, model: model, onPhoto: submitPhoto,
+                    onRequestGeminiConsent: { showsGeminiConsent = true })
             case .barcode: BarcodeModeView(camera: camera, model: model)
             case .label: LabelModeView(camera: camera, model: model)
             case .describe: DescribeModeView(model: model)
