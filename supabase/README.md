@@ -21,4 +21,4 @@ supabase functions deploy recognize-meal
 
 `GEMINI_MODEL` is optional; it defaults to `gemini-2.5-flash`.
 
-Copy [Config.example.xcconfig](../Config.example.xcconfig) to `Config.xcconfig` (gitignored) and fill in the Project URL and publishable key. The app sends that key as the `apikey` header.
+Copy [Config.example.xcconfig](../Config.example.xcconfig) to `Config.xcconfig` (gitignored) and fill in the Project URL and publishable key. Write the URL as `https:/$()/<ref>.supabase.co`, because xcconfig reads `//` as a comment. The app sends that key as the `apikey` header.

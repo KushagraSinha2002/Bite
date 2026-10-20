@@ -26,6 +26,14 @@ xcodebuild archive \
     CURRENT_PROJECT_VERSION="$n" \
     MARKETING_VERSION="$(sed -n 's/.*MARKETING_VERSION = \([^;]*\);/\1/p' Bite.xcodeproj/project.pbxproj | head -1)"
 
+plist="$archive/Products/Applications/Bite.app/Info.plist"
+url=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_URL" "$plist" 2>/dev/null || true)
+key=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_PUBLISHABLE_KEY" "$plist" 2>/dev/null || true)
+if [[ $url != https://*.supabase.co || -z $key ]]; then
+    echo "Supabase settings are missing from the archive; check Config.xcconfig. Not uploading." >&2
+    exit 1
+fi
+
 xcodebuild -exportArchive \
     -archivePath "$archive" \
     -exportOptionsPlist scripts/ExportOptions.plist \

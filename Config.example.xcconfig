@@ -1,5 +1,6 @@
 // Copy to Config.xcconfig (gitignored) and fill in values from Supabase
 // Project Settings → API Keys and the Project URL.
+// Keep the $() in the URL: xcconfig treats // as the start of a comment.
 
-SUPABASE_URL =
+SUPABASE_URL = https:/$()/your-project-ref.supabase.co
 SUPABASE_PUBLISHABLE_KEY =
