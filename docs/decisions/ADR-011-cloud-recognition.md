@@ -19,7 +19,7 @@ The MVP should recognise a plate from a photo without a kitchen scale. Photos le
 
 ## Decision
 
-- **Gemini Flash** names foods and estimates portions and per-100 g values. The current default model is `gemini-2.5-flash` (overridable with `GEMINI_MODEL`).
+- **Gemini Flash** names foods and estimates portions and per-100 g values. The current default model is `gemini-3.5-flash-lite` (overridable with `GEMINI_MODEL`).
 - **A Supabase Edge Function** (`recognize-meal`) holds `GEMINI_API_KEY`. The app sends the project's **publishable key** as `apikey`. JWT verification is off because publishable keys are not JWTs; the function compares the header to `BITE_PUBLISHABLE_KEY`.
 - **Nutrition:** catalog match → USDA values for Gemini's grams or count. No match → Gemini's per-100 g estimate, badge "AI estimate" (`Provenance.modelEstimate`).
 - **Consent:** a one-time sheet before the first photo is sent. Settings has "Recognise photos with Gemini". Off means on-device recognition, then a draft.

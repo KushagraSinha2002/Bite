@@ -9,3 +9,5 @@ create table if not exists public.recognition_quota (
 );
 
 alter table public.recognition_quota enable row level security;
+
+grant select, insert, update on public.recognition_quota to service_role;

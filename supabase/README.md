@@ -19,6 +19,6 @@ supabase secrets set GEMINI_API_KEY=your-google-ai-studio-key \
 supabase functions deploy recognize-meal
 ```
 
-`GEMINI_MODEL` is optional; it defaults to `gemini-2.5-flash`.
+`GEMINI_MODEL` is optional; it defaults to `gemini-3.5-flash-lite`, which answers in a few seconds. `gemini-3.8-flash` took over a minute on the free tier, past the app's 60-second timeout. New Google projects cannot call the 2.5 models.
 
 Copy [Config.example.xcconfig](../Config.example.xcconfig) to `Config.xcconfig` (gitignored) and fill in the Project URL and publishable key. Write the URL as `https:/$()/<ref>.supabase.co`, because xcconfig reads `//` as a comment. The app sends that key as the `apikey` header.

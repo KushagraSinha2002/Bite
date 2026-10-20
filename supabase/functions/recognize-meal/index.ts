@@ -60,7 +60,8 @@ Deno.serve(async (request) => {
     .eq("day", day)
     .maybeSingle();
   if (readError) {
-    return json({ error: "quota_unavailable" }, 502);
+    console.error("quota read failed", readError);
+    return json({ error: "quota_unavailable", detail: readError.message }, 502);
   }
   const used = row?.count ?? 0;
   if (used >= dailyLimit) {
@@ -68,7 +69,7 @@ Deno.serve(async (request) => {
   }
 
   const names = (body.catalogNames ?? []).slice(0, 200);
-  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
+  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
   const geminiURL =
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
   const gemini = await fetch(geminiURL, {
@@ -91,11 +92,13 @@ Deno.serve(async (request) => {
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: plateSchema,
+        thinkingConfig: { thinkingLevel: "low" },
       },
     }),
   });
   if (!gemini.ok) {
-    return json({ error: "gemini_unavailable" }, 502);
+    console.error("gemini failed", gemini.status, await gemini.text());
+    return json({ error: "gemini_unavailable", status: gemini.status }, 502);
   }
   const payload = await gemini.json();
   const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -116,7 +119,8 @@ Deno.serve(async (request) => {
     count: next,
   });
   if (writeError) {
-    return json({ error: "quota_unavailable" }, 502);
+    console.error("quota write failed", writeError);
+    return json({ error: "quota_unavailable", detail: writeError.message }, 502);
   }
 
   return json(plate, 200);
