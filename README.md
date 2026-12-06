@@ -87,3 +87,15 @@ scripts/release.sh
 - [Architecture](docs/engineering/ARCHITECTURE.md) and [engineering standards](docs/engineering/ENGINEERING_STANDARDS.md)
 - [Decisions](docs/decisions/)
 - [Phase 2 benchmark protocol](docs/testing/phase-2-benchmark-protocol.md) (optional after TestFlight)
+
+## License
+
+Bite is proprietary software. Copyright (c) 2026 Kushagra Sinha. All rights reserved. See [LICENSE](LICENSE).
+
+Third-party data and models keep their own licences:
+
+- USDA FoodData Central (the catalog's nutrition source) is public domain.
+- Open Food Facts data is licensed under ODbL and credited in the app.
+- The CLIP ViT-B/32 model is MIT-licensed.
+
+See [docs/research/SOURCES.md](docs/research/SOURCES.md) for the exact sources.
